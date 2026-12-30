@@ -2,7 +2,10 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>NURSE QUEST — Accademia Infermieristica 16-Bit</title>
   <style>
     :root {
@@ -22,15 +25,24 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
 
-    body {
+    html, body {
       margin: 0;
-      padding: 10px;
-      min-height: 100vh;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
       background: radial-gradient(circle at top, #1e293b 0%, #060911 80%);
       color: #f8fafc;
       font-family: var(--read-font);
+      overscroll-behavior: none;
+    }
+
+    body {
+      padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -172,6 +184,7 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       cursor: pointer;
+      touch-action: none;
     }
 
     /* SUBJECT SELECTION TITLE SCREEN */
@@ -353,6 +366,42 @@
       z-index: 20;
     }
     .battle-ui.show { display: flex; }
+
+    /* Compact Mobile Battle Arena Header (shown only on mobile < 768px) */
+    .mobile-battle-hud {
+      display: none;
+      background: linear-gradient(180deg, #0f172a 0%, #1e3a5f 100%);
+      color: #f8fafc;
+      border: 2px solid #0f172a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .mbh-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--pixel-font);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .mbh-bar-wrap {
+      flex: 1;
+      height: 10px;
+      background: #090d14;
+      border: 1.5px solid #475569;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .mbh-bar-fill {
+      height: 100%;
+      background: #10b981;
+      transition: width 0.25s ease;
+    }
 
     .battle-top-row {
       display: flex;
@@ -677,6 +726,7 @@
       grid-template-columns: repeat(3, 42px);
       grid-template-rows: repeat(3, 42px);
       gap: 3px;
+      touch-action: none;
     }
     .dpad-btn {
       background: #273142;
@@ -692,20 +742,9 @@
       cursor: pointer;
       box-shadow: 0 3px 0 #090d14;
       user-select: none;
+      touch-action: none;
     }
-    .dpad-btn:active { transform: translateY(2px); background: #38bdf8; color: #0f172a; }
-    .dpad-center { background: #1e293b; border-radius: 50%; pointer-events: none; border-color: #334155; }
-
-    .mid-hints {
-      text-align: center;
-      font-family: var(--pixel-font);
-      font-size: 10px;
-      color: #94a3b8;
-      line-height: 1.7;
-      flex: 1;
-    }
-
-    .ab-cluster { display: flex; align-items: center; gap: 14px; }
+    .ab-cluster { display: flex; align-items: center; gap: 14px; touch-action: none; }
     .ab-btn {
       width: 52px;
       height: 52px;
@@ -721,18 +760,173 @@
       align-items: center;
       justify-content: center;
       user-select: none;
+      touch-action: none;
     }
     .ab-btn:active { transform: translateY(3px); }
     .ab-a { background: #e11d48; margin-top: -12px; }
     .ab-b { background: #f59e0b; margin-top: 12px; color: #0f172a; }
 
-    @media (max-width: 620px) {
-      .subjects-grid { grid-template-columns: 1fr; }
-      .dpad { grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px); }
-      .ab-btn { width: 46px; height: 46px; font-size: 13px; }
+    /* ========================================================================
+       MOBILE OPTIMIZATION (< 768px): GAME BOY PORTRAIT + FULL-SCREEN OVERLAYS
+       ======================================================================== */
+    @media (max-width: 767px) {
+      html, body {
+        height: 100dvh;
+        overflow: hidden;
+        padding: 0;
+        background: #0b101b;
+      }
+
+      .console-shell {
+        width: 100vw;
+        height: 100dvh;
+        max-width: 100%;
+        border: none;
+        border-radius: 0;
+        padding: calc(8px + env(safe-area-inset-top)) 8px calc(10px + env(safe-area-inset-bottom));
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: none;
+      }
+
+      .top-bar {
+        margin-bottom: 6px;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .brand {
+        font-size: 11px;
+        width: 100%;
+        justify-content: center;
+      }
+      .quick-btns {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+      }
+      .qbtn {
+        font-size: 9.5px;
+        padding: 7px 3px;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .screen-bezel {
+        padding: 5px;
+        border-width: 3px;
+        flex-shrink: 0;
+      }
+
+      .hud-strip {
+        font-size: 10px;
+        padding: 5px 7px;
+      }
+
+      .controls-deck {
+        flex: 1;
+        padding: 8px 10px 4px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .dpad {
+        grid-template-columns: repeat(3, 52px);
+        grid-template-rows: repeat(3, 52px);
+        gap: 4px;
+      }
+      .dpad-btn {
+        font-size: 18px;
+        border-radius: 10px;
+      }
+
       .mid-hints { display: none; }
-      .moves-grid { grid-template-columns: 1fr; }
-      .battle-ui { height: 60%; }
+
+      .ab-cluster { gap: 14px; }
+      .ab-a { width: 60px; height: 60px; font-size: 17px; margin-top: -18px; }
+      .ab-b { width: 54px; height: 54px; font-size: 16px; margin-top: 18px; }
+
+      /* FULL-SCREEN MOBILE OVERLAYS */
+      .title-screen,
+      .battle-ui,
+      .explain-overlay,
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+        padding: calc(14px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+        z-index: 60;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .title-hero h1 { font-size: 16px; }
+      .subjects-grid { grid-template-columns: 1fr; gap: 10px; }
+      .subj-title { font-size: 14px; }
+      .subj-meta { font-size: 13px; }
+      .subj-play-btn { min-height: 46px; font-size: 13px; }
+
+      .dialogue-overlay {
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        z-index: 55;
+        padding: 12px 14px;
+      }
+      .dialogue-text { font-size: 15px; line-height: 1.5; }
+      .dlg-btn { min-height: 44px; padding: 10px 14px; font-size: 12px; }
+
+      .battle-ui {
+        background: #f8fafc;
+        overflow-y: auto;
+      }
+      .mobile-battle-hud { display: flex; }
+      .battle-question-box {
+        font-size: 15px;
+        line-height: 1.45;
+        max-height: none;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        flex-shrink: 0;
+      }
+      .hint-box { font-size: 13.5px; padding: 8px 10px; }
+      .moves-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        flex: none;
+        overflow-y: visible;
+        padding-bottom: 12px;
+      }
+      .move-btn {
+        min-height: 50px;
+        font-size: 14px;
+        line-height: 1.35;
+        padding: 11px 12px;
+      }
+
+      .explain-overlay { z-index: 70; }
+      .explain-body { font-size: 14.5px; line-height: 1.55; -webkit-overflow-scrolling: touch; }
+      .continue-btn { min-height: 50px; font-size: 14px; flex-shrink: 0; }
+
+      .modal-overlay { z-index: 80; }
+      .modal-body { font-size: 14px; -webkit-overflow-scrolling: touch; }
+      .dex-tab { min-height: 40px; font-size: 11px; }
+      .sheet-pill { padding: 7px 10px; font-size: 12px; }
+    }
+
+    /* MOBILE LANDSCAPE COMPACT ADJUSTMENT */
+    @media (max-height: 500px) and (max-width: 920px) {
+      .console-shell { padding: 4px 10px; }
+      .brand { display: none; }
+      .dpad { grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); }
+      .ab-a { width: 48px; height: 48px; margin-top: -8px; }
+      .ab-b { width: 44px; height: 44px; margin-top: 8px; }
     }
   </style>
 </head>
@@ -747,9 +941,9 @@
       </div>
       <div class="quick-btns">
         <button class="qbtn" onclick="game.openTitleScreen()">MATERIE</button>
-        <button id="btnMode" class="qbtn mode-study" onclick="game.toggleStudyMode()">MODO: STUDIO</button>
-        <button class="qbtn" onclick="game.openDex('sheets')">INFERMIERDEX [X]</button>
-        <button id="btnAudio" class="qbtn active" onclick="game.toggleAudio()">AUDIO: ON</button>
+        <button id="btnMode" class="qbtn mode-study" onclick="game.toggleStudyMode()">STUDIO</button>
+        <button class="qbtn" onclick="game.openDex('sheets')">DEX</button>
+        <button id="btnAudio" class="qbtn active" onclick="game.toggleAudio()">AUDIO</button>
         <button class="qbtn" onclick="game.openResetModal()">RESET</button>
       </div>
     </div>
@@ -792,6 +986,16 @@
 
         <!-- BATTLE UI -->
         <div id="battleUI" class="battle-ui">
+          <div id="mobileBattleHud" class="mobile-battle-hud">
+            <div class="mbh-row">
+              <span id="mbhEnemyName">AVVERSARIO</span>
+              <div class="mbh-bar-wrap"><div id="mbhEnemyBar" class="mbh-bar-fill" style="width:100%"></div></div>
+            </div>
+            <div class="mbh-row">
+              <span id="mbhPlayerName">STUDENTE</span>
+              <div class="mbh-bar-wrap"><div id="mbhPlayerBar" class="mbh-bar-fill" style="width:100%"></div></div>
+            </div>
+          </div>
           <div class="battle-top-row">
             <span id="battleRoundTag" class="battle-round-tag">ROUND 1/3</span>
             <button id="hintBtn" class="hint-btn" onclick="game.showHint()">SUGGERIMENTO</button>
@@ -834,13 +1038,13 @@
     <div class="controls-deck">
       <div class="dpad">
         <div></div>
-        <button class="dpad-btn" onpointerdown="game.setDir('up',true)" onpointerup="game.setDir('up',false)" onpointerleave="game.setDir('up',false)">▲</button>
+        <button class="dpad-btn" onpointerdown="game.setDir('up',true)" onpointerup="game.setDir('up',false)" onpointercancel="game.setDir('up',false)" onpointerleave="game.setDir('up',false)">▲</button>
         <div></div>
-        <button class="dpad-btn" onpointerdown="game.setDir('left',true)" onpointerup="game.setDir('left',false)" onpointerleave="game.setDir('left',false)">◀</button>
+        <button class="dpad-btn" onpointerdown="game.setDir('left',true)" onpointerup="game.setDir('left',false)" onpointercancel="game.setDir('left',false)" onpointerleave="game.setDir('left',false)">◀</button>
         <div class="dpad-btn dpad-center"></div>
-        <button class="dpad-btn" onpointerdown="game.setDir('right',true)" onpointerup="game.setDir('right',false)" onpointerleave="game.setDir('right',false)">▶</button>
+        <button class="dpad-btn" onpointerdown="game.setDir('right',true)" onpointerup="game.setDir('right',false)" onpointercancel="game.setDir('right',false)" onpointerleave="game.setDir('right',false)">▶</button>
         <div></div>
-        <button class="dpad-btn" onpointerdown="game.setDir('down',true)" onpointerup="game.setDir('down',false)" onpointerleave="game.setDir('down',false)">▼</button>
+        <button class="dpad-btn" onpointerdown="game.setDir('down',true)" onpointerup="game.setDir('down',false)" onpointercancel="game.setDir('down',false)" onpointerleave="game.setDir('down',false)">▼</button>
         <div></div>
       </div>
 
@@ -1788,6 +1992,7 @@
       ctx: null,
       mode: 'title', // 'title' | 'overworld' | 'dialogue' | 'battle' | 'modal'
       keys: { up: false, down: false, left: false, right: false },
+      walkTarget: null,
       tick: 0,
       doorCooldown: 0,
 
@@ -1933,26 +2138,36 @@
       toggleAudio() {
         sfx.enabled = !sfx.enabled;
         const btn = document.getElementById('btnAudio');
-        btn.textContent = sfx.enabled ? 'AUDIO: ON' : 'AUDIO: OFF';
+        btn.textContent = sfx.enabled ? 'AUDIO' : 'MUTO';
         btn.classList.toggle('active', sfx.enabled);
         if (sfx.enabled) sfx.blip();
       },
 
       setDir(d, down) {
         sfx.unlock();
+        if (down) this.walkTarget = null;
         this.keys[d] = down;
       },
 
       bindInputs() {
+        // Unlock iOS Safari Web Audio on first touch/pointer
+        const unlockOnce = () => {
+          sfx.unlock();
+          window.removeEventListener('touchstart', unlockOnce);
+          window.removeEventListener('pointerdown', unlockOnce);
+        };
+        window.addEventListener('touchstart', unlockOnce, { passive: true });
+        window.addEventListener('pointerdown', unlockOnce, { passive: true });
+
         window.addEventListener('keydown', (e) => {
           const k = e.key.toLowerCase();
           if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].indexOf(k) !== -1) {
             e.preventDefault();
           }
-          if (k === 'arrowup' || k === 'w') this.keys.up = true;
-          if (k === 'arrowdown' || k === 's') this.keys.down = true;
-          if (k === 'arrowleft' || k === 'a') this.keys.left = true;
-          if (k === 'arrowright' || k === 'd') this.keys.right = true;
+          if (k === 'arrowup' || k === 'w') { this.keys.up = true; this.walkTarget = null; }
+          if (k === 'arrowdown' || k === 's') { this.keys.down = true; this.walkTarget = null; }
+          if (k === 'arrowleft' || k === 'a') { this.keys.left = true; this.walkTarget = null; }
+          if (k === 'arrowright' || k === 'd') { this.keys.right = true; this.walkTarget = null; }
           if (k === ' ' || k === 'enter' || k === 'z') this.pressA();
           if (k === 'x' && this.mode === 'overworld') this.openDex('sheets');
           if (k === 'escape') this.pressB();
@@ -1966,31 +2181,52 @@
           if (k === 'arrowright' || k === 'd') this.keys.right = false;
         });
 
-        this.canvas.addEventListener('click', (e) => {
+        // Tap-to-Walk & Tap-to-Interact on Canvas (Pointer Events = zero 300ms lag)
+        this.canvas.addEventListener('pointerdown', (e) => {
           sfx.unlock();
           if (this.mode !== 'overworld') return;
           const rect = this.canvas.getBoundingClientRect();
           const cx = ((e.clientX - rect.left) / rect.width) * 640;
           const cy = ((e.clientY - rect.top) / rect.height) * 448;
           const rm = ROOMS[this.state.room];
+          const pcx = this.state.x + 16;
+          const pcy = this.state.y + 16;
 
-          if (rm.pc && Math.hypot(cx - (rm.pc.x * TILE + 16), cy - (rm.pc.y * TILE + 16)) < 32) {
-            this.activeSheetId = rm.pc.sheetId;
-            this.openDex('sheets');
+          if (rm.pc && Math.hypot(cx - (rm.pc.x * TILE + 16), cy - (rm.pc.y * TILE + 16)) < 36) {
+            if (Math.hypot(pcx - (rm.pc.x * TILE + 16), pcy - (rm.pc.y * TILE + 16)) <= 56) {
+              this.activeSheetId = rm.pc.sheetId;
+              this.openDex('sheets');
+            } else {
+              this.walkTarget = { x: rm.pc.x * TILE, y: rm.pc.y * TILE, type: 'pc', ref: rm.pc };
+            }
             return;
           }
 
           const npcs = NPCS_BY_ROOM[this.state.room] || [];
-          const hitNpc = npcs.find((n) => Math.hypot(cx - (n.x * TILE + 16), cy - (n.y * TILE + 16)) < 32);
+          const hitNpc = npcs.find((n) => Math.hypot(cx - (n.x * TILE + 16), cy - (n.y * TILE + 16)) < 36);
           if (hitNpc) {
-            this.interactNPC(hitNpc);
+            if (Math.hypot(pcx - (hitNpc.x * TILE + 16), pcy - (hitNpc.y * TILE + 16)) <= 56) {
+              this.interactNPC(hitNpc);
+            } else {
+              this.walkTarget = { x: hitNpc.x * TILE, y: hitNpc.y * TILE, type: 'npc', ref: hitNpc };
+            }
             return;
           }
 
-          const hitDoor = rm.doors.find((d) => Math.hypot(cx - (d.x * TILE + 16), cy - (d.y * TILE + 16)) < 32);
+          const hitDoor = rm.doors.find((d) => Math.hypot(cx - (d.x * TILE + 16), cy - (d.y * TILE + 16)) < 36);
           if (hitDoor) {
-            this.enterDoor(hitDoor);
+            if (Math.hypot(pcx - (hitDoor.x * TILE + 16), pcy - (hitDoor.y * TILE + 16)) <= 52) {
+              this.enterDoor(hitDoor);
+            } else {
+              this.walkTarget = { x: hitDoor.x * TILE, y: hitDoor.y * TILE, type: 'door', ref: hitDoor };
+            }
+            return;
           }
+
+          // Tap on floor -> walk smoothly to tapped tile
+          const tx = Math.max(1, Math.min(COLS - 2, Math.floor(cx / TILE)));
+          const ty = Math.max(1, Math.min(ROWS - 2, Math.floor(cy / TILE)));
+          this.walkTarget = { x: tx * TILE, y: ty * TILE, type: 'floor', ref: null };
         });
       },
 
@@ -2038,6 +2274,7 @@
 
       enterDoor(door) {
         sfx.door();
+        this.walkTarget = null;
         this.state.room = door.to;
         this.state.x = door.tx * TILE;
         this.state.y = door.ty * TILE;
@@ -2053,6 +2290,27 @@
         else if (this.keys.down) { dy = speed; this.state.dir = 'down'; }
         else if (this.keys.left) { dx = -speed; this.state.dir = 'left'; }
         else if (this.keys.right) { dx = speed; this.state.dir = 'right'; }
+        else if (this.walkTarget) {
+          const t = this.walkTarget;
+          const dist = Math.hypot(t.x - this.state.x, t.y - this.state.y);
+          const stopDist = t.type === 'floor' ? 4 : 38;
+          if (dist <= stopDist) {
+            this.walkTarget = null;
+            if (t.type === 'npc') this.interactNPC(t.ref);
+            else if (t.type === 'pc') { this.activeSheetId = t.ref.sheetId; this.openDex('sheets'); }
+            else if (t.type === 'door') this.enterDoor(t.ref);
+          } else {
+            const vx = t.x - this.state.x;
+            const vy = t.y - this.state.y;
+            if (Math.abs(vx) > Math.abs(vy)) {
+              dx = vx > 0 ? speed : -speed;
+              this.state.dir = vx > 0 ? 'right' : 'left';
+            } else {
+              dy = vy > 0 ? speed : -speed;
+              this.state.dir = vy > 0 ? 'down' : 'up';
+            }
+          }
+        }
 
         if (dx !== 0 || dy !== 0) {
           this.state.walkFrame += 0.18;
@@ -2065,8 +2323,13 @@
             [px + TILE - pad, py + TILE - 2]
           ].every((pt) => !this.isSolid(Math.floor(pt[0] / TILE), Math.floor(pt[1] / TILE)));
 
+          const prevX = this.state.x;
+          const prevY = this.state.y;
           if (canMove(this.state.x + dx, this.state.y)) this.state.x += dx;
           if (canMove(this.state.x, this.state.y + dy)) this.state.y += dy;
+          if (this.walkTarget && this.state.x === prevX && this.state.y === prevY) {
+            this.walkTarget = null;
+          }
 
           if (this.doorCooldown === 0) {
             const ptx = Math.floor((this.state.x + 16) / TILE);
@@ -2213,6 +2476,7 @@
       renderBattleRound() {
         const b = this.battle;
         const r = b.npc.rounds[b.roundIdx];
+        this.updateMobileBattleHud();
         document.getElementById('battleRoundTag').textContent =
           b.npc.name + ' · ROUND ' + (b.roundIdx + 1) + '/' + b.npc.rounds.length;
         document.getElementById('battleQuestionBox').textContent = r.q;
@@ -2231,21 +2495,19 @@
         });
       },
 
-      showHint() {
-        sfx.blip();
-        document.getElementById('hintBox').classList.add('show');
-      },
-
-      spawnParticles(x, y) {
-        if (!this.battle) return;
-        for (let i = 0; i < 14; i++) {
-          const ang = (Math.PI * 2 * i) / 14;
-          const spd = 1.8 + Math.random() * 2.4;
-          this.battle.particles.push({
-            x: x, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-            life: 24, color: i % 2 === 0 ? '#facc15' : '#38bdf8'
-          });
-        }
+      updateMobileBattleHud() {
+        const b = this.battle;
+        if (!b) return;
+        const ePct = Math.max(0, Math.min(100, Math.round((b.enemyHp / b.enemyMaxHp) * 100)));
+        const pPct = Math.max(0, Math.min(100, Math.round((this.state.hp / this.state.maxHp) * 100)));
+        document.getElementById('mbhEnemyName').textContent = b.npc.name + ' Lv' + b.npc.lv;
+        document.getElementById('mbhPlayerName').textContent = 'STUDENTE Lv' + this.state.lv + ' (' + this.state.hp + ' HP)';
+        const eb = document.getElementById('mbhEnemyBar');
+        const pb = document.getElementById('mbhPlayerBar');
+        eb.style.width = ePct + '%';
+        eb.style.background = ePct > 50 ? '#10b981' : ePct > 25 ? '#f59e0b' : '#ef4444';
+        pb.style.width = pPct + '%';
+        pb.style.background = pPct > 50 ? '#10b981' : pPct > 25 ? '#f59e0b' : '#ef4444';
       },
 
       answerBattle(choiceIdx) {
@@ -2264,6 +2526,7 @@
           const lvUp = this.gainXP(xpGain);
           this.state.wrongQuestions = this.state.wrongQuestions.filter((w) => w.id !== r.id);
           this.save();
+          this.updateMobileBattleHud();
           this.showExplanation(true, r, '+' + xpGain + ' XP' + (lvUp ? ' · LEVEL UP!' : ''), !this.state.studyMode);
         } else {
           sfx.damage();
@@ -2274,6 +2537,7 @@
             this.state.wrongQuestions.push(Object.assign({}, r, { source: b.npc.name }));
           }
           this.save();
+          this.updateMobileBattleHud();
           const vp = document.getElementById('viewport');
           vp.classList.add('shake');
           setTimeout(() => vp.classList.remove('shake'), 320);
@@ -2555,10 +2819,10 @@
       updateUI() {
         const mBtn = document.getElementById('btnMode');
         if (this.state.studyMode) {
-          mBtn.textContent = 'MODO: STUDIO';
+          mBtn.textContent = 'STUDIO';
           mBtn.className = 'qbtn mode-study';
         } else {
-          mBtn.textContent = 'MODO: ESAME';
+          mBtn.textContent = 'ESAME';
           mBtn.className = 'qbtn mode-exam';
         }
 
