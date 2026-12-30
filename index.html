@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>NURSE QUEST — Accademia Infermieristica</title>
+  <title>NURSE QUEST v2 — Accademia Infermieristica</title>
   <style>
     :root {
       --bg-deep: #0b1120;
@@ -42,6 +42,7 @@
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     }
 
+    /* Banner diagnostico: nascosto di default, appare solo in caso di errore runtime */
     #errorBanner {
       display: none;
       position: fixed;
@@ -83,7 +84,9 @@
     }
     #toastBox.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* 1. SCHERMATA INIZIALE (4 CARD STATICHE IMMEDIATAMENTE VISIBILI) */
+    /* =====================================================================
+       1. SCHERMATA INIZIALE & PERSONALIZZAZIONE
+       ===================================================================== */
     #subjectScreen {
       position: relative;
       z-index: 10;
@@ -103,7 +106,7 @@
 
     .subject-header {
       text-align: center;
-      padding: 24px 16px 18px;
+      padding: 20px 16px 16px;
       border-bottom: 1px solid rgba(56, 189, 248, 0.25);
       background: rgba(15, 23, 42, 0.85);
     }
@@ -115,22 +118,115 @@
       letter-spacing: 0.02em;
     }
     .subject-subtitle {
-      margin: 8px auto 0;
-      max-width: 640px;
-      font-size: clamp(13.5px, 2vw, 15.5px);
+      margin: 6px auto 0;
+      max-width: 660px;
+      font-size: clamp(13px, 2vw, 15px);
       color: #cbd5e1;
     }
+
+    .customizer-wrap {
+      width: 100%;
+      max-width: 920px;
+      margin: 16px auto 0;
+      padding: 0 20px;
+    }
+    .customizer-card {
+      background: linear-gradient(155deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid var(--accent);
+      border-radius: 18px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 16px;
+      align-items: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+    .preview-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #1e3a5f 0%, #0b1120 100%);
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 12px;
+      gap: 8px;
+    }
+    .preview-canvas {
+      width: 96px;
+      height: 96px;
+      display: block;
+    }
+    .preview-name {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: #7dd3fc;
+      text-align: center;
+      max-width: 136px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cust-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px 14px;
+    }
+    .cust-group label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .cust-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1.5px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+    }
+    .cust-input:focus { border-color: #38bdf8; }
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #475569;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .swatch.active { border-color: #38bdf8; transform: scale(1.15); box-shadow: 0 0 0 2px rgba(56,189,248,0.45); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill-opt {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1.5px solid #475569;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pill-opt.active { background: #0c4a6e; border-color: #38bdf8; color: #e0f2fe; }
 
     #subjectGrid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 16px;
-      padding: 20px;
+      padding: 18px 20px;
       width: 100%;
       max-width: 920px;
       margin: 0 auto;
     }
-
     .subject-card {
       display: flex;
       flex-direction: column;
@@ -149,16 +245,9 @@
     }
     .subject-card.active-card:hover { transform: translateY(-2px); border-color: #bae6fd; }
     .subject-card.locked-card { background: #141d2e; opacity: 0.82; cursor: pointer; }
-
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .card-icon { font-size: 30px; }
-    .card-badge {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 9px;
-      border-radius: 999px;
-    }
+    .card-badge { font-family: var(--font-mono); font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; }
     .badge-active { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.5); }
     .badge-soon { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
     .card-title { margin: 0 0 6px; font-size: 18px; font-weight: 800; color: var(--text-main); }
@@ -178,18 +267,19 @@
 
     .btn-play {
       width: 100%;
-      padding: 13px 16px;
+      padding: 14px 16px;
       border-radius: 12px;
       border: none;
       background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
       color: #082f49;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 900;
       font-family: var(--font-mono);
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45);
+      box-shadow: 0 5px 16px rgba(2, 132, 199, 0.5);
       touch-action: manipulation;
     }
+    .btn-play:active { transform: scale(0.98); }
     .btn-soon {
       width: 100%;
       padding: 12px 16px;
@@ -202,9 +292,11 @@
       font-family: var(--font-mono);
       cursor: pointer;
     }
-    .subject-footer { text-align: center; padding: 8px 16px 24px; font-size: 12.5px; color: var(--text-muted); }
+    .subject-footer { text-align: center; padding: 6px 16px 24px; font-size: 12.5px; color: var(--text-muted); }
 
-    /* 2. AREA DI GIOCO */
+    /* =====================================================================
+       2. AREA DI GIOCO
+       ===================================================================== */
     #gameView {
       display: none;
       flex-direction: column;
@@ -385,7 +477,9 @@
     .btn-b { width: 52px; height: 52px; background: linear-gradient(180deg, #f59e0b, #b45309); margin-top: 16px; }
     .btn-a { width: 60px; height: 60px; background: linear-gradient(180deg, #ef4444, #b91c1c); margin-bottom: 10px; }
 
-    /* 3. MODALI */
+    /* =====================================================================
+       3. MODALI
+       ===================================================================== */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -463,7 +557,7 @@
       border-radius: 12px;
       padding: 14px;
       margin-bottom: 12px;
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 700;
       line-height: 1.42;
       color: #f8fafc;
@@ -477,14 +571,14 @@
       align-items: center;
       gap: 12px;
       width: 100%;
-      min-height: 54px;
+      min-height: 52px;
       padding: 10px 12px;
       text-align: left;
       background: #1e293b;
       border: 2px solid #475569;
       border-radius: 12px;
       color: #f8fafc;
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 600;
       line-height: 1.3;
       cursor: pointer;
@@ -567,6 +661,10 @@
       cursor: pointer;
     }
 
+    @media (max-width: 640px) {
+      .customizer-wrap { padding: 0 12px; }
+      .customizer-card { grid-template-columns: 1fr; }
+    }
     @media (max-width: 767px) {
       #gameView { padding: 0; justify-content: flex-start; }
       .console-frame { height: 100%; border: none; border-radius: 0; padding: 6px; justify-content: space-between; }
@@ -595,12 +693,16 @@
 
   <div id="toastBox" role="status" aria-live="polite"></div>
 
-  <!-- 1. SCHERMATA SELEZIONE MATERIA (4 CARD STATICHE VISIBILI) -->
+  <!-- 1. SCHERMATA INIZIALE + PERSONALIZZAZIONE PERSONAGGIO -->
   <section id="subjectScreen" aria-label="Selezione Materia">
     <header class="subject-header">
-      <h1 class="subject-title">NURSE QUEST — Accademia Infermieristica</h1>
-      <p class="subject-subtitle">Infermieristica Clinica 4 · Edizione Moderna 2.5D — Scegli una materia per iniziare il tuo turno</p>
+      <h1 class="subject-title">NURSE QUEST v2 — Accademia Infermieristica</h1>
+      <p class="subject-subtitle">Infermieristica Clinica 4 · Ospedale 2.5D — Personalizza il tuo infermiere e inizia il turno</p>
     </header>
+
+    <div class="customizer-wrap">
+      <div class="customizer-card" id="startCustomizer"></div>
+    </div>
 
     <div id="subjectGrid">
       <article class="subject-card active-card" onclick="window.startGame('clinica4')">
@@ -610,7 +712,7 @@
             <span class="card-badge badge-active">ATTIVA</span>
           </div>
           <h2 class="card-title">Infermieristica Clinica 4 (Chirurgia)</h2>
-          <p class="card-topics">Colon-retto, Stomie, Blocco Operatorio, Shock Room, ERAS, Ortopedia &amp; Sala Approfondimenti ★</p>
+          <p class="card-topics">6 Reparti Ospedalieri con 4 letti ciascuno (24 pazienti allettati), Sala Approfondimenti ★ &amp; Boss Clinico</p>
           <div class="card-stats">
             <div class="stat-item"><span>Livello / XP</span><strong id="statLvXp">Lv. 1 · 0 XP</strong></div>
             <div class="stat-item"><span>Medaglie</span><strong id="statMedals">0 / 6</strong></div>
@@ -618,7 +720,7 @@
             <div class="stat-item"><span>Boss Clinico</span><strong id="statBestGrade">Da affrontare</strong></div>
           </div>
         </div>
-        <button type="button" id="btnPlayClinica4" class="btn-play" onclick="event.stopPropagation(); window.startGame('clinica4')">GIOCA / CONTINUA ▶</button>
+        <button type="button" id="btnPlayClinica4" class="btn-play" onclick="event.stopPropagation(); window.startGame('clinica4')">GIOCA ▶</button>
       </article>
 
       <article class="subject-card locked-card" onclick="window.showSoonToast()">
@@ -659,12 +761,13 @@
     <div class="console-frame">
       <div class="hud-bar">
         <div class="hud-stats">
-          <span class="hud-pill" id="hudLv">LV.1</span>
+          <span class="hud-pill" id="hudLv">Infermiere · LV.1</span>
           <span class="hud-pill hp" id="hudHp">HP 100/100</span>
           <span class="hud-pill medals" id="hudMedals">🏅 0/6</span>
         </div>
         <div class="hud-actions">
           <button type="button" class="hud-btn" id="btnSubjects">MATERIE</button>
+          <button type="button" class="hud-btn accent" id="btnLook" onclick="window.openLookModal()">LOOK</button>
           <button type="button" class="hud-btn mode-studio" id="btnMode">MODO: STUDIO</button>
           <button type="button" class="hud-btn accent" id="btnDex">DEX [X]</button>
           <button type="button" class="hud-btn" id="btnAudio">AUDIO: ON</button>
@@ -703,7 +806,7 @@
 
   <!-- 3. MODALI -->
   <div id="dialogueModal" class="modal-overlay">
-    <div class="modal-box" style="max-width:560px;">
+    <div class="modal-box" style="max-width:580px;">
       <div class="modal-head">
         <h2 id="dlgTitle">NPC</h2>
         <button type="button" class="btn-close" onclick="window.closeModal('dialogueModal')">CHIUDI</button>
@@ -727,7 +830,7 @@
             <div class="hp-text" id="enemyHpText">HP 100/100</div>
           </div>
           <div class="fighter-card">
-            <div class="fighter-top"><span>Studente</span><span id="playerLvLabel">Lv.1</span></div>
+            <div class="fighter-top"><span id="playerNameBattle">Studente</span><span id="playerLvLabel">Lv.1</span></div>
             <div class="hp-track"><div class="hp-fill" id="playerHpBar" style="width:100%;"></div></div>
             <div class="hp-text" id="playerHpText">HP 100/100</div>
           </div>
@@ -787,70 +890,64 @@
     </div>
   </div>
 
+  <div id="lookModal" class="modal-overlay">
+    <div class="modal-box" style="max-width:680px;">
+      <div class="modal-head">
+        <h2>🧑‍⚕️ PERSONALIZZA PERSONAGGIO</h2>
+        <button type="button" class="btn-close" onclick="window.closeModal('lookModal')">CHIUDI</button>
+      </div>
+      <div class="modal-body">
+        <div class="customizer-card" id="modalCustomizer" style="border:none;padding:4px;box-shadow:none;background:transparent;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-primary" onclick="window.closeModal('lookModal')">SALVA E TORNA AL TURNO ▶</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
 
-      /* -------------------------------------------------------------------
-         0. CONTROLLO MODALI APERTE (GLOBALE, ZERO REFERENCE ERRORS)
-         ------------------------------------------------------------------- */
-      function isAnyModalOpen() {
-        var selectors = [
-          '#subjectScreen',
-          '#dialogueModal',
-          '#dialogModal',
-          '#battleModal',
-          '#explainModal',
-          '#explanationModal',
-          '#dexModal',
-          '#resetModal',
-          '#doctorClarifyModal',
-          '.modal.open',
-          '.modal.active'
-        ];
-        return selectors.some(function (sel) {
-          var el = document.querySelector(sel);
-          if (!el) return false;
-          var style = window.getComputedStyle(el);
-          return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
-        });
-      }
-      window.isAnyModalOpen = isAnyModalOpen;
+      /* ===================================================================
+         0. COSTANTI BASE & ERROR BANNER DIAGNOSTICO
+         =================================================================== */
+      var COLS = 20, ROWS = 14, TILE = 32;
 
-      /* -------------------------------------------------------------------
-         0b. AGGIORNAMENTO STATISTICHE MATERIA (GLOBALE E SICURO)
-         ------------------------------------------------------------------- */
-      function updateSubjectStats() {
-        try {
-          var s = (typeof state !== 'undefined' && state) ? state : null;
-          if (!s) return;
-          var lv = document.getElementById('statLvXp');
-          var m = document.getElementById('statMedals');
-          var c = document.getElementById('statCards');
-          var g = document.getElementById('statBestGrade');
-          if (lv) lv.textContent = 'Lv. ' + (s.lv || 1) + ' · ' + (s.xp || 0) + ' XP';
-          if (m) m.textContent = (Array.isArray(s.medals) ? s.medals.length : 0) + ' / 6';
-          if (c) c.textContent = (Array.isArray(s.studiedCards) ? s.studiedCards.length : 0) + ' / 7';
-          if (g) g.textContent = s.bestGrade || 'Da affrontare';
-        } catch (e) {}
-      }
-      window.updateSubjectStats = updateSubjectStats;
-
-      /* -------------------------------------------------------------------
-         1. ERROR BANNER DIAGNOSTICO
-         ------------------------------------------------------------------- */
-      window.addEventListener('error', function (ev) {
+      window.onerror = function (msg) {
         var b = document.getElementById('errorBanner');
         var t = document.getElementById('errorBannerText');
         if (b && t) {
-          t.textContent = 'Errore runtime: ' + (ev.message || 'Errore sconosciuto');
+          t.textContent = 'Errore runtime: ' + (msg || 'Errore sconosciuto');
           b.style.display = 'flex';
         }
-      });
+        return false;
+      };
 
-      /* -------------------------------------------------------------------
-         2. moveAlongWaypoints DEFINITA IN CIMA E COLLEGATA A window
-         ------------------------------------------------------------------- */
+      /* ===================================================================
+         1. FUNZIONI GLOBALI DEFINITE IN CIMA (ZERO REFERENCE ERRORS)
+         =================================================================== */
+      function isAnyModalOpen() {
+        var ids = ['dialogueModal', 'battleModal', 'explainModal', 'dexModal', 'resetModal', 'lookModal'];
+        for (var i = 0; i < ids.length; i++) {
+          var el = document.getElementById(ids[i]);
+          if (el && el.classList.contains('show')) return true;
+        }
+        var subj = document.getElementById('subjectScreen');
+        if (subj && !subj.classList.contains('hidden')) return true;
+        return false;
+      }
+      window.isAnyModalOpen = isAnyModalOpen;
+
+      function closeAllModals() {
+        var ids = ['dialogueModal', 'battleModal', 'explainModal', 'dexModal', 'resetModal', 'lookModal'];
+        ids.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.classList.remove('show');
+        });
+      }
+      window.closeAllModals = closeAllModals;
+
       function moveAlongWaypoints(ent, speed, dt) {
         if (!ent || !ent.wps || !ent.wps.length) return;
         var dtSec = (typeof dt === 'number' && dt > 0 && dt < 0.2) ? dt : 0.016;
@@ -860,8 +957,8 @@
         }
         var idx = ent.wpIdx || 0;
         var wp = ent.wps[idx];
-        var tx = wp[0] * 32;
-        var ty = wp[1] * 32;
+        var tx = wp[0] * TILE;
+        var ty = wp[1] * TILE;
         var dx = tx - ent.x;
         var dy = ty - ent.y;
         var dist = Math.hypot(dx, dy);
@@ -869,9 +966,9 @@
           ent.x = tx;
           ent.y = ty;
           ent.wpIdx = (idx + 1) % ent.wps.length;
-          ent.pauseTimer = 75 + Math.floor(Math.random() * 90);
+          ent.pauseTimer = 85 + Math.floor(Math.random() * 95);
         } else {
-          var step = (speed || 0.45) * (dtSec * 60);
+          var step = (speed || 0.36) * (dtSec * 60);
           if (step > dist) step = dist;
           ent.x += (dx / dist) * step;
           ent.y += (dy / dist) * step;
@@ -882,36 +979,88 @@
       }
       window.moveAlongWaypoints = moveAlongWaypoints;
 
-      /* -------------------------------------------------------------------
-         3. STORAGE SICURO & WEB AUDIO API
-         ------------------------------------------------------------------- */
-      var SAVE_KEY = 'nurse_quest_v2_switch';
+      function updateSubjectStats() {
+        try {
+          if (!state) return;
+          var lv = document.getElementById('statLvXp');
+          var m = document.getElementById('statMedals');
+          var c = document.getElementById('statCards');
+          var g = document.getElementById('statBestGrade');
+          if (lv) lv.textContent = 'Lv. ' + (state.lv || 1) + ' · ' + (state.xp || 0) + ' XP';
+          if (m) m.textContent = (Array.isArray(state.medals) ? state.medals.length : 0) + ' / 6';
+          if (c) c.textContent = (Array.isArray(state.studiedCards) ? state.studiedCards.length : 0) + ' / 7';
+          if (g) g.textContent = state.bestGrade || 'Da affrontare';
+        } catch (e) {}
+      }
+      window.updateSubjectStats = updateSubjectStats;
+
+      /* ===================================================================
+         2. STORAGE SICURO, LOOK & WEB AUDIO API
+         =================================================================== */
+      var SAVE_KEY = 'nurse_quest_v2_clean';
       var memSave = null;
+
+      var LOOK_OPTS = {
+        skins: [
+          { v: '#fde68a', n: 'Chiara' }, { v: '#f5cba7', n: 'Media' },
+          { v: '#d49a6a', n: 'Olivastra' }, { v: '#8d5524', n: 'Scura' }
+        ],
+        hairs: [
+          { v: '#3b2416', n: 'Castano' }, { v: '#0f172a', n: 'Nero' },
+          { v: '#eab308', n: 'Biondo' }, { v: '#b91c1c', n: 'Rosso' }, { v: '#cbd5e1', n: 'Argento' }
+        ],
+        hairStyles: [
+          { v: 'short', n: 'Corti' }, { v: 'medium', n: 'Medi' }, { v: 'bun', n: 'Raccolti' }
+        ],
+        uniforms: [
+          { v: '#f8fafc', n: 'Bianco' }, { v: '#0284c7', n: 'Blu Chir.' },
+          { v: '#10b981', n: 'Verde S.O.' }, { v: '#38bdf8', n: 'Azzurro' },
+          { v: '#9f1239', n: 'Bordeaux' }, { v: '#334155', n: 'Antracite' }
+        ],
+        accessories: [
+          { v: 'none', n: 'Nessuno' }, { v: 'steth', n: 'Stetoscopio' },
+          { v: 'glasses', n: 'Occhiali' }, { v: 'cap', n: 'Cuffia' }
+        ]
+      };
 
       function defaultState() {
         return {
           lv: 1, xp: 0, hp: 100, maxHp: 100,
-          room: 'esterno', px: 9.5 * 32, py: 9 * 32, dir: 'up',
+          room: 'esterno', px: 9.5 * TILE, py: 9 * TILE, dir: 'up',
           studyMode: true, audioOn: true,
-          beaten: [], studiedCards: [], medals: [], wrongLog: [],
+          look: {
+            name: 'Infermiere',
+            skin: '#fde68a',
+            hairColor: '#3b2416',
+            hairStyle: 'short',
+            uniform: '#f8fafc',
+            accessory: 'steth'
+          },
+          beaten: [], studiedCards: [], medals: [], lodeDone: false, wrongLog: [],
           bestGrade: '', correctTotal: 0, answeredTotal: 0
         };
       }
 
       function loadState() {
+        var def = defaultState();
         try {
           var raw = window.localStorage.getItem(SAVE_KEY);
-          if (raw) return Object.assign(defaultState(), JSON.parse(raw));
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            var merged = Object.assign(def, parsed);
+            merged.look = Object.assign({}, defaultState().look, parsed.look || {});
+            return merged;
+          }
         } catch (e) {
-          if (memSave) return Object.assign(defaultState(), memSave);
+          if (memSave) return Object.assign(def, memSave);
         }
-        return defaultState();
+        return def;
       }
 
       var state = loadState();
 
       function saveState() {
-        memSave = JSON.parse(JSON.stringify(state));
+        try { memSave = JSON.parse(JSON.stringify(state)); } catch (e) {}
         try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
         updateSubjectStats();
         updateHud();
@@ -925,7 +1074,9 @@
             var AC = window.AudioContext || window.webkitAudioContext;
             if (AC) audioCtx = new AC();
           }
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
           return audioCtx;
         } catch (e) { return null; }
       }
@@ -957,64 +1108,76 @@
         box.textContent = msg;
         box.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { box.classList.remove('show'); }, 2900);
+        toastTimer = setTimeout(function () { box.classList.remove('show'); }, 3000);
       }
       window.showSoonToast = function () { showToast('Modulo predisposto: pronto per aggiungere nuove materie!'); };
       function openModal(id) { var el = document.getElementById(id); if (el) el.classList.add('show'); }
       window.closeModal = function (id) { var el = document.getElementById(id); if (el) el.classList.remove('show'); };
 
-      /* -------------------------------------------------------------------
-         4. BANCA DOMANDE CLINICHE
-         ------------------------------------------------------------------- */
+      function openLookModal() {
+        try {
+          sfxBlip();
+          renderCustomizer('modalCustomizer');
+          openModal('lookModal');
+        } catch (e) {}
+      }
+      window.openLookModal = openLookModal;
+
+      /* ===================================================================
+         3. BANCA DOMANDE CLINICHE (INFERMIERISTICA CLINICA 4)
+         =================================================================== */
       var Q = {
-        col_1: { id: 'col_1', area: 'Colon-Retto & Stomie', q: 'Paziente con ileostomia presenta arrossamento cutaneo peristomale. Qual è la corretta procedura di igiene e sostituzione della placca?', opts: ['Tecnica sterile, disinfezione con alcol e ritaglio placca a filo dello stoma', 'Tecnica pulita con acqua tiepida e sapone neutro, asciugatura tamponata e foro placca 1–2 mm più ampio con stoma-metro', 'Applicazione di crema oleosa e foro placca 5–6 mm più ampio', 'Lavaggio con clorexidina alcolica e cambio placca solo una volta a settimana'], ans: 1, hint: 'La stomia non è una ferita sterile: proteggi la cute dagli enzimi ileali.', rat: 'Le feci dell’ileostomia sono liquide e ricche di enzimi proteolitici altamente irritanti.', reg: 'Eseguire lo stoma care in tecnica pulita con acqua tiepida e sapone neutro, tamponare e ritagliare 1–2 mm più grande.', tip: 'Ileostomia = Tecnica PULITA + Acqua/Sapone neutro + Foro +1–2 mm!' },
-        col_2: { id: 'col_2', area: 'Colon-Retto & Stomie', q: 'Differenza principale tra ileostomia e colostomia sigmoidea?', opts: ['L’ileostomia produce feci solide', 'La colostomia sigmoidea produce feci liquide continue', 'L’ileostomia produce feci liquide/enzimatiche irritanti; la colostomia sigmoidea feci formate', 'Nessuna differenza'], ans: 2, hint: 'Più è prossimale, più è liquida.', rat: 'Nel colon avviene il riassorbimento idrico.', reg: 'Ileostomia = sacca aperta svuotabile a 1/3–1/2.', tip: 'Prossimale = Liquida/Irritante · Distale = Formata/Irrigabile.' },
-        col_3: { id: 'col_3', area: 'Colon-Retto & Stomie', q: 'Stoma pallido, violaceo e freddo nel post-op precoce. Cosa sospetti?', opts: ['Normale edema', 'Ischemia/necrosi dello stoma: allertare subito il chirurgo', 'Ernia parastomale', 'Dermatite da contatto'], ans: 1, hint: 'Stoma vitale = roseo/rosso vivo e umido.', rat: 'Il colore violaceo indica compromissione vascolare.', reg: 'Segnalare subito al chirurgo.', tip: 'Rosso/Umido = OK · Violaceo/Nero = NECROSI!' },
-        col_4: { id: 'col_4', area: 'Colon-Retto & Stomie', q: 'Complicanza tardiva della colostomia favorita da sforzi e obesità:', opts: ['Ernia parastomale', 'Acidosi respiratoria', 'Pneumotorace', 'Trombosi radiale'], ans: 0, hint: 'Fuoriuscita di visceri accanto allo stoma.', rat: 'Il tramite muscolare è un punto di debolezza.', reg: 'Eseguire siting nel muscolo retto.', tip: 'Prevenzione = Siting nel muscolo retto!' },
-        col_5: { id: 'col_5', area: 'Colon-Retto & Stomie', q: 'Neoplasia del colon DESTRO: sintomo tipico?', opts: ['Rettorragia e tenesmo', 'Occlusione precoce', 'Anemia sideropenica da stillicidio occulto e astenia', 'Incontinenza urinaria'], ans: 2, hint: 'Lume ampio, feci liquide.', rat: 'Cresce senza ostruire precocemente.', reg: 'Indagare anemia sideropenica inspiegata.', tip: 'Colon DX = Anemia · Colon SX = Occlusione.' },
-        col_6: { id: 'col_6', area: 'Colon-Retto & Stomie', q: 'Quale stomia è irrigabile?', opts: ['Ileostomia', 'Colostomia sigmoidea o discendente (sinistra)', 'Urostomia Bricker', 'Digiunostomia'], ans: 1, hint: 'Serve colon residuo per feci formate.', rat: 'L’irrigazione stimola la peristalsi del colon sinistro.', reg: 'Solo su prescrizione medica.', tip: 'Irrigazione = SOLO colostomia sinistra.' },
-        blo_1: { id: 'blo_1', area: 'Blocco Operatorio', q: 'Anestesia epidurale con ago di Tuohy: fuoriesce liquido limpido. Cosa fai?', opts: ['Inietti anestetico', 'Puntura durale accidentale (liquor): fermarsi e rimuovere tutto', 'Aspiri 5 ml di sangue', 'Dai diuretici'], ans: 1, hint: 'Non ci deve essere liquor.', rat: 'Perforazione della dura madre.', reg: 'Rimuovi subito e monitora cefalea/PV.', tip: 'Tuohy + Liquor = RIMUOVI TUTTO!' },
-        blo_2: { id: 'blo_2', area: 'Blocco Operatorio', q: 'Estubazione sicura dopo anestesia generale?', opts: ['TOF 60%', 'Decurarizzare per primo ed estubare solo con TOF ≥ 95%', 'Appena apre gli occhi', 'Altro bolo di curaro'], ans: 1, hint: 'Serve forza muscolare completa.', rat: 'Previene ipoventilazione e ab ingestis.', reg: 'TOF ≥ 95% prima di estubare.', tip: 'Decurarizza per primo + TOF ≥ 95%.' },
-        blo_3: { id: 'blo_3', area: 'Blocco Operatorio', q: 'Racc. Ministeriale n. 2/2008: manca una garza al conteggio finale.', opts: ['Chiudi e annota', 'Avvisa chirurgo, riconta e fai RX in sala operatoria', 'Guarda solo il cestino', 'RMN dopo 48h'], ans: 1, hint: 'Filo radiopaco al bario.', rat: 'Previene evento sentinella.', reg: 'Avvisa → Riconta → RX.', tip: 'Manca 1 garza = Avvisa → Riconta → RX.' },
-        blo_4: { id: 'blo_4', area: 'Blocco Operatorio', q: 'Fase Checklist OMS subito prima dell’incisione?', opts: ['Sign In', 'Time Out', 'Sign Out', 'Dimissione'], ans: 1, hint: 'Pausa condivisa prima del bisturi.', rat: 'Conferma identità, sito e antibiotico.', reg: 'Stop attività durante Time Out.', tip: 'Sign In → Time Out → Sign Out.' },
-        blo_5: { id: 'blo_5', area: 'Blocco Operatorio', q: 'Differenza tra spinale ed epidurale?', opts: ['Spinale rapida nel liquor; epidurale con cateterino modulabile', 'Epidurale mai usata post-op', 'Spinale ha catetere permanente', 'Nessuna ipotensione'], ans: 0, hint: 'Liquor vs spazio epidurale.', rat: 'Cateterino permette dosi frazionate.', reg: 'Monitora ipotensione e ritenzione.', tip: 'Spinale = Rapida · Epidurale = Cateterino.' },
-        shk_1: { id: 'shk_1', area: 'Shock Room & TI', q: 'Trauma 70kg: FC 132, PA 90/55, confuso, diuresi 10 ml/h. Classe ATLS?', opts: ['Classe I', 'Classe II', 'Classe III — cristalloidi e preparazione emocomponenti', 'Classe IV senza fluidi'], ans: 2, hint: 'Perdita 30–40%.', rat: 'I compensi cedono.', reg: '2 accessi larghi + cristalloidi.', tip: 'FC>120 + PA giù + Confusione = Classe III!' },
-        shk_2: { id: 'shk_2', area: 'Shock Room & TI', q: 'Accesso venoso con portata massima in emorragia?', opts: ['CVC bilume', 'Agocannula periferica 16G corta e larga', '24G dorso mano', 'PICC'], ans: 1, hint: 'Legge di Poiseuille.', rat: 'Flusso ~ r⁴ / L.', reg: '14G–16G batte CVC per fluidi rapidi.', tip: '16G corta BATTE il CVC!' },
-        shk_3: { id: 'shk_3', area: 'Shock Room & TI', q: 'Quadro EGA iniziale nella TEP?', opts: ['Acidosi respiratoria', 'Ipossiemia con ipocapnia e alcalosi respiratoria', 'Alcalosi metabolica', 'Normale'], ans: 1, hint: 'La tachipnea elimina CO₂.', rat: 'Iperventilazione riflessa.', reg: 'Distingui da oppioidi (acidosi).', tip: 'TEP = Alcalosi respiratoria.' },
-        shk_4: { id: 'shk_4', area: 'Shock Room & TI', q: 'Antidoto depressione respiratoria da oppioidi?', opts: ['Flumazenil', 'Naloxone', 'Protamina', 'Vitamina K'], ans: 1, hint: 'Flumazenil è per BDZ.', rat: 'Antagonista puro oppioidi.', reg: 'Allarme FR < 8–10 atti/min.', tip: 'Oppioidi → NALOXONE.' },
-        shk_5: { id: 'shk_5', area: 'Shock Room & TI', q: 'Drenaggio con perdita ematica > 100 ml/ora:', opts: ['Clampa il tubo', 'Segnala subito al medico e rileva PV', 'Rimuovilo', 'Attendi 24h'], ans: 1, hint: 'Allarme emorragico.', rat: 'Possibile sanguinamento attivo.', reg: 'Monitoraggio orario.', tip: 'Drenaggio > 100 ml/h = ALLARME!' },
-        era_1: { id: 'era_1', area: 'Chirurgia & ERAS', q: 'Intervento colon ore 10:00 in percorso ERAS:', opts: ['Digiuno da mezzanotte e lametta', 'Liquidi chiari fino alle 08:00 (2h), clipper, antibiotico 09:30 (30–60 min)', 'Liquidi fino alle 04:00', 'Colazione solida alle 09:00'], ans: 1, hint: '2h · clipper · 30–60 min.', rat: 'Riduce stress metabolico e infezioni.', reg: 'Rialimentazione precoce.', tip: 'ERAS 10:00 → 08:00 · Clipper · 09:30!' },
-        era_2: { id: 'era_2', area: 'Chirurgia & ERAS', q: 'Mastectomia destra con svuotamento ascellare: PA e prelievi?', opts: ['Arto destro', 'Misto', 'Entrambi sull’arto sinistro controlaterale', 'Arto inferiore'], ans: 2, hint: 'Previene linfedema.', rat: 'Drenaggio linfatico compromesso.', reg: 'MAI PA/prelievi sul braccio operato.', tip: 'Svuotamento = Controlaterale!' },
-        era_3: { id: 'era_3', area: 'Chirurgia & ERAS', q: 'Eviscerazione dopo tosse post-laparotomia:', opts: ['Garze asciutte', 'Reinserire le anse', 'Semi-Fowler, teli sterili umidi di fisiologica tiepida e medico subito', 'Ghiaccio diretto'], ans: 2, hint: 'MAI reinserire i visceri.', rat: 'Evita ischemia e sepsi.', reg: 'Teli umidi + chiama chirurgo.', tip: 'Eviscerazione = Semi-Fowler + Teli umidi!' },
-        era_4: { id: 'era_4', area: 'Chirurgia & ERAS', q: 'Obiettivo rimozione precoce catetere e SNG in ERAS?', opts: ['Ridurre lavoro cucina', 'Ridurre infezioni e favorire mobilizzazione', 'Aumentare allettamento', 'Non controllare diuresi'], ans: 1, hint: 'Meno presidi = più movimento.', rat: 'Previene IVU e atelettasie.', reg: 'Rivaluta ogni giorno.', tip: 'ERAS = Rimuovi presto tubi.' },
-        era_5: { id: 'era_5', area: 'Chirurgia & ERAS', q: 'Scala dolore per adulto vigile?', opts: ['NRS 0–10', 'Glasgow', 'Braden', 'DET'], ans: 0, hint: 'Da 0 a 10.', rat: 'Quinto parametro vitale.', reg: 'Rivaluta dopo 30–60 min.', tip: 'Adulto vigile = NRS 0–10.' },
-        ort_1: { id: 'ort_1', area: 'Ortopedia & Recovery', q: 'Frattura di femore: operare entro?', opts: ['48 ore', '7 giorni', '2 settimane', 'Mai urgente'], ans: 0, hint: 'Previene TVP e delirium.', rat: 'Riduce mortalità.', reg: 'Gestisci dolore e idratazione.', tip: 'Femore = Entro 48 ORE!' },
-        ort_2: { id: 'ort_2', area: 'Ortopedia & Recovery', q: 'Presidio meccanico profilassi TVP?', opts: ['Calze elastiche normali', 'Calze a compressione graduata', 'Benda stretta al ginocchio', 'Gambali termici'], ans: 1, hint: 'Termine esatto d’esame.', rat: 'Favorisce ritorno venoso.', reg: 'Pressione decrescente caviglia→coscia.', tip: 'CALZE A COMPRESSIONE GRADUATA!' },
-        ort_3: { id: 'ort_3', area: 'Ortopedia & Recovery', q: 'Le "5 P" della sindrome compartimentale?', opts: ['Pain, Pallor, Paresthesia, Pulselessness, Paralysis', 'Pirosi, Prurito, Poliuria...', 'Polso lento...', 'Pleurite...'], ans: 0, hint: 'Pain è precoce.', rat: 'Ischemia nel compartimento fasciale.', reg: 'Segnala subito dolore sproporzionato.', tip: '5 P (Pain è il primo!).' },
-        ort_4: { id: 'ort_4', area: 'Ortopedia & Recovery', q: 'Recovery Room (3+3+3): stabilità PV minima?', opts: ['5 min', '30 minuti', '4 ore', 'Nessuna'], ans: 1, hint: '3+3+3.', rat: 'Esclude complicanze immediate.', reg: 'PV stabili ≥ 30 min.', tip: 'Recovery Room = 30 MINUTI.' },
-        app_1: { id: 'app_1', area: 'Approfondimenti ★', q: 'Compenso acuto dell’acidosi metabolica?', opts: ['Ipoventilazione', 'Iperventilazione compensatoria con riduzione PaCO₂', 'Solo fegato', 'Nessuno'], ans: 1, hint: 'Eliminazione di CO₂.', rat: 'Riporta il pH verso la neutralità.', reg: 'Valuta pH, PaCO₂, HCO₃⁻.', tip: 'Acidosi metab. → Iperventilazione!' },
-        app_2: { id: 'app_2', area: 'Approfondimenti ★', q: 'Scala DET e placche convesse:', opts: ['DET=dolore', 'DET valuta cute peristomale; convesse per stomi retratti/piani', 'DET=quantità feci', 'Convesse vietate'], ans: 1, hint: 'Discoloration, Erosion, Tissue.', rat: 'Riduce infiltrazioni.', reg: 'Monitora cute da pressione.', tip: 'DET = cute · Convesse = Retratti.' },
-        app_3: { id: 'app_3', area: 'Approfondimenti ★', q: 'Triade della Refeeding Syndrome?', opts: ['Iper Na, Ca, Glu', 'Ipofosfatemia, ipokaliemia, ipomagnesiemia', 'Aumento di tutto', 'Solo iponatremia'], ans: 1, hint: 'Insulina sposta 3 elettroliti.', rat: 'Crollo intracellulare.', reg: 'Ripresa graduale + tiamina.', tip: 'Refeeding = Crollo P, K, Mg!' },
-        app_4: { id: 'app_4', area: 'Approfondimenti ★', q: 'Sugammadex vs Neostigmina?', opts: ['Sugammadex incapsula rocuronio/vecuronio senza effetti muscarinici', 'Neostigmina per oppioidi', 'Sugammadex per BDZ', 'Identici'], ans: 0, hint: 'Incapacitante selettivo.', rat: 'Evita bradicardia da atropina/neostigmina.', reg: 'Verifica comunque TOF ≥ 95%.', tip: 'Sugammadex = Rocuronio/Vecuronio.' },
-        app_5: { id: 'app_5', area: 'Approfondimenti ★', q: 'Aldrete modificata per dimissione dalla Recovery Room?', opts: ['Coma; 3', 'Attività, respiro, circolo, coscienza, SpO₂; ≥ 9/10', 'NPT; 15', 'ASA'], ans: 1, hint: '0–2 punti per 5 voci.', rat: 'Oggettiva il recupero.', reg: 'Registra prima del trasferimento.', tip: 'Aldrete ≥ 9/10.' },
-        app_6: { id: 'app_6', area: 'Approfondimenti ★', q: 'Complicanza metabolica NPT?', opts: ['Iperglicemia e squilibri elettrolitici (+ rischio infettivo CVC)', 'Solo ipotensione', 'Allergia pollini', 'Nessuna'], ans: 0, hint: 'Alte concentrazioni di glucosio.', rat: 'Sovraccarico glucidico.', reg: 'Via dedicata + stop graduale.', tip: 'NPT = Via dedicata + Glicemia.' }
+        col_1: { id: 'col_1', area: 'Colon-Retto & Stomie', q: 'Paziente con ileostomia presenta arrossamento cutaneo peristomale. Qual è la corretta procedura di stoma care?', opts: ['Tecnica sterile, disinfezione con alcol e foro a filo', 'Tecnica pulita con acqua tiepida e sapone neutro, asciugatura tamponata e foro placca +1–2 mm con stoma-metro', 'Crema oleosa e foro placca +5–6 mm', 'Clorexidina alcolica e cambio placca una volta a settimana'], ans: 1, hint: 'La stomia non è sterile: proteggi la cute dagli enzimi ileali.', rat: 'Le feci dell’ileostomia sono liquide e ricche di enzimi proteolitici altamente irritanti.', reg: 'Stoma care in tecnica pulita con acqua tiepida e sapone neutro, tamponare e ritagliare foro +1–2 mm.', tip: 'Ileostomia = Tecnica PULITA + Acqua/Sapone neutro + Foro +1–2 mm!' },
+        col_2: { id: 'col_2', area: 'Colon-Retto & Stomie', q: 'Qual è la differenza principale tra ileostomia e colostomia sigmoidea?', opts: ['L’ileostomia produce feci solide', 'La colostomia sigmoidea produce feci liquide continue', 'L’ileostomia produce feci liquide/enzimatiche irritanti; la colostomia sigmoidea feci formate', 'Nessuna differenza'], ans: 2, hint: 'Più è prossimale, più è liquida.', rat: 'Nel colon avviene il riassorbimento idrico.', reg: 'Ileostomia: sacca aperta svuotabile a 1/3–1/2 e monitoraggio elettroliti.', tip: 'Prossimale = Liquida/Irritante · Distale = Formata/Irrigabile.' },
+        col_3: { id: 'col_3', area: 'Colon-Retto & Stomie', q: 'Uno stoma appare pallido, violaceo e freddo nel post-op precoce. Cosa sospetti?', opts: ['Normale edema', 'Ischemia/necrosi dello stoma: allertare subito il chirurgo', 'Ernia parastomale', 'Dermatite da contatto'], ans: 1, hint: 'Stoma vitale = roseo/rosso vivo e umido.', rat: 'Il colore violaceo/nero indica compromissione vascolare.', reg: 'Controllare la vitalità a ogni turno e avvisare subito il chirurgo.', tip: 'Rosso/Umido = OK · Violaceo/Nero = NECROSI!' },
+        col_4: { id: 'col_4', area: 'Colon-Retto & Stomie', q: 'A domicilio, quando va svuotata la sacca di una stomia per evitare distacchi della placca?', opts: ['Quando è completamente piena', 'Quando è piena a 1/3 – 1/2 della sua capacità', 'Solo una volta al giorno la sera', 'Ogni 15 minuti'], ans: 1, hint: 'Il peso eccessivo stacca la placca dalla cute.', rat: 'Svuotare la sacca a 1/3–1/2 riduce la trazione sulla barriera cutanea e previene infiltrazioni.', reg: 'Educare paziente e familiare allo svuotamento precoce e al cambio placca regolare.', tip: 'Sacca stomia a domicilio = Svuota a 1/3 – 1/2!' },
+        blo_1: { id: 'blo_1', area: 'Blocco Operatorio', q: 'Durante un’anestesia epidurale con ago di Tuohy fuoriesce liquido limpido. Cosa significa e cosa si fa?', opts: ['Posizione corretta: iniettare anestetico', 'Puntura durale accidentale (liquor): fermarsi e rimuovere subito tutto', 'Passaggio in vena: aspirare 5 ml', 'Somministrare diuretici'], ans: 1, hint: 'Nello spazio epidurale non deve esserci liquor.', rat: 'La fuoriuscita di liquido limpido indica perforazione accidentale della dura madre.', reg: 'Interrompere subito, rimuovere ago/catetere e monitorare cefalea post-puntura durale e PV.', tip: 'Ago di Tuohy + Liquor limpido = Puntura durale → RIMUOVI TUTTO!' },
+        blo_2: { id: 'blo_2', area: 'Blocco Operatorio', q: 'Al risveglio da anestesia generale bilanciata, qual è la sequenza corretta per l’estubazione sicura?', opts: ['Estubare con TOF al 60%', 'Decurarizzare per primo ed estubare solo con TOF ≥ 95%', 'Estubare appena apre gli occhi senza TOF', 'Altro bolo di curaro'], ans: 1, hint: 'Serve recupero neuromuscolare completo.', rat: 'Il blocco neuromuscolare residuo causa ipoventilazione e rischio ab ingestis.', reg: 'Decurarizzare per primo e verificare Train-Of-Four (TOF) ≥ 95%.', tip: 'Risveglio = Decurarizza per primo + TOF ≥ 95%!' },
+        blo_3: { id: 'blo_3', area: 'Blocco Operatorio', q: 'Raccomandazione Ministeriale n. 2/2008: al conteggio finale in sala manca una garza. Cosa fai?', opts: ['Chiudi la ferita e annota', 'Avvisare subito il chirurgo, eseguire il riconteggio e fare RX in sala operatoria', 'Guarda solo il cestino', 'RMN dopo 48 ore'], ans: 1, hint: 'La garza ha un filo radiopaco al bario.', rat: 'Previene la ritenzione di materiale nel sito chirurgico (evento sentinella).', reg: 'Avvisare subito il chirurgo, ricontare in doppio ad alta voce e fare RX intraoperatoria.', tip: 'Manca 1 garza (Racc. 2/2008) = Avvisa → Riconta → RX in sala!' },
+        blo_4: { id: 'blo_4', area: 'Blocco Operatorio', q: 'Nella Checklist Chirurgica OMS, quale fase avviene subito prima dell’incisione cutanea?', opts: ['Sign In', 'Time Out', 'Sign Out', 'Dimissione'], ans: 1, hint: 'Pausa condivisa di tutto il team prima del bisturi.', rat: 'Conferma identità, sito, lato e profilassi antibiotica prima dell’incisione.', reg: 'Fermare le attività non urgenti durante il Time Out.', tip: 'Sign In → Time Out (Incisione) → Sign Out.' },
+        shk_1: { id: 'shk_1', area: 'Shock Room & Emergenze', q: 'Trauma 70 kg: FC 132 bpm, PA 90/55 mmHg, confusione mentale, diuresi 10 ml/h. Classe di shock ATLS e prima linea?', opts: ['Classe I — sola osservazione', 'Classe II — solo plasma', 'Classe III — prima linea infusione di cristalloidi (e preparazione emocomponenti)', 'Classe IV — nessun fluido'], ans: 2, hint: 'Perdita stimata 30–40%: cedono i compensi.', rat: 'In Classe III (1500–2000 ml) compaiono FC > 120, calo PA, confusione e oliguria.', reg: '2 accessi venosi larghi + cristalloidi riscaldati predisponendo sangue.', tip: 'FC>120 + PA giù + Confusione + Diuresi 10 ml/h = Classe III → Cristalloidi!' },
+        shk_2: { id: 'shk_2', area: 'Shock Room & Emergenze', q: 'Per una trasfusione/infusione urgente in emorragia acuta, quale accesso venoso garantisce la portata massima?', opts: ['CVC bilume in succlavia', 'Agocannula periferica 16G già posizionata (corta e larga)', 'Agocannula 24G', 'PICC'], ans: 1, hint: 'Legge di Poiseuille: conta il raggio⁴ e la lunghezza corta.', rat: 'Un’agocannula corta e di grosso calibro (14G–16G) offre molta meno resistenza di un CVC lungo.', reg: 'Preferire sempre 16G periferica per riempimento rapido.', tip: 'Emergenza emorragica: 16G corta BATTE il CVC!' },
+        shk_3: { id: 'shk_3', area: 'Shock Room & Emergenze', q: 'Paziente con sospetta Embolia Polmonare (TEP): qual è il quadro EGA tipico nelle fasi iniziali?', opts: ['Acidosi respiratoria con ipercapnia', 'Ipossiemia con ipocapnia e alcalosi respiratoria', 'Alcalosi metabolica', 'EGA normale'], ans: 1, hint: 'La tachipnea riflessa fa eliminare CO₂.', rat: 'L’ostruzione polmonare genera ipossiemia e iperventilazione riflessa con lavaggio di CO₂.', reg: 'Distinguere TEP (alcalosi respiratoria) da oppioidi (acidosi respiratoria → Naloxone).', tip: 'TEP = Ipossiemia + Ipocapnia + Alcalosi respiratoria!' },
+        shk_4: { id: 'shk_4', area: 'Shock Room & Emergenze', q: 'Un drenaggio chirurgico mostra una perdita ematica improvvisa > 100 ml/ora. Cosa fai?', opts: ['Clampare il tubo', 'Segnalare subito al medico, rilevare PV e controllare la ferita', 'Rimuovere il drenaggio', 'Aspettare 24 ore'], ans: 1, hint: 'È un segnale d’allarme emorragico.', rat: 'Oltre 100 ml/h di sangue rosso vivo indica probabile sanguinamento attivo.', reg: 'Monitorare quantità e qualità del drenato ogni ora.', tip: 'Drenaggio > 100 ml/h ematico = ALLARME EMORRAGIA!' },
+        era_1: { id: 'era_1', area: 'Percorso ERAS', q: 'Intervento elettivo di colon ore 10:00 in percorso ERAS. Quale tempistica è corretta?', opts: ['Digiuno da mezzanotte e lametta', 'Liquidi chiari fino alle 08:00 (2h prima), tricotomia con clipper, antibiotico alle 09:30 (30–60 min prima)', 'Liquidi fino alle 04:00', 'Colazione solida alle 09:00'], ans: 1, hint: 'Ricorda: 2 ore · clipper · 30–60 min.', rat: 'ERAS riduce lo stress metabolico, preserva la cute (MAI lametta) e copre l’incisione.', reg: 'Liquidi chiari fino a 2h prima; rialimentazione precoce post-op.', tip: 'ERAS 10:00 → Liquidi 08:00 · Clipper · Antibiotico 09:30!' },
+        era_2: { id: 'era_2', area: 'Percorso ERAS', q: 'Un familiare chiede perché facciamo alzare presto dal letto il paziente operato (mobilizzazione precoce). Risposta corretta?', opts: ['Per liberare prima il letto', 'Riduce il rischio di TVP, complicanze polmonari e favorisce la ripresa intestinale', 'Solo per farlo stancare', 'È sconsigliata per 7 giorni'], ans: 1, hint: 'Pensa a circolo venoso, polmoni e peristalsi.', rat: 'La mobilizzazione precoce previene stasi venosa, atelettasie e ileo paralitico.', reg: 'Coinvolgere paziente e familiare nel piano di mobilizzazione sicura.', tip: 'Mobilizzazione precoce = Meno TVP, meno polmoniti, prima peristalsi!' },
+        era_3: { id: 'era_3', area: 'Percorso ERAS', q: 'Quale scala si usa per valutare il dolore post-operatorio in un adulto vigile e orientato?', opts: ['Scala NRS (0–10)', 'Scala di Glasgow', 'Scala di Braden', 'Scala DET'], ans: 0, hint: 'Da 0 (nessun dolore) a 10 (peggior dolore).', rat: 'Il dolore è il quinto parametro vitale e va rivalutato 30–60 min dopo terapia.', reg: 'Documentare sempre NRS prima e dopo l’analgesico.', tip: 'Dolore adulto vigile = Scala NRS 0–10.' },
+        era_4: { id: 'era_4', area: 'Percorso ERAS', q: 'Un familiare nota febbre a 37.8°C nelle prime 24 ore post-operatorie. Qual è la causa più frequente?', opts: ['Sempre sepsi grave immediata', 'Risposta infiammatoria chirurgica o atelettasia polmonare precoce (da monitorare)', 'Allergia alle lenzuola', 'Non va mai riferita'], ans: 1, hint: 'Nelle prime 24–48h spesso è fisiologica o legata a scarsa espansione polmonare.', rat: 'Valutare PV, respiro, ferita e diuresi; incoraggiare respirazione profonda e mobilizzazione.', reg: 'Monitorare l’andamento termico e segnalare febbre persistente > 48h.', tip: 'Febbre < 24–48h = Spesso atelettasia/risposta chirurgica → Monitora e fai respirare!' },
+        ort_1: { id: 'ort_1', area: 'Ortopedia & TVP/TEP', q: 'In un paziente con frattura prossimale di femore, entro quante ore è raccomandato operare?', opts: ['Entro 48 ore', 'Entro 7 giorni', 'Dopo 2 settimane', 'Mai urgente'], ans: 0, hint: 'Riduce mortalità, TVP e delirium.', rat: 'L’intervento precoce abbatte complicanze da allettamento nell’anziano.', reg: 'Gestire dolore, idratazione e prevenzione delirium.', tip: 'Frattura di Femore = Operare entro 48 ORE!' },
+        ort_2: { id: 'ort_2', area: 'Ortopedia & TVP/TEP', q: 'Qual è il nome esatto delle calze usate per la profilassi meccanica della TVP?', opts: ['Calze elastiche normali', 'Calze a compressione graduata (pressione massima alla caviglia, decrescente verso la coscia)', 'Benda stretta al ginocchio', 'Calze termiche'], ans: 1, hint: 'Usa la definizione precisa d’esame.', rat: 'La compressione graduata facilita il ritorno venoso profondo.', reg: 'Controllare integrità cutanea e assenza di arteriopatia grave.', tip: 'Mai "calze elastiche": dì CALZE A COMPRESSIONE GRADUATA!' },
+        ort_3: { id: 'ort_3', area: 'Ortopedia & TVP/TEP', q: 'Quali sono le "5 P" della sindrome compartimentale acuta in un arto ingessato?', opts: ['Pain (dolore sproporzionato), Pallor, Paresthesia, Pulselessness, Paralysis', 'Pirosi, Prurito, Poliuria...', 'Polso lento, Pressione alta...', 'Pleurite, Polmonite...'], ans: 0, hint: 'Il segno precoce è il dolore intenso resistente agli analgesici.', rat: 'L’aumento pressorio nel compartimento causa ischemia muscolo-nervosa.', reg: 'Segnalare subito dolore ingravescente e parestesie.', tip: 'Sindrome compartimentale = 5 P (Pain è il campanello precoce!).' },
+        ort_4: { id: 'ort_4', area: 'Ortopedia & TVP/TEP', q: 'In Recovery Room (regola 3+3+3), per quanto tempo minimo i PV devono essere stabili prima della dimissione?', opts: ['5 minuti', 'Almeno 30 minuti', '4 ore', 'Nessun minimo'], ans: 1, hint: '3 Testa/Respiro + 3 Stabilità + 3 Comfort.', rat: 'Esclude complicanze immediate post-estubazione.', reg: 'Verificare coscienza, PV stabili ≥ 30 min, assenza emorragie e normotermia.', tip: 'Recovery Room 3+3+3 = PV stabili ≥ 30 MINUTI!' },
+        sen_1: { id: 'sen_1', area: 'Senologia & Ferite', q: 'Dopo mastectomia destra con svuotamento ascellare, dove si eseguono prelievi e rilevazione della PA?', opts: ['Sull’arto destro', 'Prelievo a destra e PA a sinistra', 'Sia prelievo sia PA esclusivamente sull’arto sinistro (controlaterale)', 'Solo sull’arto inferiore'], ans: 2, hint: 'Lo svuotamento ascellare compromette il drenaggio linfatico destro.', rat: 'Compressioni e venipunture sul lato operato favoriscono linfedema cronico.', reg: 'Usare sempre l’arto controlaterale e apporre avviso.', tip: 'Svuotamento ascellare = MAI PA o prelievi sul braccio operato!' },
+        sen_2: { id: 'sen_2', area: 'Senologia & Ferite', q: 'Dopo un colpo di tosse, paziente post-laparotomia presenta deiscenza con eviscerazione. Cosa fai IMMEDIATAMENTE?', opts: ['Garze asciutte e camminare', 'Reinserire le anse in addome', 'Posizione semi-Fowler, coprire le anse con teli sterili bagnati di fisiologica tiepida e chiamare il medico', 'Applicare ghiaccio'], ans: 2, hint: 'MAI reinserire i visceri e NON farli seccare.', rat: 'Semi-Fowler riduce la tensione; teli sterili umidi proteggono le anse da ischemia.', reg: 'Monitorare PV e allertare urgentemente il chirurgo.', tip: 'Eviscerazione = Semi-Fowler + Teli sterili bagnati + Medico SUBITO!' },
+        sen_3: { id: 'sen_3', area: 'Senologia & Ferite', q: 'Quale segno su una ferita chirurgica al 4° giorno indica probabile infezione del sito chirurgico (SSI)?', opts: ['Bordi asciutti e ben accostati', 'Eritema ingravescente, calore, dolore pulsante, edema e secrezione purulenta', 'Lieve prurito da cicatrizzazione', 'Punti metallici intatti'], ans: 1, hint: 'I segni classici di flogosi + pus.', rat: 'La comparsa di essudato purulento ed eritema richiede valutazione medica e tampone se indicato.', reg: 'Eseguire medicazione in asepsi e documentare l’aspetto della ferita.', tip: 'SSI = Eritema + Calore + Dolore + Secrezione purulenta!' },
+        lod_1: { id: 'lod_1', area: 'Approfondimenti ★', q: 'Compenso respiratorio acuto di un’acidosi metabolica primitiva?', opts: ['Ipoventilazione', 'Iperventilazione compensatoria con riduzione della PaCO₂', 'Solo escrezione epatica', 'Nessun compenso'], ans: 1, hint: 'Il polmone elimina CO₂.', rat: 'Riducendo la PaCO₂ il pH tende a tornare verso la neutralità.', reg: 'Valutare sempre pH, PaCO₂ e HCO₃⁻ insieme.', tip: 'Acidosi metabolica → Iperventilazione (PaCO₂ scende!).' },
+        lod_2: { id: 'lod_2', area: 'Approfondimenti ★', q: 'Cosa valuta la Scala DET e quando si usano le placche convesse?', opts: ['DET = dolore', 'DET valuta la cute peristomale; placche convesse per stomi retratti, piani o in pieghe', 'DET = quantità feci', 'Convesse vietate'], ans: 1, hint: 'Discoloration, Erosion, Tissue.', rat: 'La convessità fa protrudere lo stoma prevenendo infiltrazioni.', reg: 'Monitorare la cute da pressione.', tip: 'DET = Cute · Convesse = Retratti/Piani.' },
+        lod_3: { id: 'lod_3', area: 'Approfondimenti ★', q: 'Triade elettrolitica della Refeeding Syndrome?', opts: ['Iper Na, Ca, Glu', 'Ipofosfatemia, ipokaliemia, ipomagnesiemia', 'Aumento di tutti', 'Solo iponatremia'], ans: 1, hint: 'L’insulina sposta 3 elettroliti nelle cellule.', rat: 'Crollo rapido di P, K, Mg alla ripresa nutrizionale.', reg: 'Ripresa graduale + tiamina + controllo elettroliti.', tip: 'Refeeding = Crollo P, K, Mg!' },
+        lod_4: { id: 'lod_4', area: 'Approfondimenti ★', q: 'Differenza tra Sugammadex e Neostigmina nel risveglio?', opts: ['Sugammadex incapsula selettivamente rocuronio/vecuronio senza effetti muscarinici; Neostigmina richiede spesso atropina', 'Neostigmina è per oppioidi', 'Sugammadex è per BDZ', 'Identici'], ans: 0, hint: 'Incapsulante selettivo.', rat: 'Evita bradicardia muscarinica.', reg: 'Verificare comunque TOF ≥ 95%.', tip: 'Sugammadex = Rocuronio/Vecuronio · Neostigmina = + Atropina.' }
       };
 
       var STUDY_SHEETS = [
         { id: 'numeri', title: '00. Numeri d’Oro & Regole d’Esame', html: '<div class="study-card"><h3>Valori Numerici Chiave</h3><div class="table-wrap"><table class="clin-table"><tr><th>Parametro</th><th>Valore Esatto</th></tr><tr><td>Liquidi chiari pre-op (ERAS)</td><td>Fino a <strong>2 ore</strong> prima</td></tr><tr><td>Profilassi antibiotica EV</td><td><strong>30–60 minuti</strong> prima</td></tr><tr><td>Ritaglio placca stomia</td><td>Stoma-metro <strong>+1–2 mm</strong></td></tr><tr><td>Estubazione sicura (TOF)</td><td><strong>≥ 95%</strong></td></tr><tr><td>Allarme drenaggio ematico</td><td><strong>&gt; 100 ml/h</strong></td></tr><tr><td>Frattura di femore</td><td>Operare entro <strong>48 ore</strong></td></tr><tr><td>Recovery Room (3+3+3)</td><td>PV stabili ≥ <strong>30 minuti</strong></td></tr></table></div></div>' },
-        { id: 'colon', title: '01. Colon-Retto & Stomaterapia', html: '<div class="study-card"><h3>Stoma Care</h3><p>Tecnica <strong>pulita</strong> con acqua tiepida e sapone neutro, foro <strong>+1–2 mm</strong>. Stoma vitale = roseo/rosso vivo, umido, lucido.</p></div>' },
-        { id: 'salaop', title: '02. Blocco Operatorio & Anestesia', html: '<div class="study-card"><h3>Sicurezza in Sala</h3><ul><li>Puntura durale (Tuohy) → rimuovi tutto.</li><li>Decurarizza per primo → TOF ≥ 95%.</li><li>Garza mancante → avvisa, riconta, RX.</li></ul></div>' },
-        { id: 'shock', title: '03. Shock Room, EGA & Drenaggi', html: '<div class="study-card"><h3>Urgenze</h3><ul><li>Shock Classe III → cristalloidi + sangue.</li><li>16G corta batte CVC (Poiseuille).</li><li>TEP → alcalosi respiratoria.</li><li>Oppioidi → acidosi → <strong>Naloxone</strong>.</li></ul></div>' },
-        { id: 'eras', title: '04. Chirurgia Mammella & ERAS', html: '<div class="study-card"><h3>ERAS &amp; Complicanze</h3><ul><li>2h liquidi, clipper, antibiotico 30–60 min.</li><li>Svuotamento ascellare → controlaterale.</li><li>Eviscerazione → semi-Fowler + teli umidi.</li></ul></div>' },
-        { id: 'orto', title: '05. Ortopedia & Recovery Room', html: '<div class="study-card"><h3>Femore &amp; Dimissione</h3><ul><li>Femore → 48 ore.</li><li>Profilassi TVP → <strong>calze a compressione graduata</strong>.</li><li>5 P sindrome compartimentale.</li></ul></div>' },
-        { id: 'approf', title: '06. Approfondimenti ★ (30 e Lode)', html: '<div class="study-card" style="border-color:#fbbf24;"><h3 style="color:#fbbf24;">Contenuti Avanzati</h3><ul><li>Compenso acidosi metabolica (iperventilazione).</li><li>Scala DET &amp; placche convesse.</li><li>Refeeding Syndrome (P, K, Mg).</li><li>Sugammadex vs Neostigmina · Aldrete ≥ 9/10.</li><li>NPT: linea dedicata &amp; stop graduale.</li></ul></div>' }
+        { id: 'colon', title: '01. Colon-Retto & Stomie', html: '<div class="study-card"><h3>Stoma Care</h3><ul><li>Tecnica <strong>pulita</strong> con acqua tiepida e sapone neutro, foro <strong>+1–2 mm</strong>.</li><li>Svuotare la sacca a <strong>1/3–1/2</strong>.</li><li>Stoma violaceo/freddo = ischemia/necrosi → chirurgo subito!</li></ul></div>' },
+        { id: 'blocco', title: '02. Blocco Operatorio & Anestesia', html: '<div class="study-card"><h3>Sicurezza in Sala</h3><ul><li>Liquor da ago di Tuohy → puntura durale, <strong>rimuovere tutto</strong>.</li><li>Decurarizzare per primo → estubare con <strong>TOF ≥ 95%</strong>.</li><li>Garza mancante (Racc. 2/2008) → avvisa chirurgo, riconta, RX in sala.</li></ul></div>' },
+        { id: 'shock', title: '03. Shock Room & Emergenze', html: '<div class="study-card"><h3>Urgenze</h3><ul><li>Shock Classe III (FC>120, PA giù, confuso, diuresi 10 ml/h) → <strong>cristalloidi</strong> prima linea.</li><li>Trasfusione urgente → <strong>16G corta</strong> batte CVC.</li><li>TEP → ipossiemia + ipocapnia + <strong>alcalosi respiratoria</strong>.</li><li>Drenaggio &gt; 100 ml/h → allarme emorragia.</li></ul></div>' },
+        { id: 'eras', title: '04. Percorso ERAS & Pre-Op', html: '<div class="study-card"><h3>ERAS</h3><ul><li>Intervento 10:00 → liquidi <strong>08:00</strong>, <strong>clipper</strong>, antibiotico <strong>09:30</strong>.</li><li>Mobilizzazione precoce → meno TVP, meno atelettasie, prima peristalsi.</li><li>Dolore adulto vigile → Scala <strong>NRS 0–10</strong>.</li></ul></div>' },
+        { id: 'orto', title: '05. Ortopedia & TVP/TEP', html: '<div class="study-card"><h3>Femore &amp; Profilassi</h3><ul><li>Femore → operare entro <strong>48 ore</strong>.</li><li>Profilassi TVP → <strong>calze a compressione graduata</strong>.</li><li>5 P sindrome compartimentale (Pain precoce).</li></ul></div>' },
+        { id: 'seno', title: '06. Senologia, Ferite & 30 e Lode ★', html: '<div class="study-card" style="border-color:#fbbf24;"><h3 style="color:#fbbf24;">Senologia &amp; Approfondimenti ★</h3><ul><li>Mastectomia destra + svuotamento → PA e prelievi SOLO a <strong>sinistra</strong>.</li><li>Eviscerazione → <strong>semi-Fowler</strong> + teli sterili bagnati + medico subito.</li><li>Lode ★: Compenso EGA, Scala DET/convesse, Refeeding (P, K, Mg), Sugammadex.</li></ul></div>' }
       ];
 
-      /* -------------------------------------------------------------------
-         5. MONDO DI GIOCO (9 STANZE)
-         ------------------------------------------------------------------- */
-      var COLS = 20, ROWS = 14, TILE = 32;
+      var MEDAL_LIST = [
+        { id: 'colon', name: 'Colon-Retto & Stomie', icon: '🩺' },
+        { id: 'blocco', name: 'Blocco Operatorio', icon: '😷' },
+        { id: 'shock', name: 'Shock Room & Emergenze', icon: '⚡' },
+        { id: 'eras', name: 'Percorso ERAS', icon: '💚' },
+        { id: 'orto', name: 'Ortopedia & TVP/TEP', icon: '🦴' },
+        { id: 'seno', name: 'Senologia & Ferite', icon: '🎗️' }
+      ];
 
+      /* ===================================================================
+         4. MONDO DI GIOCO: 10 STANZE (ESTERNO + HALL + 6 REPARTI A 4 LETTI + APPROF. + BOSS)
+         =================================================================== */
       var ROOMS = {
         esterno: {
           name: 'PIAZZALE OSPEDALE CLINICA 4', isExterior: true,
@@ -1035,96 +1198,124 @@
         hall: {
           name: 'HALL CENTRALE',
           floor: '#f8fafc', floorAlt: '#e2e8f0', wall: '#334155', wallTop: '#475569',
-          pc: { x: 4, y: 4, sheetId: 'numeri', label: 'PC Numeri d’Oro' },
-          coffee: { x: 15, y: 4, label: 'Macchinetta del Caffè' },
+          pc: { x: 4, y: 3, sheetId: 'numeri', label: 'PC Numeri d’Oro' },
+          coffee: { x: 15, y: 3, label: 'Macchinetta del Caffè' },
           doors: [
             { x: 10, y: 1, to: 'boss', tx: 10, ty: 11, label: 'BOSS CLINICO', color: '#dc2626' },
-            { x: 1, y: 4, to: 'colon', tx: 17, ty: 7, label: 'COLON', color: '#0d9488' },
-            { x: 18, y: 4, to: 'salaop', tx: 2, ty: 7, label: 'BLOCCO', color: '#16a34a' },
-            { x: 1, y: 9, to: 'shock', tx: 17, ty: 7, label: 'SHOCK', color: '#d97706' },
-            { x: 18, y: 9, to: 'eras', tx: 2, ty: 7, label: 'ERAS', color: '#0284c7' },
-            { x: 6, y: 12, to: 'orto', tx: 10, ty: 2, label: 'ORTO', color: '#7c3aed' },
+            { x: 1, y: 3, to: 'colon', tx: 17, ty: 7, label: 'COLON', color: '#0d9488' },
+            { x: 18, y: 3, to: 'blocco', tx: 2, ty: 7, label: 'BLOCCO', color: '#16a34a' },
+            { x: 1, y: 7, to: 'shock', tx: 17, ty: 7, label: 'SHOCK', color: '#d97706' },
+            { x: 18, y: 7, to: 'eras', tx: 2, ty: 7, label: 'ERAS', color: '#0284c7' },
+            { x: 1, y: 11, to: 'orto', tx: 17, ty: 7, label: 'ORTO', color: '#7c3aed' },
+            { x: 18, y: 11, to: 'seno', tx: 2, ty: 7, label: 'SENOLOGIA', color: '#ec4899' },
             { x: 10, y: 12, to: 'esterno', tx: 10, ty: 7, label: 'USCITA', color: '#16a34a' },
-            { x: 14, y: 12, to: 'approf', tx: 10, ty: 2, label: 'APPROF. ★', color: '#eab308' }
+            { x: 14, y: 12, to: 'approfondimenti', tx: 10, ty: 2, label: 'APPROF. ★', color: '#eab308' }
           ],
           props: [
             { x: 9, y: 6, w: 3, h: 1, kind: 'reception', label: 'RECEPTION · INFO' },
-            { x: 3, y: 2, kind: 'plant' }, { x: 16, y: 2, kind: 'plant' }
+            { x: 3, y: 2, kind: 'plant' }, { x: 16, y: 2, kind: 'plant' },
+            { x: 5, y: 11, kind: 'chair' }, { x: 6, y: 11, kind: 'chair' },
+            { x: 7, y: 2, kind: 'gel' }, { x: 12, y: 2, kind: 'gel' }
           ],
           npcs: [{ id: 'giulia_rec', name: 'Giulia', role: 'Assistente Reception', x: 10, y: 5, style: 'receptionist', isGuide: true, qs: [] }]
         },
         colon: {
-          name: 'COLON-RETTO & STOMATERAPIA',
+          name: 'REPARTO COLON-RETTO & STOMIE',
           floor: '#ecfdf5', floorAlt: '#d1fae5', wall: '#0f766e', wallTop: '#14b8a6',
-          medal: 'colon', medalName: 'Medaglia Stomaterapia',
-          pc: { x: 4, y: 3, sheetId: 'colon', label: 'PC Stomaterapia' },
-          doors: [{ x: 18, y: 7, to: 'hall', tx: 2, ty: 4, label: 'HALL', color: '#334155' }],
-          props: [{ x: 10, y: 3, kind: 'bed' }, { x: 13, y: 3, kind: 'bed' }],
-          npcs: [
-            { id: 'rossi', name: 'Dott.ssa Rossi', role: 'Stomaterapista', x: 7, y: 6, style: 'stoma', qs: ['col_1', 'col_2', 'col_3'] },
-            { id: 'bianchi', name: 'Dr. Bianchi', role: 'Chirurgo Colorettale', x: 13, y: 9, style: 'surgeon', qs: ['col_4', 'col_5', 'col_6'] }
-          ]
+          medal: 'colon', medalName: 'Medaglia Colon-Retto',
+          pc: { x: 8, y: 2, sheetId: 'colon', label: 'Postazione Inf. · PC Stomie' },
+          doors: [{ x: 18, y: 7, to: 'hall', tx: 2, ty: 3, label: 'HALL', color: '#334155' }],
+          props: [
+            { x: 7, y: 2, kind: 'cabinet' }, { x: 10, y: 2, kind: 'gel' }, { x: 11, y: 2, kind: 'bin' },
+            { x: 3, y: 4, kind: 'bed' }, { x: 3, y: 9, kind: 'bed' },
+            { x: 15, y: 4, kind: 'bed' }, { x: 15, y: 10, kind: 'bed' },
+            { x: 2, y: 4, kind: 'ecg' }, { x: 16, y: 4, kind: 'screen' },
+            { x: 9, y: 11, kind: 'trolley' }, { x: 11, y: 11, kind: 'chair' }, { x: 12, y: 11, kind: 'chair' }
+          ],
+          npcs: [{ id: 'rossi', name: 'Dott.ssa Rossi', role: 'Stomaterapista · Medaglia', x: 10, y: 5, style: 'stoma', qs: ['col_1', 'col_2', 'col_3'] }]
         },
-        salaop: {
-          name: 'BLOCCO OPERATORIO',
+        blocco: {
+          name: 'BLOCCO OPERATORIO & ANESTESIA',
           floor: '#f0fdf4', floorAlt: '#dcfce7', wall: '#166534', wallTop: '#22c55e',
-          medal: 'salaop', medalName: 'Medaglia Blocco Operatorio',
-          pc: { x: 15, y: 3, sheetId: 'salaop', label: 'PC Blocco Op.' },
-          doors: [{ x: 1, y: 7, to: 'hall', tx: 17, ty: 4, label: 'HALL', color: '#334155' }],
-          props: [{ x: 10, y: 4, kind: 'optable' }, { x: 12, y: 3, kind: 'ecg' }],
-          npcs: [
-            { id: 'marco', name: 'Inf. Marco', role: 'Strumentista', x: 6, y: 6, style: 'surgeon', qs: ['blo_3', 'blo_4'] },
-            { id: 'verdi', name: 'Dott.ssa Verdi', role: 'Anestesista', x: 14, y: 9, style: 'anesth', qs: ['blo_1', 'blo_2', 'blo_5'] }
-          ]
+          medal: 'blocco', medalName: 'Medaglia Blocco Operatorio',
+          pc: { x: 11, y: 2, sheetId: 'blocco', label: 'Postazione Inf. · PC Blocco' },
+          doors: [{ x: 1, y: 7, to: 'hall', tx: 17, ty: 3, label: 'HALL', color: '#334155' }],
+          props: [
+            { x: 12, y: 2, kind: 'cabinet' }, { x: 9, y: 2, kind: 'gel' }, { x: 8, y: 2, kind: 'bin' },
+            { x: 4, y: 4, kind: 'optable' }, { x: 4, y: 10, kind: 'bed' },
+            { x: 16, y: 4, kind: 'bed' }, { x: 16, y: 10, kind: 'bed' },
+            { x: 5, y: 4, kind: 'ecg' }, { x: 15, y: 4, kind: 'screen' },
+            { x: 9, y: 11, kind: 'trolley' }, { x: 11, y: 11, kind: 'chair' }
+          ],
+          npcs: [{ id: 'verdi', name: 'Dott.ssa Verdi', role: 'Anestesista · Medaglia', x: 10, y: 5, style: 'anesth', qs: ['blo_1', 'blo_2', 'blo_3'] }]
         },
         shock: {
-          name: 'SHOCK ROOM & TERAPIA INTENSIVA',
+          name: 'SHOCK ROOM & EMERGENZE',
           floor: '#f8fafc', floorAlt: '#e2e8f0', wall: '#475569', wallTop: '#64748b',
           medal: 'shock', medalName: 'Medaglia Shock Room',
-          pc: { x: 4, y: 3, sheetId: 'shock', label: 'PC Shock Room' },
-          doors: [{ x: 18, y: 7, to: 'hall', tx: 2, ty: 9, label: 'HALL', color: '#334155' }],
-          props: [{ x: 9, y: 3, kind: 'bed' }, { x: 11, y: 3, kind: 'ecg' }, { x: 14, y: 3, kind: 'crash' }],
-          npcs: [
-            { id: 'conti', name: 'Dr. Conti', role: 'Medico d’Urgenza', x: 7, y: 7, style: 'surgeon', qs: ['shk_1', 'shk_2', 'shk_3'] },
-            { id: 'sara', name: 'Inf. Sara', role: 'Infermiera TI', x: 13, y: 9, style: 'anesth', qs: ['shk_4', 'shk_5'] }
-          ]
+          pc: { x: 8, y: 2, sheetId: 'shock', label: 'Postazione Inf. · PC Shock' },
+          doors: [{ x: 18, y: 7, to: 'hall', tx: 2, ty: 7, label: 'HALL', color: '#334155' }],
+          props: [
+            { x: 7, y: 2, kind: 'cabinet' }, { x: 10, y: 2, kind: 'gel' }, { x: 11, y: 2, kind: 'crash' },
+            { x: 3, y: 4, kind: 'bed' }, { x: 3, y: 9, kind: 'bed' },
+            { x: 15, y: 4, kind: 'bed' }, { x: 15, y: 10, kind: 'bed' },
+            { x: 2, y: 4, kind: 'ecg' }, { x: 2, y: 9, kind: 'ecg' },
+            { x: 9, y: 11, kind: 'trolley' }, { x: 11, y: 11, kind: 'screen' }, { x: 12, y: 11, kind: 'chair' }
+          ],
+          npcs: [{ id: 'conti', name: 'Dr. Conti', role: 'Medico d’Urgenza · Medaglia', x: 10, y: 5, style: 'surgeon', qs: ['shk_1', 'shk_2', 'shk_3'] }]
         },
         eras: {
-          name: 'CHIRURGIA MAMMELLA & ERAS',
+          name: 'PERCORSO ERAS & PRE-OPERATORIA',
           floor: '#f0f9ff', floorAlt: '#e0f2fe', wall: '#0369a1', wallTop: '#38bdf8',
-          medal: 'eras', medalName: 'Medaglia ERAS & Senologia',
-          pc: { x: 15, y: 3, sheetId: 'eras', label: 'PC ERAS' },
-          doors: [{ x: 1, y: 7, to: 'hall', tx: 17, ty: 9, label: 'HALL', color: '#334155' }],
-          props: [{ x: 8, y: 3, kind: 'bed' }, { x: 11, y: 3, kind: 'bed' }],
-          npcs: [
-            { id: 'ferri', name: 'Dott.ssa Ferri', role: 'Case Manager ERAS', x: 6, y: 6, style: 'stoma', qs: ['era_1', 'era_4'] },
-            { id: 'elena', name: 'Inf. Elena', role: 'Senologia', x: 13, y: 9, style: 'stoma', qs: ['era_2', 'era_3', 'era_5'] }
-          ]
+          medal: 'eras', medalName: 'Medaglia ERAS',
+          pc: { x: 11, y: 2, sheetId: 'eras', label: 'Postazione Inf. · PC ERAS' },
+          doors: [{ x: 1, y: 7, to: 'hall', tx: 17, ty: 7, label: 'HALL', color: '#334155' }],
+          props: [
+            { x: 12, y: 2, kind: 'cabinet' }, { x: 9, y: 2, kind: 'gel' }, { x: 8, y: 2, kind: 'bin' },
+            { x: 4, y: 4, kind: 'bed' }, { x: 4, y: 10, kind: 'bed' },
+            { x: 16, y: 4, kind: 'bed' }, { x: 16, y: 10, kind: 'bed' },
+            { x: 5, y: 4, kind: 'screen' }, { x: 15, y: 10, kind: 'ecg' },
+            { x: 9, y: 11, kind: 'trolley' }, { x: 11, y: 11, kind: 'chair' }, { x: 12, y: 11, kind: 'chair' }
+          ],
+          npcs: [{ id: 'ferri', name: 'Dott.ssa Ferri', role: 'Case Manager ERAS · Medaglia', x: 10, y: 5, style: 'stoma', qs: ['era_1', 'era_2', 'era_3'] }]
         },
         orto: {
-          name: 'ORTOPEDIA & RECOVERY ROOM',
+          name: 'ORTOPEDIA & PROFILASSI TVP/TEP',
           floor: '#fffbeb', floorAlt: '#fef3c7', wall: '#92400e', wallTop: '#d97706',
-          medal: 'orto', medalName: 'Medaglia Ortopedia & Recovery',
-          pc: { x: 4, y: 3, sheetId: 'orto', label: 'PC Ortopedia' },
-          doors: [{ x: 10, y: 1, to: 'hall', tx: 6, ty: 11, label: 'HALL', color: '#334155' }],
-          props: [{ x: 12, y: 10, kind: 'bed' }, { x: 15, y: 10, kind: 'ecg' }],
-          npcs: [
-            { id: 'gallo', name: 'Dr. Gallo', role: 'Ortopedico', x: 6, y: 6, style: 'surgeon', qs: ['ort_1', 'ort_2', 'ort_3'] },
-            { id: 'luca', name: 'Inf. Luca', role: 'Recovery Room', x: 14, y: 6, style: 'anesth', qs: ['ort_4'] }
-          ]
+          medal: 'orto', medalName: 'Medaglia Ortopedia',
+          pc: { x: 8, y: 2, sheetId: 'orto', label: 'Postazione Inf. · PC Ortopedia' },
+          doors: [{ x: 18, y: 7, to: 'hall', tx: 2, ty: 11, label: 'HALL', color: '#334155' }],
+          props: [
+            { x: 7, y: 2, kind: 'cabinet' }, { x: 10, y: 2, kind: 'gel' }, { x: 11, y: 2, kind: 'bin' },
+            { x: 3, y: 4, kind: 'bed' }, { x: 3, y: 9, kind: 'bed' },
+            { x: 15, y: 4, kind: 'bed' }, { x: 15, y: 10, kind: 'bed' },
+            { x: 2, y: 4, kind: 'screen' }, { x: 16, y: 4, kind: 'ecg' },
+            { x: 9, y: 11, kind: 'trolley' }, { x: 11, y: 11, kind: 'chair' }, { x: 12, y: 11, kind: 'chair' }
+          ],
+          npcs: [{ id: 'gallo', name: 'Dr. Gallo', role: 'Ortopedico · Medaglia', x: 10, y: 5, style: 'surgeon', qs: ['ort_1', 'ort_2', 'ort_3'] }]
         },
-        approf: {
-          name: 'SALA APPROFONDIMENTI ★',
+        seno: {
+          name: 'CHIRURGIA SENOLOGICA & FERITE',
+          floor: '#fdf2f8', floorAlt: '#fce7f3', wall: '#9d174d', wallTop: '#ec4899',
+          medal: 'seno', medalName: 'Medaglia Senologia & Ferite',
+          pc: { x: 11, y: 2, sheetId: 'seno', label: 'Postazione Inf. · PC Senologia' },
+          doors: [{ x: 1, y: 7, to: 'hall', tx: 17, ty: 11, label: 'HALL', color: '#334155' }],
+          props: [
+            { x: 12, y: 2, kind: 'cabinet' }, { x: 9, y: 2, kind: 'gel' }, { x: 8, y: 2, kind: 'bin' },
+            { x: 4, y: 4, kind: 'bed' }, { x: 4, y: 10, kind: 'bed' },
+            { x: 16, y: 4, kind: 'bed' }, { x: 16, y: 10, kind: 'bed' },
+            { x: 5, y: 4, kind: 'screen' }, { x: 15, y: 10, kind: 'ecg' },
+            { x: 9, y: 11, kind: 'trolley' }, { x: 11, y: 11, kind: 'chair' }, { x: 12, y: 11, kind: 'chair' }
+          ],
+          npcs: [{ id: 'elena', name: 'Dott.ssa Elena', role: 'Senologa · Medaglia', x: 10, y: 5, style: 'stoma', qs: ['sen_1', 'sen_2', 'sen_3'] }]
+        },
+        approfondimenti: {
+          name: 'SALA APPROFONDIMENTI ★ (30 E LODE)',
           floor: '#1e3a8a', floorAlt: '#1e40af', wall: '#172554', wallTop: '#3b82f6',
-          medal: 'approf', medalName: 'Medaglia Approfondimenti ★',
-          pc: { x: 10, y: 3, sheetId: 'approf', label: 'PC Approfondimenti ★' },
+          pc: { x: 10, y: 3, sheetId: 'seno', label: 'PC Approfondimenti ★' },
           doors: [{ x: 10, y: 1, to: 'hall', tx: 14, ty: 11, label: 'HALL', color: '#334155' }],
-          props: [{ x: 3, y: 2, kind: 'plant' }, { x: 16, y: 2, kind: 'plant' }],
-          npcs: [
-            { id: 'vega', name: 'Dr.ssa Vega', role: 'EGA Avanzata', x: 5, y: 7, style: 'anesth', qs: ['app_1', 'app_6'] },
-            { id: 'chiara', name: 'Inf. Chiara', role: 'Stomia & Nutrizione', x: 10, y: 8, style: 'stoma', qs: ['app_2', 'app_3'] },
-            { id: 'moretti', name: 'Dr. Moretti', role: 'Anestesia Avanzata', x: 15, y: 7, style: 'surgeon', qs: ['app_4', 'app_5'] }
-          ]
+          props: [{ x: 3, y: 2, kind: 'plant' }, { x: 16, y: 2, kind: 'plant' }, { x: 5, y: 10, kind: 'chair' }, { x: 14, y: 10, kind: 'chair' }],
+          npcs: [{ id: 'vega', name: 'Prof.ssa Vega', role: 'Esame Lode ★ (4 Casi)', x: 10, y: 7, style: 'anesth', isLode: true, qs: ['lod_1', 'lod_2', 'lod_3', 'lod_4'] }]
         },
         boss: {
           name: 'STUDIO DEL BOSS CLINICO',
@@ -1135,55 +1326,96 @@
         }
       };
 
-      var MEDAL_LIST = [
-        { id: 'colon', name: 'Colon-Retto & Stomie', icon: '🩺' },
-        { id: 'salaop', name: 'Blocco Operatorio', icon: '😷' },
-        { id: 'shock', name: 'Shock Room & TI', icon: '⚡' },
-        { id: 'eras', name: 'Chirurgia & ERAS', icon: '💚' },
-        { id: 'orto', name: 'Ortopedia & Recovery', icon: '🦴' },
-        { id: 'approf', name: 'Approfondimenti ★ (30L)', icon: '🌟' }
-      ];
-
+      /* Staff di sfondo (movimento lento e naturale) */
       var AMBIENT_STAFF = {
-        esterno: [{ id: 'amb_ext_1', name: 'Passante', role: 'Cittadino', style: 'visitor', speed: 0.35, wps: [[5, 11], [15, 11]], wpIdx: 0, x: 5 * 32, y: 11 * 32, dir: 'right', msg: 'Buono studio! Entra dalle porte automatiche qui davanti per iniziare il tuo turno.' }],
+        esterno: [{ id: 'amb_ext_1', name: 'Passante', role: 'Cittadino', style: 'visitor', speed: 0.36, wps: [[5, 11], [15, 11]], wpIdx: 0, x: 5 * TILE, y: 11 * TILE, dir: 'right', msg: 'Buono studio! Entra dalle porte scorrevoli per iniziare il tuo turno.' }],
         hall: [
-          { id: 'amb_oss_1', name: 'OSS Giulia', role: 'Operatrice Socio-Sanitaria', style: 'oss', speed: 0.42, wps: [[4, 7], [7, 7], [7, 10], [4, 10]], wpIdx: 0, x: 4 * 32, y: 7 * 32, dir: 'right', msg: 'Ricorda: per la stomia si usa sempre tecnica pulita con acqua e sapone neutro.' },
-          { id: 'amb_vis_1', name: 'Visitatore', role: 'Familiare in attesa', style: 'visitor', speed: 0.36, wps: [[13, 7], [16, 7], [16, 10], [13, 10]], wpIdx: 0, x: 13 * 32, y: 7 * 32, dir: 'left', msg: 'Il femore va operato entro 48 ore!' },
-          { id: 'amb_res_1', name: 'Dr. Matteo', role: 'Specializzando Chirurgia', style: 'resident', speed: 0.45, wps: [[8, 3], [12, 3], [12, 4], [8, 4]], wpIdx: 0, x: 8 * 32, y: 3 * 32, dir: 'down', msg: 'Il Boss Clinico a nord controlla ogni dettaglio!' }
+          { id: 'amb_oss_1', name: 'OSS Giulia', role: 'Operatrice Socio-Sanitaria', style: 'oss', speed: 0.38, wps: [[4, 8], [7, 8], [7, 10], [4, 10]], wpIdx: 0, x: 4 * TILE, y: 8 * TILE, dir: 'right', msg: 'Ricorda: stoma care sempre in tecnica pulita con acqua tiepida e sapone neutro!' },
+          { id: 'amb_res_1', name: 'Dr. Matteo', role: 'Specializzando Chirurgia', style: 'resident', speed: 0.40, wps: [[8, 3], [12, 3], [12, 4], [8, 4]], wpIdx: 0, x: 8 * TILE, y: 3 * TILE, dir: 'down', msg: 'Ogni reparto ora ha 4 letti con pazienti allettati e tanti casi reali!' }
         ],
-        colon: [{ id: 'amb_col_1', name: 'OSS Paolo', role: 'Supporto Stomaterapia', style: 'oss', speed: 0.4, wps: [[3, 10], [15, 10]], wpIdx: 0, x: 3 * 32, y: 10 * 32, dir: 'right', msg: 'Ho rifornito il carrello con stoma-metri e sacche aperte.' }],
-        shock: [{ id: 'amb_shk_1', name: 'Inf. Davide', role: 'Infermiere Triage', style: 'nurse', speed: 0.44, wps: [[3, 5], [15, 5]], wpIdx: 0, x: 3 * 32, y: 5 * 32, dir: 'right', msg: 'In emorragia acuta usiamo agocannule 16G e cristalloidi!' }]
+        colon: [{ id: 'amb_col_1', name: 'OSS Paolo', role: 'Supporto Reparto', style: 'oss', speed: 0.36, wps: [[6, 9], [12, 9]], wpIdx: 0, x: 6 * TILE, y: 9 * TILE, dir: 'right', msg: 'Ho rifornito il carrello terapia con stoma-metri e sacche a fondo aperto.' }],
+        blocco: [{ id: 'amb_blo_1', name: 'Inf. Marco', role: 'Strumentista', style: 'nurse', speed: 0.36, wps: [[6, 9], [12, 9]], wpIdx: 0, x: 6 * TILE, y: 9 * TILE, dir: 'right', msg: 'Controlliamo sempre il conteggio garze: Raccomandazione Ministeriale n. 2/2008!' }],
+        shock: [{ id: 'amb_shk_1', name: 'Inf. Davide', role: 'Infermiere Shock Room', style: 'nurse', speed: 0.38, wps: [[6, 9], [12, 9]], wpIdx: 0, x: 6 * TILE, y: 9 * TILE, dir: 'right', msg: 'Monitor multiparametrico e carrello emergenze pronti!' }],
+        eras: [{ id: 'amb_era_1', name: 'Inf. Giulia', role: 'Infermiera ERAS', style: 'nurse', speed: 0.36, wps: [[6, 9], [12, 9]], wpIdx: 0, x: 6 * TILE, y: 9 * TILE, dir: 'right', msg: 'Nel percorso ERAS niente lametta: sempre tricotomia con clipper!' }],
+        orto: [{ id: 'amb_ort_1', name: 'Inf. Luca', role: 'Infermiere Recovery', style: 'nurse', speed: 0.36, wps: [[6, 9], [12, 9]], wpIdx: 0, x: 6 * TILE, y: 9 * TILE, dir: 'right', msg: 'In Recovery Room applichiamo sempre la regola 3+3+3 (PV stabili ≥ 30 min).' }],
+        seno: [{ id: 'amb_sen_1', name: 'OSS Sara', role: 'Supporto Senologia', style: 'oss', speed: 0.36, wps: [[6, 9], [12, 9]], wpIdx: 0, x: 6 * TILE, y: 9 * TILE, dir: 'right', msg: 'Abbiamo appeso il cartello di precauzione sul lato operato della paziente.' }]
       };
 
+      /* Pazienti e Familiari vaganti con domande cliniche */
       var ROAMING_PATIENTS = {
         hall: [
-          { id: 'pat_hall_1', name: 'Sig. Franco', role: 'Paziente in pre-ricovero', style: 'patient', speed: 0.38, runSpeed: 1.85, wps: [[6, 5], [6, 9], [8, 9]], wpIdx: 0, x: 6 * 32, y: 5 * 32, dir: 'down', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * 32, y: 3 * 32 }, qId: 'era_1', intro: 'Scusi! Domani mi operano al colon alle 10:00. Fino a che ora posso bere liquidi chiari?' },
-          { id: 'pat_hall_2', name: 'Sig.ra Maria', role: 'Paziente dimissibile', style: 'patient2', speed: 0.36, runSpeed: 1.85, wps: [[13, 8], [16, 8], [16, 11]], wpIdx: 0, x: 13 * 32, y: 8 * 32, dir: 'left', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * 32, y: 3 * 32 }, qId: 'ort_2', intro: 'Mi hanno dato queste calze bianche post-op: come si chiamano esattamente?' }
+          { id: 'pat_hall_1', name: 'Sig. Franco', role: 'Paziente in pre-ricovero', style: 'patient', speed: 0.35, runSpeed: 1.8, wps: [[5, 5], [7, 5], [7, 7]], wpIdx: 0, x: 5 * TILE, y: 5 * TILE, dir: 'down', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * TILE, y: 3 * TILE }, qId: 'era_1', intro: 'Scusi infermiere! Domani mi operano al colon alle 10:00 in percorso ERAS. Fino a che ora posso bere liquidi chiari?' },
+          { id: 'fam_hall_1', name: 'Figlia di Maria', role: 'Familiare preoccupato', style: 'visitor', speed: 0.34, runSpeed: 1.8, wps: [[13, 8], [16, 8], [16, 10]], wpIdx: 0, x: 13 * TILE, y: 8 * TILE, dir: 'left', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * TILE, y: 3 * TILE }, qId: 'era_2', intro: 'Scusi! Perché volete già far alzare dal letto mia madre così presto dopo l’intervento?' }
         ],
-        colon: [{ id: 'pat_col_1', name: 'Sig.ra Lucia', role: 'Paziente Stomizzata', style: 'patient2', speed: 0.36, runSpeed: 1.8, wps: [[4, 8], [10, 8]], wpIdx: 0, x: 4 * 32, y: 8 * 32, dir: 'right', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 7 * 32, y: 6 * 32 }, qId: 'col_1', intro: 'Mi brucia la pelle vicino all’ileostomia! Come devo lavarla?' }],
-        salaop: [{ id: 'pat_blo_1', name: 'Sig. Antonio', role: 'In attesa di intervento', style: 'patient', speed: 0.36, runSpeed: 1.8, wps: [[4, 9], [10, 9]], wpIdx: 0, x: 4 * 32, y: 9 * 32, dir: 'right', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 14 * 32, y: 9 * 32 }, qId: 'blo_4', intro: 'Qual è la pausa di sicurezza che fate prima del bisturi?' }],
-        eras: [{ id: 'pat_era_1', name: 'Sig.ra Anna', role: 'Post-op Senologia', style: 'patient2', speed: 0.36, runSpeed: 1.8, wps: [[4, 9], [10, 9]], wpIdx: 0, x: 4 * 32, y: 9 * 32, dir: 'right', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 13 * 32, y: 9 * 32 }, qId: 'era_2', intro: 'Mi hanno operata al seno destro: su quale braccio misurate la PA?' }],
-        orto: [{ id: 'pat_ort_1', name: 'Sig. Giorgio', role: 'Paziente Ortopedia', style: 'patient', speed: 0.36, runSpeed: 1.8, wps: [[4, 9], [10, 9]], wpIdx: 0, x: 4 * 32, y: 9 * 32, dir: 'right', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 6 * 32, y: 6 * 32 }, qId: 'ort_1', intro: 'Entro quante ore va operata la frattura di femore?' }]
+        colon: [
+          { id: 'pat_col_1', name: 'Sig.ra Lucia', role: 'Paziente Stomizzata', style: 'patient2', speed: 0.34, runSpeed: 1.75, wps: [[6, 7], [12, 7]], wpIdx: 0, x: 6 * TILE, y: 7 * TILE, dir: 'right', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * TILE, y: 5 * TILE }, qId: 'col_1', intro: 'Mi brucia la pelle attorno all’ileostomia! Come devo lavarla e quanto largo taglio il foro?' },
+          { id: 'fam_col_1', name: 'Marito di Lucia', role: 'Familiare (Domicilio)', style: 'visitor', speed: 0.33, runSpeed: 1.75, wps: [[7, 8], [12, 8]], wpIdx: 0, x: 12 * TILE, y: 8 * TILE, dir: 'left', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * TILE, y: 5 * TILE }, qId: 'col_4', intro: 'Quando torneremo a casa, a che livello dobbiamo svuotare la sacca della stomia per non farla staccare?' }
+        ],
+        blocco: [
+          { id: 'pat_blo_1', name: 'Sig. Antonio', role: 'In attesa di intervento', style: 'patient', speed: 0.34, runSpeed: 1.75, wps: [[7, 7], [12, 7]], wpIdx: 0, x: 7 * TILE, y: 7 * TILE, dir: 'right', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * TILE, y: 5 * TILE }, qId: 'blo_4', intro: 'Qual è quella pausa di sicurezza che fate tutti insieme ad alta voce prima del bisturi?' },
+          { id: 'fam_blo_1', name: 'Moglie di Antonio', role: 'Familiare in attesa', style: 'visitor', speed: 0.33, runSpeed: 1.75, wps: [[7, 8], [12, 8]], wpIdx: 0, x: 12 * TILE, y: 8 * TILE, dir: 'left', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * TILE, y: 5 * TILE }, qId: 'blo_2', intro: 'Come fate a essere sicuri che mio marito respiri bene da solo prima di togliere il tubo al risveglio?' }
+        ],
+        shock: [
+          { id: 'fam_shk_1', name: 'Familiare Trauma', role: 'Familiare in Shock Room', style: 'visitor', speed: 0.34, runSpeed: 1.75, wps: [[6, 7], [12, 7]], wpIdx: 0, x: 6 * TILE, y: 7 * TILE, dir: 'right', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * TILE, y: 5 * TILE }, qId: 'shk_2', intro: 'Serve una trasfusione urgentissima! Non è meglio usare un catetere centrale invece di quella cannula sul braccio?' },
+          { id: 'pat_shk_1', name: 'Sig.ra Carla', role: 'Paziente con Drenaggio', style: 'patient2', speed: 0.33, runSpeed: 1.75, wps: [[7, 8], [12, 8]], wpIdx: 0, x: 12 * TILE, y: 8 * TILE, dir: 'left', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * TILE, y: 5 * TILE }, qId: 'shk_4', intro: 'Il sacchetto del mio drenaggio si sta riempiendo di sangue rosso vivo molto in fretta (> 100 ml/h), cosa si fa?' }
+        ],
+        eras: [
+          { id: 'fam_era_1', name: 'Figlio di Luigi', role: 'Familiare (Febbre post-op)', style: 'visitor', speed: 0.34, runSpeed: 1.75, wps: [[7, 7], [12, 7]], wpIdx: 0, x: 7 * TILE, y: 7 * TILE, dir: 'right', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * TILE, y: 5 * TILE }, qId: 'era_4', intro: 'Mio padre è stato operato ieri e ha 37.8°C di febbre! È subito una sepsi grave o può essere altro?' },
+          { id: 'pat_era_1', name: 'Sig. Luigi', role: 'Paziente Post-op', style: 'patient', speed: 0.33, runSpeed: 1.75, wps: [[7, 8], [12, 8]], wpIdx: 0, x: 12 * TILE, y: 8 * TILE, dir: 'left', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * TILE, y: 5 * TILE }, qId: 'era_3', intro: 'Con quale scala numerica mi chiedete di valutare il mio dolore dopo l’intervento?' }
+        ],
+        orto: [
+          { id: 'pat_ort_1', name: 'Sig. Giorgio', role: 'Paziente Ortopedia', style: 'patient', speed: 0.34, runSpeed: 1.75, wps: [[6, 7], [12, 7]], wpIdx: 0, x: 6 * TILE, y: 7 * TILE, dir: 'right', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * TILE, y: 5 * TILE }, qId: 'ort_1', intro: 'Mi sono rotto il femore ieri: entro quante ore è raccomandato operarmi?' },
+          { id: 'fam_ort_1', name: 'Nipote di Giorgio', role: 'Familiare (Calze TVP)', style: 'visitor', speed: 0.33, runSpeed: 1.75, wps: [[7, 8], [12, 8]], wpIdx: 0, x: 12 * TILE, y: 8 * TILE, dir: 'left', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * TILE, y: 5 * TILE }, qId: 'ort_2', intro: 'Come si chiamano esattamente le calze bianche antitrombo che avete messo a mio nonno?' }
+        ],
+        seno: [
+          { id: 'pat_sen_1', name: 'Sig.ra Anna', role: 'Post-op Mastectomia DX', style: 'patient2', speed: 0.34, runSpeed: 1.75, wps: [[7, 7], [12, 7]], wpIdx: 0, x: 7 * TILE, y: 7 * TILE, dir: 'right', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * TILE, y: 5 * TILE }, qId: 'sen_1', intro: 'Mi hanno operata al seno destro con svuotamento ascellare: su quale braccio misurate pressione e prelievi?' },
+          { id: 'fam_sen_1', name: 'Sorella di Anna', role: 'Familiare (Ferita)', style: 'visitor', speed: 0.33, runSpeed: 1.75, wps: [[7, 8], [12, 8]], wpIdx: 0, x: 12 * TILE, y: 8 * TILE, dir: 'left', state: 'roam', bubble: '', bubbleTimer: 0, asked: false, doctorTarget: { x: 10 * TILE, y: 5 * TILE }, qId: 'sen_3', intro: 'Quali segnali sulla ferita chirurgica ci devono far sospettare un’infezione?' }
+        ]
       };
 
+      /* 4 Letti ospedalieri con pazienti allettati in OGNI reparto specialistico (24 totali) */
       var BED_PATIENTS = {
         colon: [
-          { x: 10, y: 3, name: 'Sig. Bianchi', role: 'Post-op Colon · Ileostomia', bedStyle: 'normal', qId: 'col_3', note: 'Controlla la vitalità della mucosa: roseo/rosso vivo, umido.' },
-          { x: 13, y: 3, name: 'Sig.ra Carla', role: 'Colostomia Sigmoidea', bedStyle: 'normal', qId: 'col_6', note: 'Irrigazione colica su prescrizione.' }
+          { x: 3, y: 4, name: 'Letto 1 — Sig. Bianchi', role: 'Post-op Colon · Ileostomia', bedStyle: 'normal', hair: '#475569', qId: 'col_3', note: 'Controlla la vitalità della mucosa: roseo/rosso vivo e umido.' },
+          { x: 3, y: 9, name: 'Letto 2 — Sig.ra Rosa', role: 'Colostomia Sigmoidea', bedStyle: 'normal', hair: '#92400e', qId: 'col_2', note: 'Differenza di effluenti tra ileostomia e colostomia.' },
+          { x: 15, y: 4, name: 'Letto 3 — Sig. Bruno', role: 'Stoma Care Peristomale', bedStyle: 'normal', hair: '#1e293b', qId: 'col_1', note: 'Cute arrossata: ricorda tecnica pulita e foro +1–2 mm.' },
+          { x: 15, y: 10, name: 'Letto 4 — Sig.ra Mirella', role: 'Educazione Domiciliare', bedStyle: 'normal', hair: '#cbd5e1', qId: 'col_4', note: 'Quando svuotare la sacca per evitare distacchi della placca.' }
         ],
-        salaop: [{ x: 10, y: 4, name: 'Paziente in S.O.', role: 'Anestesia Generale', bedStyle: 'or', qId: 'blo_2', note: 'Monitoraggio TOF attivo.' }],
-        shock: [{ x: 9, y: 3, name: 'Sig. Marco (Critico)', role: 'Politrauma · O₂ terapia', bedStyle: 'oxygen', qId: 'shk_1', note: 'Valuta la classe di shock ATLS.' }],
+        blocco: [
+          { x: 4, y: 4, name: 'Letto 1 — Tavolo S.O.', role: 'Epidurale Ago di Tuohy', bedStyle: 'or', hair: '#3b2416', qId: 'blo_1', note: 'Telo chirurgico sterile: attenzione a liquido limpido da ago di Tuohy.' },
+          { x: 4, y: 10, name: 'Letto 2 — Sig. Mauro', role: 'Conta Garze & Sicurezza', bedStyle: 'oxygen', hair: '#475569', qId: 'blo_3', note: 'Raccomandazione Ministeriale n. 2/2008.' },
+          { x: 16, y: 4, name: 'Letto 3 — Sig.ra Lea', role: 'Risveglio & TOF', bedStyle: 'oxygen', hair: '#7c2d12', qId: 'blo_2', note: 'Decurarizzare per primo ed estubare solo con TOF ≥ 95%.' },
+          { x: 16, y: 10, name: 'Letto 4 — Sig. Enzo', role: 'Checklist OMS · Time Out', bedStyle: 'or', hair: '#0f172a', qId: 'blo_4', note: 'Verifica ad alta voce prima dell’incisione cutanea.' }
+        ],
+        shock: [
+          { x: 3, y: 4, name: 'Letto 1 — Sig. Marco', role: 'Politrauma · O₂ terapia', bedStyle: 'oxygen', hair: '#1e293b', qId: 'shk_1', note: 'FC 132, PA 90/55, confusione, diuresi 10 ml/h: classe ATLS?' },
+          { x: 3, y: 9, name: 'Letto 2 — Sig.ra Laura', role: 'Sospetta TEP · Monitor EGA', bedStyle: 'oxygen', hair: '#b45309', qId: 'shk_3', note: 'Valuta il quadro EGA tipico nelle fasi iniziali di TEP.' },
+          { x: 15, y: 4, name: 'Letto 3 — Sig. Aldo', role: 'Emorragia · Accesso 16G', bedStyle: 'oxygen', hair: '#64748b', qId: 'shk_2', note: 'Legge di Poiseuille: 16G periferica corta batte il CVC!' },
+          { x: 15, y: 10, name: 'Letto 4 — Sig.ra Rita', role: 'Drenaggio Toracico', bedStyle: 'oxygen', hair: '#451a03', qId: 'shk_4', note: 'Perdita ematica improvvisa > 100 ml/h: allarme emorragia!' }
+        ],
         eras: [
-          { x: 8, y: 3, name: 'Sig.ra Elena', role: 'Post-laparotomia G1', bedStyle: 'normal', qId: 'era_3', note: 'Monitorare ferita e mobilizzazione.' },
-          { x: 11, y: 3, name: 'Sig. Luigi', role: 'Controllo Dolore', bedStyle: 'normal', qId: 'era_5', note: 'Scala NRS 0–10.' }
+          { x: 4, y: 4, name: 'Letto 1 — Sig.ra Elena', role: 'Pre-op Colon ore 10:00', bedStyle: 'normal', hair: '#7c2d12', qId: 'era_1', note: 'Verifica tempistiche liquidi, clipper e profilassi antibiotica.' },
+          { x: 4, y: 10, name: 'Letto 2 — Sig. Pietro', role: 'Post-op G1 · Mobilizzazione', bedStyle: 'normal', hair: '#334155', qId: 'era_2', note: 'Mobilizzazione precoce per prevenire TVP e atelettasie.' },
+          { x: 16, y: 4, name: 'Letto 3 — Sig.ra Ada', role: 'Controllo Dolore NRS', bedStyle: 'normal', hair: '#cbd5e1', qId: 'era_3', note: 'Rivalutare il dolore con scala NRS 0–10.' },
+          { x: 16, y: 10, name: 'Letto 4 — Sig. Renzo', role: 'Febbre 37.8°C in G1', bedStyle: 'normal', hair: '#1e293b', qId: 'era_4', note: 'Monitorare PV, respiro e incoraggiare respirazione profonda.' }
         ],
-        orto: [{ x: 12, y: 10, name: 'Sig. Roberto', role: 'Frattura Femore · Tutore', bedStyle: 'cast', qId: 'ort_3', note: 'Valutare sempre le 5 P!' }],
-        approf: [{ x: 4, y: 4, name: 'Sig. Paolo (NPT)', role: 'Nutrizione Parenterale', bedStyle: 'oxygen', qId: 'app_6', note: 'Linea CVC dedicata e glicemia.' }]
+        orto: [
+          { x: 3, y: 4, name: 'Letto 1 — Sig. Roberto', role: 'Frattura Femore · Tutore', bedStyle: 'cast', hair: '#475569', qId: 'ort_3', note: 'Valutare sempre le 5 P per escludere sindrome compartimentale!' },
+          { x: 3, y: 9, name: 'Letto 2 — Sig.ra Olga', role: 'Recovery Room 3+3+3', bedStyle: 'normal', hair: '#cbd5e1', qId: 'ort_4', note: 'Tempo minimo di stabilità dei PV prima della dimissione.' },
+          { x: 15, y: 4, name: 'Letto 3 — Sig. Gianni', role: 'Frattura Prossimale Femore', bedStyle: 'cast', hair: '#78350f', qId: 'ort_1', note: 'Intervento chirurgico raccomandato entro 48 ore.' },
+          { x: 15, y: 10, name: 'Letto 4 — Sig.ra Bruna', role: 'Profilassi TVP · Calze', bedStyle: 'cast', hair: '#3b2416', qId: 'ort_2', note: 'Calze a compressione graduata (massima alla caviglia).' }
+        ],
+        seno: [
+          { x: 4, y: 4, name: 'Letto 1 — Sig.ra Giulia', role: 'Post-laparotomia · Tosse', bedStyle: 'drain', hair: '#7c2d12', qId: 'sen_2', note: 'Gestione immediata di deiscenza con eviscerazione.' },
+          { x: 4, y: 10, name: 'Letto 2 — Sig.ra Sofia', role: 'Mastectomia DX · Flebo', bedStyle: 'drain', hair: '#1e293b', qId: 'sen_1', note: 'Precauzioni sull’arto dopo svuotamento ascellare.' },
+          { x: 16, y: 4, name: 'Letto 3 — Sig.ra Mara', role: 'Ferita Chirurgica G4', bedStyle: 'drain', hair: '#b45309', qId: 'sen_3', note: 'Riconoscere i segni di infezione del sito chirurgico (SSI).' },
+          { x: 16, y: 10, name: 'Letto 4 — Sig.ra Paola', role: 'Drenaggio & Dolore NRS', bedStyle: 'drain', hair: '#64748b', qId: 'era_3', note: 'Valutare dolore con scala NRS e qualità del drenato.' }
+        ]
       };
 
-      /* -------------------------------------------------------------------
-         6. STATO LOOP, INPUT & INTERAZIONI
-         ------------------------------------------------------------------- */
+      /* ===================================================================
+         5. STATO DEL GIOCO, RESIZE DPR & START GAME
+         =================================================================== */
       var canvas = document.getElementById('gameCanvas');
       var ctx = canvas ? canvas.getContext('2d') : null;
       var keys = { up: false, down: false, left: false, right: false };
@@ -1205,37 +1437,66 @@
         cam.h = rect.height;
       }
       window.addEventListener('resize', resizeCanvas);
+
       function updateHud() {
-        document.getElementById('hudLv').textContent = 'LV.' + state.lv;
-        document.getElementById('hudHp').textContent = 'HP ' + state.hp + '/' + state.maxHp;
-        document.getElementById('hudMedals').textContent = '🏅 ' + state.medals.length + '/6';
-        var mode = document.getElementById('btnMode');
-        mode.textContent = state.studyMode ? 'MODO: STUDIO' : 'MODO: ESAME';
-        mode.className = 'hud-btn ' + (state.studyMode ? 'mode-studio' : 'mode-esame');
-        document.getElementById('btnAudio').textContent = 'AUDIO: ' + (state.audioOn ? 'ON' : 'OFF');
-        if (ROOMS[state.room]) document.getElementById('roomChip').textContent = ROOMS[state.room].name;
+        var pName = (state.look && state.look.name) ? state.look.name : 'Infermiere';
+        var elLv = document.getElementById('hudLv');
+        var elHp = document.getElementById('hudHp');
+        var elMed = document.getElementById('hudMedals');
+        var elMode = document.getElementById('btnMode');
+        var elAud = document.getElementById('btnAudio');
+        var elChip = document.getElementById('roomChip');
+        if (elLv) elLv.textContent = pName + ' · LV.' + state.lv;
+        if (elHp) elHp.textContent = 'HP ' + state.hp + '/' + state.maxHp;
+        if (elMed) elMed.textContent = '🏅 ' + state.medals.length + '/6';
+        if (elMode) {
+          elMode.textContent = state.studyMode ? 'MODO: STUDIO' : 'MODO: ESAME';
+          elMode.className = 'hud-btn ' + (state.studyMode ? 'mode-studio' : 'mode-esame');
+        }
+        if (elAud) elAud.textContent = 'AUDIO: ' + (state.audioOn ? 'ON' : 'OFF');
+        if (elChip && ROOMS[state.room]) elChip.textContent = ROOMS[state.room].name;
       }
 
-      window.startGame = function (subjectId) {
-        if (subjectId && subjectId !== 'clinica4') { window.showSoonToast(); return; }
-        getAudio(); sfxBlip();
-        document.getElementById('subjectScreen').classList.add('hidden');
-        document.getElementById('gameView').classList.add('active');
-        state.room = 'esterno'; state.px = 9.5 * TILE; state.py = 9 * TILE; state.dir = 'up';
-        walkTarget = null; inGame = true;
-        updateHud();
-        resizeCanvas();
-        renderWorld();
-        updateProximityBanner();
-      };
+      function startGame(subjectId) {
+        try {
+          if (subjectId && subjectId !== 'clinica4') { window.showSoonToast(); return; }
+          getAudio();
+          sfxBlip();
+          var sScreen = document.getElementById('subjectScreen');
+          var gView = document.getElementById('gameView');
+          if (sScreen) sScreen.classList.add('hidden');
+          if (gView) gView.classList.add('active');
+          state.room = 'esterno';
+          state.px = 9.5 * TILE;
+          state.py = 9 * TILE;
+          state.dir = 'up';
+          walkTarget = null;
+          inGame = true;
+          updateHud();
+          resizeCanvas();
+          renderWorld();
+          updateProximityBanner();
+        } catch (err) {
+          window.onerror(err && err.message ? err.message : 'Errore avvio gioco');
+        }
+      }
+      window.startGame = startGame;
 
       function returnToSubjects() {
-        sfxBlip(); inGame = false; keys = { up: false, down: false, left: false, right: false }; walkTarget = null;
+        sfxBlip();
+        inGame = false;
+        keys = { up: false, down: false, left: false, right: false };
+        walkTarget = null;
+        closeAllModals();
         document.getElementById('gameView').classList.remove('active');
         document.getElementById('subjectScreen').classList.remove('hidden');
         updateSubjectStats();
+        renderCustomizer('startCustomizer');
       }
 
+      /* ===================================================================
+         6. MOVIMENTO, COLLISIONI, PROSSIMITÀ & CHIARIMENTO DEL MEDICO
+         =================================================================== */
       function isTileBlocked(tx, ty) {
         if (tx <= 0 || ty <= 0 || tx >= COLS - 1 || ty >= ROWS - 1) return true;
         var rm = ROOMS[state.room]; if (!rm) return true;
@@ -1247,30 +1508,43 @@
           var p = rm.props[i];
           if (tx >= p.x && tx < p.x + (p.w || 1) && ty >= p.y && ty < p.y + (p.h || 1)) return true;
         }
-        for (i = 0; i < rm.npcs.length; i++) if (rm.npcs[i].x === tx && rm.npcs[i].y === ty) return true;
+        for (i = 0; i < rm.npcs.length; i++) {
+          if (rm.npcs[i].x === tx && rm.npcs[i].y === ty) return true;
+        }
         return false;
       }
 
       function movePlayer(dx, dy) {
         if (dx === 0 && dy === 0) return;
         var nx = state.px + dx, ny = state.py + dy, pad = 6;
-        var blocked = [[nx + pad, ny + 12], [nx + TILE - pad, ny + 12], [nx + pad, ny + TILE - 3], [nx + TILE - pad, ny + TILE - 3]]
-          .some(function (c) { return isTileBlocked(Math.floor(c[0] / TILE), Math.floor(c[1] / TILE)); });
+        var blocked = [
+          [nx + pad, ny + 12], [nx + TILE - pad, ny + 12],
+          [nx + pad, ny + TILE - 3], [nx + TILE - pad, ny + TILE - 3]
+        ].some(function (c) { return isTileBlocked(Math.floor(c[0] / TILE), Math.floor(c[1] / TILE)); });
         if (!blocked) { state.px = nx; state.py = ny; checkDoorStep(); }
       }
 
       function checkDoorStep() {
         var rm = ROOMS[state.room]; if (!rm) return;
         var ptx = Math.floor((state.px + 16) / TILE), pty = Math.floor((state.py + 18) / TILE);
-        for (var i = 0; i < rm.doors.length; i++) if (rm.doors[i].x === ptx && rm.doors[i].y === pty) { enterDoor(rm.doors[i]); return; }
+        for (var i = 0; i < rm.doors.length; i++) {
+          if (rm.doors[i].x === ptx && rm.doors[i].y === pty) { enterDoor(rm.doors[i]); return; }
+        }
       }
 
       function enterDoor(d) {
         if (activeDocFollowUp) {
-          var p = activeDocFollowUp; resetDoctorToHome(p.docKey); activeDocFollowUp = null;
-          showToast('👨‍⚕️ ' + p.docName + ': controlla il Quaderno Errori nell’InfermierDex!');
+          var pending = activeDocFollowUp;
+          resetDoctorToHome(pending.docKey);
+          activeDocFollowUp = null;
+          showToast('👨‍⚕️ ' + pending.docName + ': controlla il Quaderno Errori nell’InfermierDex!');
         }
-        sfxDoor(); state.room = d.to; state.px = d.tx * TILE; state.py = d.ty * TILE; walkTarget = null; saveState();
+        sfxDoor();
+        state.room = d.to;
+        state.px = d.tx * TILE;
+        state.py = d.ty * TILE;
+        walkTarget = null;
+        saveState();
       }
 
       function findNearbyTarget() {
@@ -1283,7 +1557,7 @@
         if (rm.pc) consider(rm.pc, rm.pc.x, rm.pc.y, 'pc', rm.pc.label, state.studiedCards.indexOf(rm.pc.sheetId) !== -1 ? 'Scheda studiata ✓' : 'Manuale (+40 XP)', 'APRI PC');
         if (rm.coffee) consider(rm.coffee, rm.coffee.x, rm.coffee.y, 'coffee', rm.coffee.label, 'Ricarica HP 100%', 'CAFFÈ');
         rm.npcs.forEach(function (n) { consider(n, n.x, n.y, 'npc', n.isGuide ? (n.name + ' — Reception') : n.name, n.role, n.isGuide ? 'INFO' : 'PARLA'); });
-        (BED_PATIENTS[state.room] || []).forEach(function (bp) { consider(bp, bp.x, bp.y, 'bed_patient', bp.name, bp.role, 'VALUTA'); });
+        (BED_PATIENTS[state.room] || []).forEach(function (bp) { consider(bp, bp.x, bp.y, 'bed_patient', bp.name, bp.role, 'CHECK'); });
         (AMBIENT_STAFF[state.room] || []).forEach(function (a) { consider(a, a.x / TILE, a.y / TILE, 'ambient', a.name, a.role, 'PARLA'); });
         (ROAMING_PATIENTS[state.room] || []).forEach(function (rp) { consider(rp, rp.x / TILE, rp.y / TILE, 'roaming_patient', rp.name, rp.role, 'ASCOLTA'); });
         rm.doors.forEach(function (d) { consider(d, d.x, d.y, 'door', d.label, 'Entra nella stanza', 'ENTRA'); });
@@ -1292,6 +1566,7 @@
 
       function updateProximityBanner() {
         var b = document.getElementById('proximityBanner');
+        if (!b) return;
         if (!inGame || isAnyModalOpen()) { b.classList.remove('show'); return; }
         activeTarget = findNearbyTarget();
         if (!activeTarget) { b.classList.remove('show'); return; }
@@ -1303,7 +1578,7 @@
 
       function interactWith(t) {
         if (!t) return;
-        if (t.type === 'coffee') { state.hp = state.maxHp; sfxHeal(); saveState(); showToast('☕ Caffè caldo! HP al 100%.'); }
+        if (t.type === 'coffee') { state.hp = state.maxHp; sfxHeal(); saveState(); showToast('☕ Caffè caldo! HP ripristinati al 100%.'); }
         else if (t.type === 'pc') { sfxBlip(); activeSheetId = t.ref.sheetId; openDex('schede'); }
         else if (t.type === 'door') { enterDoor(t.ref); }
         else if (t.type === 'npc') { openNpcDialogue(t.ref); }
@@ -1313,29 +1588,40 @@
           document.getElementById('dlgText').innerHTML = '<p style="margin-top:0;">"' + t.ref.msg + '"</p>';
           document.getElementById('dlgFoot').innerHTML = '<button type="button" class="btn-primary" onclick="window.closeModal(\'dialogueModal\')">OK</button>';
           openModal('dialogueModal');
-        } else if (t.type === 'bed_patient') {
-          sfxBlip();
-          document.getElementById('dlgTitle').textContent = '🛏️ ' + t.ref.name + ' · ' + t.ref.role;
-          document.getElementById('dlgText').innerHTML = '<p style="margin-top:0;"><strong>Nota clinica:</strong> ' + t.ref.note + '</p>';
-          var f = document.getElementById('dlgFoot'); f.innerHTML = '';
-          var b = document.createElement('button'); b.className = 'btn-primary'; b.textContent = 'CHECK CLINICO ▶';
-          b.onclick = function () { window.closeModal('dialogueModal'); startBattle({ id: 'bed_' + t.ref.name, name: t.ref.name, isBoss: false }, [t.ref.qId], true); };
-          f.appendChild(b); openModal('dialogueModal');
-        } else if (t.type === 'roaming_patient') { openRoamingPatientQuestion(t.ref); }
+        } else if (t.type === 'bed_patient') { openBedPatientDialogue(t.ref); }
+        else if (t.type === 'roaming_patient') { openRoamingPatientQuestion(t.ref); }
+      }
+
+      function openBedPatientDialogue(bp) {
+        sfxBlip();
+        document.getElementById('dlgTitle').textContent = '🛏️ ' + bp.name + ' · ' + bp.role;
+        document.getElementById('dlgText').innerHTML = '<p style="margin-top:0;"><strong>Nota clinica:</strong> ' + bp.note + '</p><p>Vuoi eseguire un controllo clinico rapido su questo paziente?</p>';
+        var foot = document.getElementById('dlgFoot'); foot.innerHTML = '';
+        var bCheck = document.createElement('button');
+        bCheck.type = 'button'; bCheck.className = 'btn-primary'; bCheck.textContent = 'CHECK CLINICO ▶';
+        bCheck.onclick = function () { window.closeModal('dialogueModal'); startBattle({ id: 'bed_' + bp.name, name: bp.name, isBoss: false }, [bp.qId], true); };
+        foot.appendChild(bCheck);
+        openModal('dialogueModal');
       }
 
       function openRoamingPatientQuestion(rp) {
-        var q = Q[rp.qId]; if (!q) return; sfxBlip();
+        var q = Q[rp.qId]; if (!q) return;
+        sfxBlip();
         if (rp.asked && rp.state === 'roam') {
-          document.getElementById('dlgTitle').textContent = rp.name;
-          document.getElementById('dlgText').innerHTML = '<p style="margin-top:0;">"Grazie ancora per il suo aiuto!"</p>';
+          document.getElementById('dlgTitle').textContent = rp.name + ' · ' + rp.role;
+          document.getElementById('dlgText').innerHTML = '<p style="margin-top:0;">"Grazie ancora per la spiegazione, ora è tutto chiarissimo!"</p>';
           document.getElementById('dlgFoot').innerHTML = '<button type="button" class="btn-primary" onclick="window.closeModal(\'dialogueModal\')">OK</button>';
           openModal('dialogueModal'); return;
         }
         rp.state = 'talking'; rp.bubble = '!';
         var letters = ['A', 'B', 'C', 'D'];
         document.getElementById('dlgTitle').textContent = '🙋 ' + rp.name + ' ti ferma!';
-        document.getElementById('dlgText').innerHTML = '<p style="margin-top:0;font-style:italic;color:#bae6fd;">"' + rp.intro + '"</p><div class="question-box" style="font-size:15.5px;">' + q.q + '</div><div class="answers-list">' + q.opts.map(function (o, i) { return '<button type="button" class="ans-btn" style="margin-bottom:8px;" data-rp-ans="' + i + '"><span class="ans-badge">' + letters[i] + '</span><span>' + o + '</span></button>'; }).join('') + '</div>';
+        document.getElementById('dlgText').innerHTML =
+          '<p style="margin-top:0;font-style:italic;color:#bae6fd;">"' + rp.intro + '"</p>' +
+          '<div class="question-box" style="font-size:15px;">' + q.q + '</div>' +
+          '<div class="answers-list">' + q.opts.map(function (opt, i) {
+            return '<button type="button" class="ans-btn" style="margin-bottom:8px;" data-rp-ans="' + i + '"><span class="ans-badge">' + letters[i] + '</span><span>' + opt + '</span></button>';
+          }).join('') + '</div>';
         document.getElementById('dlgFoot').innerHTML = '';
         document.querySelectorAll('[data-rp-ans]').forEach(function (btn) {
           btn.onclick = function () {
@@ -1343,10 +1629,12 @@
             window.closeModal('dialogueModal');
             rp.asked = true; state.answeredTotal += 1;
             if (chosen === q.ans) {
-              sfxOk(); state.correctTotal += 1; gainXp(20); rp.state = 'roam'; rp.bubble = '♥'; rp.bubbleTimer = 180;
+              sfxOk(); state.correctTotal += 1; gainXp(20);
+              rp.state = 'roam'; rp.bubble = '♥'; rp.bubbleTimer = 180;
               showToast('♥ Risposta esatta! ' + rp.name + ' ti ringrazia (+20 XP).');
             } else {
-              sfxErr(); if (state.wrongLog.indexOf(q.id) === -1) state.wrongLog.push(q.id);
+              sfxErr();
+              if (state.wrongLog.indexOf(q.id) === -1) state.wrongLog.push(q.id);
               rp.state = 'running_to_doc'; rp.bubble = '?'; rp.bubbleTimer = 300; rp.lastWrongIdx = chosen;
               showToast('? ' + rp.name + ' corre dal medico a chiedere chiarimenti!');
             }
@@ -1356,26 +1644,31 @@
         openModal('dialogueModal');
       }
 
-      /* -------------------------------------------------------------------
-         7. CHIARIMENTO DEL MEDICO & CROWD
-         ------------------------------------------------------------------- */
-      function findConsultantForRoom(roomId, tx, ty) {
+      function findConsultantForRoom(roomId, targetX, targetY) {
         var rm = ROOMS[roomId]; if (!rm) return null;
         var list = [];
-        rm.npcs.forEach(function (n) { if (!n.isGuide && !n.isBoss) list.push({ key: 'npc_' + n.id, isNpc: true, ref: n, name: n.name, role: n.role, homeX: n.x * TILE, homeY: n.y * TILE }); });
-        if (!list.length) (AMBIENT_STAFF[roomId] || []).forEach(function (a) { if (a.style === 'resident' || a.style === 'nurse' || a.style === 'surgeon') list.push({ key: 'amb_' + a.id, isNpc: false, ref: a, name: a.name, role: a.role, homeX: a.x, homeY: a.y }); });
+        rm.npcs.forEach(function (n) {
+          if (!n.isGuide && !n.isBoss) list.push({ key: 'npc_' + n.id, isNpc: true, ref: n, name: n.name, role: n.role, homeX: n.x * TILE, homeY: n.y * TILE });
+        });
+        if (!list.length) {
+          (AMBIENT_STAFF[roomId] || []).forEach(function (a) {
+            if (a.style === 'resident' || a.style === 'nurse' || a.style === 'surgeon') list.push({ key: 'amb_' + a.id, isNpc: false, ref: a, name: a.name, role: a.role, homeX: a.x, homeY: a.y });
+          });
+        }
         if (!list.length) return null;
-        list.sort(function (a, b) { return Math.hypot(a.homeX - tx, a.homeY - ty) - Math.hypot(b.homeX - tx, b.homeY - ty); });
+        list.sort(function (a, b) { return Math.hypot(a.homeX - targetX, a.homeY - targetY) - Math.hypot(b.homeX - targetX, b.homeY - targetY); });
         return list[0];
       }
 
       function resetDoctorToHome(docKey) {
         if (!docKey || !doctorNpcState[docKey]) return;
-        var ds = doctorNpcState[docKey]; ds.mode = 'idle'; ds.x = ds.homeX; ds.y = ds.homeY; ds.dir = 'down'; ds.bubble = '';
+        var ds = doctorNpcState[docKey];
+        ds.mode = 'idle'; ds.x = ds.homeX; ds.y = ds.homeY; ds.dir = 'down'; ds.bubble = '';
       }
 
       function openDoctorTeachingModal(fu) {
-        var q = Q[fu.qId]; if (!q) { resetDoctorToHome(fu.docKey); activeDocFollowUp = null; return; }
+        var q = Q[fu.qId];
+        if (!q) { resetDoctorToHome(fu.docKey); activeDocFollowUp = null; return; }
         playTone(587, 0.08, 'triangle', 0.06, 0); playTone(880, 0.14, 'triangle', 0.06, 0.09);
         var letters = ['A', 'B', 'C', 'D'];
         var wrongText = (typeof fu.wrongIdx === 'number' && q.opts[fu.wrongIdx]) ? (letters[fu.wrongIdx] + ') ' + q.opts[fu.wrongIdx]) : 'Risposta errata';
@@ -1395,47 +1688,70 @@
           if (doctorNpcState[fu.docKey]) { doctorNpcState[fu.docKey].mode = 'returning'; doctorNpcState[fu.docKey].bubble = '✓'; }
           if (fu.patientRef) { fu.patientRef.state = 'roam'; fu.patientRef.bubble = '✓'; fu.patientRef.bubbleTimer = 140; }
           activeDocFollowUp = null;
-          showToast('👨‍⚕️ ' + fu.docName + ' torna al suo posto. Errore salvato!');
+          showToast('👨‍⚕️ ' + fu.docName + ' torna al suo posto. Errore salvato nel Quaderno Errori!');
         };
-        foot.appendChild(btnOk); openModal('dialogueModal');
+        foot.appendChild(btnOk);
+        openModal('dialogueModal');
       }
 
       function updateDoctorFollowUp(dt) {
         var stepScale = dt * 60;
         Object.keys(doctorNpcState).forEach(function (k) {
-          var ds = doctorNpcState[k]; if (!ds || ds.room !== state.room) return;
+          var ds = doctorNpcState[k];
+          if (!ds || ds.room !== state.room) return;
           if (ds.mode === 'to_player') {
             var dx = state.px - ds.x, dy = state.py - ds.y, dist = Math.hypot(dx, dy);
-            if (dist < TILE * 1.55) { ds.mode = 'explaining'; if (activeDocFollowUp && activeDocFollowUp.docKey === k) openDoctorTeachingModal(activeDocFollowUp); }
-            else { var spd = 1.65 * stepScale; ds.x += (dx / dist) * spd; ds.y += (dy / dist) * spd; ds.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
+            if (dist < TILE * 1.55) {
+              ds.mode = 'explaining';
+              if (activeDocFollowUp && activeDocFollowUp.docKey === k) openDoctorTeachingModal(activeDocFollowUp);
+            } else {
+              var spd = 1.6 * stepScale;
+              ds.x += (dx / dist) * spd; ds.y += (dy / dist) * spd;
+              ds.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+            }
           } else if (ds.mode === 'returning') {
             var rdx = ds.homeX - ds.x, rdy = ds.homeY - ds.y, rdist = Math.hypot(rdx, rdy);
             if (rdist < 4) resetDoctorToHome(k);
-            else { var rspd = 1.55 * stepScale; ds.x += (rdx / rdist) * rspd; ds.y += (rdy / rdist) * rspd; ds.dir = Math.abs(rdx) > Math.abs(rdy) ? (rdx > 0 ? 'right' : 'left') : (rdy > 0 ? 'down' : 'up'); }
+            else {
+              var rspd = 1.5 * stepScale;
+              ds.x += (rdx / rdist) * rspd; ds.y += (rdy / rdist) * rspd;
+              ds.dir = Math.abs(rdx) > Math.abs(rdy) ? (rdx > 0 ? 'right' : 'left') : (rdy > 0 ? 'down' : 'up');
+            }
           }
         });
       }
 
       function updateCrowd(dt) {
         (AMBIENT_STAFF[state.room] || []).forEach(function (a) {
-          var ds = doctorNpcState['amb_' + a.id]; if (ds && ds.mode !== 'idle') return;
+          var ds = doctorNpcState['amb_' + a.id];
+          if (ds && ds.mode !== 'idle') return;
           moveAlongWaypoints(a, a.speed, dt);
         });
         (ROAMING_PATIENTS[state.room] || []).forEach(function (rp) {
           if (rp.bubbleTimer > 0) { rp.bubbleTimer -= dt * 60; if (rp.bubbleTimer <= 0 && rp.state === 'roam') rp.bubble = ''; }
           if (rp.state === 'roam') {
             moveAlongWaypoints(rp, rp.speed, dt);
-            if (!rp.asked && Math.hypot(rp.x - state.px, rp.y - state.py) < TILE * 1.9) { rp.bubble = '!'; rp.state = 'alert'; openRoamingPatientQuestion(rp); }
+            if (!rp.asked && Math.hypot(rp.x - state.px, rp.y - state.py) < TILE * 1.85) {
+              rp.bubble = '!'; rp.state = 'alert'; openRoamingPatientQuestion(rp);
+            }
           } else if (rp.state === 'running_to_doc') {
             var dx = rp.doctorTarget.x - rp.x, dy = rp.doctorTarget.y - rp.y, dist = Math.hypot(dx, dy);
-            if (dist < 8) { rp.state = 'at_doc'; rp.bubble = '...'; rp.bubbleTimer = 100; }
-            else { var step = rp.runSpeed * (dt * 60); rp.x += (dx / dist) * step; rp.y += (dy / dist) * step; rp.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
+            if (dist < 8) { rp.state = 'at_doc'; rp.bubble = '...'; rp.bubbleTimer = 95; }
+            else {
+              var step = rp.runSpeed * (dt * 60);
+              rp.x += (dx / dist) * step; rp.y += (dy / dist) * step;
+              rp.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+            }
           } else if (rp.state === 'at_doc') {
             rp.bubbleTimer -= dt * 60;
             if (rp.bubbleTimer <= 0) {
               var cons = findConsultantForRoom(state.room, rp.doctorTarget.x, rp.doctorTarget.y);
               if (cons && !activeDocFollowUp) {
-                doctorNpcState[cons.key] = { room: state.room, mode: 'to_player', x: cons.isNpc ? cons.homeX : cons.ref.x, y: cons.isNpc ? cons.homeY : cons.ref.y, homeX: cons.homeX, homeY: cons.homeY, dir: 'down', bubble: '!' };
+                doctorNpcState[cons.key] = {
+                  room: state.room, mode: 'to_player',
+                  x: cons.isNpc ? cons.homeX : cons.ref.x, y: cons.isNpc ? cons.homeY : cons.ref.y,
+                  homeX: cons.homeX, homeY: cons.homeY, dir: 'down', bubble: '!'
+                };
                 activeDocFollowUp = { docKey: cons.key, docName: cons.name, docRole: cons.role, qId: rp.qId, wrongIdx: rp.lastWrongIdx, patientName: rp.name, patientRef: rp };
                 rp.state = 'waiting_doc'; rp.bubble = '...';
                 showToast('👨‍⚕️ ' + cons.name + ' sta venendo da te per chiarire l’errore!');
@@ -1446,33 +1762,32 @@
         updateDoctorFollowUp(dt);
       }
 
-      /* -------------------------------------------------------------------
-         8. DIALOGHI, BATTAGLIE & INFERMIERDEX
-         ------------------------------------------------------------------- */
+      /* ===================================================================
+         7. DIALOGHI NPC, BATTAGLIE & INFERMIERDEX
+         =================================================================== */
       function openNpcDialogue(npc) {
         sfxBlip();
         document.getElementById('dlgTitle').textContent = npc.name + ' · ' + npc.role;
         var textEl = document.getElementById('dlgText'), foot = document.getElementById('dlgFoot'); foot.innerHTML = '';
         if (npc.isGuide) {
           textEl.innerHTML =
-            '<div class="study-card" style="border-color:#38bdf8;"><h3>Benvenuto in Infermieristica Clinica 4!</h3><p style="margin:0;">Da questa Hall raggiungi tutti i reparti specialistici, la <strong>Sala Approfondimenti ★</strong> e lo <strong>Studio del Boss Clinico</strong>.</p></div>' +
-            '<div class="exp-block"><div class="exp-label">📚 Come studiare</div>Ogni reparto ha un <strong>PC</strong> con Schede Studio (+40 XP), specialisti e pazienti allettati.</div>' +
-            '<div class="exp-block regola"><div class="exp-label">🙋 Pazienti vaganti</div>Se sbagli risposta, il paziente corre dal medico e il <strong>medico verrà da te</strong> a spiegarti l’errore!</div>' +
-            '<div class="exp-block trucco"><div class="exp-label">👑 30 e Lode</div>Conquista la <strong>Medaglia Approfondimenti ★</strong> e fai 8/8 dal <strong>BOSS CLINICO</strong>!</div>';
-          var bOk = document.createElement('button'); bOk.className = 'btn-primary'; bOk.textContent = 'HO CAPITO, INIZIAMO! ▶';
+            '<div class="study-card" style="border-color:#38bdf8;"><h3>Benvenuto nell’Ospedale di Clinica 4!</h3><p style="margin:0;">Da questa Hall accedi ai <strong>6 Reparti Specialistici</strong>, alla <strong>Sala Approfondimenti ★</strong> e allo <strong>Studio del Boss Clinico</strong>.</p></div>' +
+            '<div class="exp-block"><div class="exp-label">🏥 Reparti &amp; Letti</div>Ogni reparto ha una postazione PC (+40 XP), uno specialista per la <strong>Medaglia</strong> e <strong>4 letti con pazienti allettati</strong> per il Check Clinico.</div>' +
+            '<div class="exp-block regola"><div class="exp-label">🙋 Pazienti &amp; Familiari</div>Se sbagli risposta a un paziente o familiare, corre dal medico e il <strong>medico verrà da te</strong> a spiegarti la Regola d’Oro!</div>' +
+            '<div class="exp-block trucco"><div class="exp-label">👑 30 e Lode</div>Supera la <strong>Sala Approfondimenti ★</strong> e fai 8/8 dal <strong>BOSS CLINICO</strong> a nord!</div>';
+          var bOk = document.createElement('button'); bOk.type = 'button'; bOk.className = 'btn-primary'; bOk.textContent = 'HO CAPITO, INIZIAMO! ▶';
           bOk.onclick = function () { window.closeModal('dialogueModal'); };
           foot.appendChild(bOk); openModal('dialogueModal'); return;
         }
         if (npc.isBoss) {
-          var hasA = state.medals.indexOf('approf') !== -1;
-          textEl.innerHTML = '<p style="margin-top:0;">Benvenuto nello <strong>Studio del Boss Clinico</strong>. 8 round.</p><p>Medaglie: <strong>' + state.medals.length + '/6</strong>. ' + (hasA ? 'Con 8/8 ottieni <strong>30 e Lode!</strong>' : 'Serve la <strong>Medaglia Approfondimenti ★</strong> per la Lode.') + '</p>';
-          var bS = document.createElement('button'); bS.className = 'btn-primary'; bS.textContent = state.medals.length < 6 ? 'SFIDA ANTICIPATA (8 ROUND)' : 'INIZIA ESAME FINALE';
+          textEl.innerHTML = '<p style="margin-top:0;">Benvenuto nello <strong>Studio del Boss Clinico</strong> (8 round su tutto il programma).</p><p>Medaglie: <strong>' + state.medals.length + '/6</strong> · Approfondimenti ★: <strong>' + (state.lodeDone ? 'Completati ✓' : 'Da fare') + '</strong>.</p>';
+          var bS = document.createElement('button'); bS.type = 'button'; bS.className = 'btn-primary'; bS.textContent = 'INIZIA ESAME FINALE (8 ROUND)';
           bS.onclick = function () { window.closeModal('dialogueModal'); startBattle(npc, npc.qs.slice()); };
           foot.appendChild(bS);
         } else {
           var done = state.beaten.indexOf(npc.id) !== -1;
-          textEl.innerHTML = '<p style="margin-top:0;">' + (done ? 'Sfida già superata! Vuoi ripetere?' : 'Pronto a sfidarmi su <strong>' + npc.qs.length + ' casi clinici</strong>?') + '</p>';
-          var bF = document.createElement('button'); bF.className = 'btn-primary'; bF.textContent = done ? 'RIPETI SFIDA' : 'INIZIA SFIDA';
+          textEl.innerHTML = '<p style="margin-top:0;">' + (done ? 'Sfida già superata! Vuoi ripetere il ripasso?' : 'Pronto a sfidarmi su <strong>' + npc.qs.length + ' casi clinici</strong>?') + '</p>';
+          var bF = document.createElement('button'); bF.type = 'button'; bF.className = 'btn-primary'; bF.textContent = done ? 'RIPETI SFIDA' : 'INIZIA SFIDA';
           bF.onclick = function () { window.closeModal('dialogueModal'); startBattle(npc, npc.qs.slice()); };
           foot.appendChild(bF);
         }
@@ -1482,8 +1797,9 @@
       function startBattle(npc, qIds, isErrorRetry) {
         var queue = qIds.map(function (id) { return Q[id]; }).filter(Boolean); if (!queue.length) return;
         activeBattle = { npc: npc, queue: queue, idx: 0, score: 0, enemyHp: queue.length * 25, enemyMaxHp: queue.length * 25, isErrorRetry: !!isErrorRetry, locked: false };
-        document.getElementById('battleTitle').textContent = npc.isBoss ? '👑 BOSS CLINICO' : (isErrorRetry ? '🔁 RIPASSO ERRORI' : '⚔️ ' + npc.name.toUpperCase());
+        document.getElementById('battleTitle').textContent = npc.isBoss ? '👑 BOSS CLINICO' : (isErrorRetry ? '🩺 CHECK / RIPASSO' : '⚔️ ' + npc.name.toUpperCase());
         document.getElementById('enemyName').textContent = npc.name;
+        document.getElementById('playerNameBattle').textContent = (state.look && state.look.name) ? state.look.name : 'Studente';
         document.getElementById('battleModeBadge').textContent = state.studyMode ? 'MODO: STUDIO' : 'MODO: ESAME';
         renderBattleRound(); openModal('battleModal');
       }
@@ -1514,12 +1830,22 @@
         var q = b.queue[b.idx]; var correct = chosenIdx === q.ans; state.answeredTotal += 1;
         var buttons = document.querySelectorAll('#answersList .ans-btn');
         if (buttons[q.ans]) buttons[q.ans].classList.add('correct');
-        if (correct) { sfxOk(); b.score += 1; b.enemyHp = Math.max(0, b.enemyHp - 25); state.correctTotal += 1; gainXp(25); state.wrongLog = state.wrongLog.filter(function (id) { return id !== q.id; }); }
-        else { sfxErr(); btnEl.classList.add('wrong'); state.hp = Math.max(10, state.hp - 15); var box = document.getElementById('battleBox'); box.classList.add('shake'); setTimeout(function () { box.classList.remove('shake'); }, 360); if (state.wrongLog.indexOf(q.id) === -1) state.wrongLog.push(q.id); }
+        if (correct) {
+          sfxOk(); b.score += 1; b.enemyHp = Math.max(0, b.enemyHp - 25); state.correctTotal += 1; gainXp(25);
+          state.wrongLog = state.wrongLog.filter(function (id) { return id !== q.id; });
+        } else {
+          sfxErr(); btnEl.classList.add('wrong'); state.hp = Math.max(10, state.hp - 15);
+          var box = document.getElementById('battleBox'); box.classList.add('shake'); setTimeout(function () { box.classList.remove('shake'); }, 360);
+          if (state.wrongLog.indexOf(q.id) === -1) state.wrongLog.push(q.id);
+        }
         saveState();
         if (state.studyMode) {
           document.getElementById('explainTitle').textContent = correct ? '✅ CORRETTA (+25 XP)' : '❌ ERRATA — RIPASSIAMO';
-          document.getElementById('explainBody').innerHTML = '<p style="margin-top:0;"><strong>Risposta esatta:</strong> ' + q.opts[q.ans] + '</p><div class="exp-block"><div class="exp-label">Razionale</div>' + q.rat + '</div><div class="exp-block regola"><div class="exp-label">Regola</div>' + q.reg + '</div><div class="exp-block trucco"><div class="exp-label">Regola d’Oro</div>' + q.tip + '</div>';
+          document.getElementById('explainBody').innerHTML =
+            '<p style="margin-top:0;"><strong>Risposta esatta:</strong> ' + q.opts[q.ans] + '</p>' +
+            '<div class="exp-block"><div class="exp-label">Razionale</div>' + q.rat + '</div>' +
+            '<div class="exp-block regola"><div class="exp-label">Regola</div>' + q.reg + '</div>' +
+            '<div class="exp-block trucco"><div class="exp-label">Regola d’Oro</div>' + q.tip + '</div>';
           openModal('explainModal');
         } else { setTimeout(advanceBattle, 650); }
       }
@@ -1529,8 +1855,8 @@
       function finishBattle() {
         window.closeModal('battleModal'); var b = activeBattle; activeBattle = null; if (!b) return;
         if (b.npc.isBoss) {
-          var hasA = state.medals.indexOf('approf') !== -1, grade = 'Non superato';
-          if (b.score === 8 && hasA) grade = '30 e Lode';
+          var grade = 'Non superato';
+          if (b.score === 8 && state.lodeDone) grade = '30 e Lode';
           else if (b.score === 8) grade = '30/30';
           else if (b.score === 7) grade = '28/30';
           else if (b.score === 6) grade = '25/30';
@@ -1543,8 +1869,9 @@
         }
         if (!b.isErrorRetry && b.score >= Math.ceil(b.queue.length * 0.6)) {
           if (state.beaten.indexOf(b.npc.id) === -1) state.beaten.push(b.npc.id);
+          if (b.npc.isLode) { state.lodeDone = true; sfxHeal(); showToast('🌟 APPROFONDIMENTI ★ COMPLETATI! Ora puoi ottenere 30 e Lode!'); }
           var rm = ROOMS[state.room];
-          if (rm && rm.medal && state.medals.indexOf(rm.medal) === -1 && rm.npcs.every(function (n) { return state.beaten.indexOf(n.id) !== -1; })) { state.medals.push(rm.medal); sfxHeal(); showToast('🌟 MEDAGLIA OTTENUTA: ' + rm.medalName + '!'); }
+          if (rm && rm.medal && state.medals.indexOf(rm.medal) === -1) { state.medals.push(rm.medal); sfxHeal(); showToast('🏅 MEDAGLIA OTTENUTA: ' + rm.medalName + '!'); }
           gainXp(50); showToast('🏆 Sfida superata! +50 XP');
         }
         saveState();
@@ -1572,62 +1899,146 @@
           if (!state.wrongLog.length) body.innerHTML = '<div class="study-card"><h3>Nessun errore registrato!</h3></div>';
           else {
             body.innerHTML = state.wrongLog.map(function (id) { var q = Q[id]; return q ? '<div class="study-card"><h3>' + q.area + '</h3><p><strong>' + q.q + '</strong></p><p style="color:#4ade80;">✓ ' + q.opts[q.ans] + '</p><div class="exam-tip">' + q.tip + '</div></div>' : ''; }).join('');
-            var bR = document.createElement('button'); bR.className = 'btn-primary'; bR.textContent = '🔁 RIPROVA ERRORI (' + state.wrongLog.length + ')';
+            var bR = document.createElement('button'); bR.type = 'button'; bR.className = 'btn-primary'; bR.textContent = '🔁 RIPROVA ERRORI (' + state.wrongLog.length + ')';
             bR.onclick = function () { window.closeModal('dexModal'); startBattle({ id: 'retry', name: 'Ripasso Errori', isBoss: false }, state.wrongLog.slice(), true); };
             foot.insertBefore(bR, foot.firstChild);
           }
         } else {
           var acc = state.answeredTotal > 0 ? Math.round((state.correctTotal / state.answeredTotal) * 100) : 0;
-          body.innerHTML = '<div class="study-card"><h3>Statistiche</h3><p>Lv. <strong>' + state.lv + '</strong> · XP <strong>' + state.xp + '/' + (state.lv * 100) + '</strong> · Precisione <strong>' + acc + '%</strong><br />Boss Clinico: <strong>' + (state.bestGrade || 'Da affrontare') + '</strong></p><button type="button" class="btn-danger" id="btnOpenReset">RESET DATI</button></div><div class="medal-grid">' + MEDAL_LIST.map(function (m) { var e = state.medals.indexOf(m.id) !== -1; return '<div class="medal-item ' + (e ? 'earned' : '') + '"><span class="medal-icon">' + (e ? m.icon : '🔒') + '</span><div><div style="font-weight:800;font-size:13.5px;">' + m.name + '</div><div style="font-size:11.5px;color:#94a3b8;">' + (e ? 'Conquistata!' : 'Bloccata') + '</div></div></div>'; }).join('') + '</div>';
+          body.innerHTML = '<div class="study-card"><h3>Statistiche</h3><p>Lv. <strong>' + state.lv + '</strong> · XP <strong>' + state.xp + '/' + (state.lv * 100) + '</strong> · Precisione <strong>' + acc + '%</strong><br />Approfondimenti ★ (30 e Lode): <strong>' + (state.lodeDone ? 'Completati ✓' : 'Da completare') + '</strong><br />Boss Clinico: <strong>' + (state.bestGrade || 'Da affrontare') + '</strong></p><button type="button" class="btn-danger" id="btnOpenReset">RESET DATI</button></div><div class="medal-grid">' + MEDAL_LIST.map(function (m) { var e = state.medals.indexOf(m.id) !== -1; return '<div class="medal-item ' + (e ? 'earned' : '') + '"><span class="medal-icon">' + (e ? m.icon : '🔒') + '</span><div><div style="font-weight:800;font-size:13.5px;">' + m.name + '</div><div style="font-size:11.5px;color:#94a3b8;">' + (e ? 'Conquistata!' : 'Bloccata') + '</div></div></div>'; }).join('') + '</div>';
           document.getElementById('btnOpenReset').onclick = function () { openModal('resetModal'); };
         }
       }
 
-      /* -------------------------------------------------------------------
-         9. RENDERER 2.5D MODERNO STILE POKÉMON SWITCH
-         ------------------------------------------------------------------- */
-      function roundRect(x, y, w, h, r) {
-        ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+      /* ===================================================================
+         8. RENDERER 2.5D MODERNO + PERSONALIZZAZIONE PERSONAGGIO
+         =================================================================== */
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y); c.closePath();
       }
+
       function drawFloorLabel(text, cx, cy, borderColor, textColor) {
         ctx.save();
         ctx.font = 'bold 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         var w = ctx.measureText(text).width + 12, h = 15, x = cx - w / 2, y = cy - h + 3;
-        ctx.fillStyle = 'rgba(10, 15, 28, 0.92)'; roundRect(x, y, w, h, 5); ctx.fill();
+        ctx.fillStyle = 'rgba(10, 15, 28, 0.90)'; roundRect(ctx, x, y, w, h, 5); ctx.fill();
         ctx.strokeStyle = borderColor || '#38bdf8'; ctx.lineWidth = 1.4; ctx.stroke();
         ctx.fillStyle = textColor || '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(text, cx, y + h / 2 + 0.5); ctx.restore();
       }
-      function drawChar(x, y, style, dir, frame) {
+
+      function drawChar(x, y, style, dir, frame, targetCtx, customLook) {
+        var c = targetCtx || ctx;
         var bob = Math.sin(frame * 0.25) * 1.6;
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
-        ctx.beginPath(); ctx.ellipse(x + 16, y + 29, 10, 4.2, 0, 0, Math.PI * 2); ctx.fill();
-        var coat = '#f8fafc', hair = '#3b2416', hat = null;
-        if (style === 'surgeon') { coat = '#10b981'; hat = '#059669'; }
-        else if (style === 'stoma') { coat = '#0ea5e9'; hair = '#7c2d12'; }
-        else if (style === 'anesth') { coat = '#6366f1'; hat = '#4338ca'; }
-        else if (style === 'oss') { coat = '#38bdf8'; hair = '#451a03'; }
-        else if (style === 'receptionist') { coat = '#0284c7'; hair = '#9a3412'; }
-        else if (style === 'nurse') { coat = '#06b6d4'; hair = '#1e293b'; }
-        else if (style === 'resident') { coat = '#e2e8f0'; hair = '#52525b'; }
-        else if (style === 'visitor') { coat = '#f59e0b'; hair = '#292524'; }
-        else if (style === 'patient') { coat = '#6ee7b7'; hair = '#64748b'; }
-        else if (style === 'patient2') { coat = '#f9a8d4'; hair = '#78350f'; }
-        else if (style === 'boss') { coat = '#1e293b'; hair = '#cbd5e1'; }
-        if (style === 'boss') { ctx.fillStyle = 'rgba(251, 191, 36, 0.30)'; ctx.beginPath(); ctx.ellipse(x + 16, y + 18, 16, 15, 0, 0, Math.PI * 2); ctx.fill(); }
-        ctx.fillStyle = coat; roundRect(x + 8, y + 14 + bob, 16, 13, 4); ctx.fill();
-        ctx.strokeStyle = 'rgba(15,23,42,0.35)'; ctx.lineWidth = 1; ctx.stroke();
-        if (style === 'player') { ctx.fillStyle = '#0284c7'; ctx.fillRect(x + 11, y + 15 + bob, 2, 7); ctx.fillRect(x + 19, y + 15 + bob, 2, 7); ctx.fillStyle = '#94a3b8'; ctx.fillRect(x + 13, y + 21 + bob, 6, 2); }
-        else if (style === 'receptionist') { ctx.fillStyle = '#fbbf24'; ctx.fillRect(x + 19, y + 16 + bob, 3, 3); }
-        else if (style === 'boss') { ctx.fillStyle = '#ef4444'; ctx.fillRect(x + 15, y + 15 + bob, 2, 9); }
-        ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(x + 16, y + 9 + bob, 7.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = hat || hair; ctx.beginPath(); ctx.arc(x + 16, y + 7 + bob, 7.8, Math.PI, Math.PI * 2); ctx.fill();
-        if (dir !== 'up') { ctx.fillStyle = '#0f172a'; ctx.fillRect(x + 12, y + 8 + bob, 2, 2.5); ctx.fillRect(x + 18, y + 8 + bob, 2, 2.5); }
-        ctx.fillStyle = '#334155'; ctx.fillRect(x + 10, y + 26, 4, 4); ctx.fillRect(x + 18, y + 26, 4, 4);
+        c.fillStyle = 'rgba(15, 23, 42, 0.26)';
+        c.beginPath(); c.ellipse(x + 16, y + 29, 10, 4.2, 0, 0, Math.PI * 2); c.fill();
+
+        var lk = customLook || (style === 'player' ? state.look : null);
+        var coat = lk ? lk.uniform : '#f8fafc';
+        var hair = lk ? lk.hairColor : '#3b2416';
+        var skin = lk ? lk.skin : '#fde68a';
+        var hairStyle = lk ? lk.hairStyle : 'short';
+        var accessory = lk ? lk.accessory : 'none';
+        var hat = null;
+
+        if (!lk) {
+          if (style === 'surgeon') { coat = '#10b981'; hat = '#059669'; }
+          else if (style === 'stoma') { coat = '#0ea5e9'; hair = '#7c2d12'; }
+          else if (style === 'anesth') { coat = '#6366f1'; hat = '#4338ca'; }
+          else if (style === 'oss') { coat = '#38bdf8'; hair = '#451a03'; }
+          else if (style === 'receptionist') { coat = '#0284c7'; hair = '#9a3412'; }
+          else if (style === 'nurse') { coat = '#06b6d4'; hair = '#1e293b'; }
+          else if (style === 'resident') { coat = '#e2e8f0'; hair = '#52525b'; }
+          else if (style === 'visitor') { coat = '#f59e0b'; hair = '#292524'; }
+          else if (style === 'patient') { coat = '#6ee7b7'; hair = '#64748b'; }
+          else if (style === 'patient2') { coat = '#f9a8d4'; hair = '#78350f'; }
+          else if (style === 'boss') { coat = '#1e293b'; hair = '#cbd5e1'; }
+        } else if (accessory === 'cap') {
+          hat = '#0ea5e9';
+        }
+
+        if (style === 'boss') { c.fillStyle = 'rgba(251, 191, 36, 0.30)'; c.beginPath(); c.ellipse(x + 16, y + 18, 16, 15, 0, 0, Math.PI * 2); c.fill(); }
+        c.fillStyle = coat; roundRect(c, x + 8, y + 14 + bob, 16, 13, 4); c.fill();
+        c.strokeStyle = 'rgba(15,23,42,0.35)'; c.lineWidth = 1; c.stroke();
+
+        if ((lk && accessory === 'steth') || (!lk && style === 'player')) {
+          c.fillStyle = '#0284c7'; c.fillRect(x + 11, y + 15 + bob, 2, 7); c.fillRect(x + 19, y + 15 + bob, 2, 7);
+          c.fillStyle = '#94a3b8'; c.fillRect(x + 13, y + 21 + bob, 6, 2);
+        } else if (style === 'receptionist') { c.fillStyle = '#fbbf24'; c.fillRect(x + 19, y + 16 + bob, 3, 3); }
+        else if (style === 'boss') { c.fillStyle = '#ef4444'; c.fillRect(x + 15, y + 15 + bob, 2, 9); }
+
+        if (lk && hairStyle === 'medium') {
+          c.fillStyle = hair; c.fillRect(x + 8, y + 7 + bob, 16, 10);
+        }
+        c.fillStyle = skin; c.beginPath(); c.arc(x + 16, y + 9 + bob, 7.5, 0, Math.PI * 2); c.fill();
+        if (lk && hairStyle === 'bun' && !hat) {
+          c.fillStyle = hair; c.beginPath(); c.arc(x + 16, y + 1 + bob, 3.6, 0, Math.PI * 2); c.fill();
+        }
+        c.fillStyle = hat || hair; c.beginPath(); c.arc(x + 16, y + 7 + bob, 7.8, Math.PI, Math.PI * 2); c.fill();
+
+        if (dir !== 'up') {
+          c.fillStyle = '#0f172a'; c.fillRect(x + 12, y + 8 + bob, 2, 2.5); c.fillRect(x + 18, y + 8 + bob, 2, 2.5);
+          if (lk && accessory === 'glasses') {
+            c.strokeStyle = '#38bdf8'; c.lineWidth = 1.2;
+            c.strokeRect(x + 10.5, y + 7 + bob, 4.5, 4);
+            c.strokeRect(x + 17, y + 7 + bob, 4.5, 4);
+            c.beginPath(); c.moveTo(x + 15, y + 9 + bob); c.lineTo(x + 17, y + 9 + bob); c.stroke();
+          }
+        }
+        c.fillStyle = '#334155'; c.fillRect(x + 10, y + 26, 4, 4); c.fillRect(x + 18, y + 26, 4, 4);
+      }
+
+      function renderCustomizer(containerId) {
+        var el = document.getElementById(containerId);
+        if (!el) return;
+        var lk = state.look;
+        el.innerHTML =
+          '<div class="preview-box">' +
+            '<canvas class="preview-canvas" width="96" height="96" data-prev-canvas="' + containerId + '"></canvas>' +
+            '<div class="preview-name" data-prev-name="' + containerId + '">' + (lk.name || 'Infermiere') + '</div>' +
+          '</div>' +
+          '<div class="cust-grid">' +
+            '<div class="cust-group"><label>Nome Studente</label><input type="text" maxlength="16" class="cust-input" data-cust-name value="' + (lk.name || 'Infermiere').replace(/"/g, '&quot;') + '" /></div>' +
+            '<div class="cust-group"><label>Carnagione</label><div class="swatch-row">' + LOOK_OPTS.skins.map(function (o) { return '<button type="button" class="swatch ' + (lk.skin === o.v ? 'active' : '') + '" style="background:' + o.v + '" title="' + o.n + '" data-cust="skin" data-val="' + o.v + '"></button>'; }).join('') + '</div></div>' +
+            '<div class="cust-group"><label>Colore Capelli</label><div class="swatch-row">' + LOOK_OPTS.hairs.map(function (o) { return '<button type="button" class="swatch ' + (lk.hairColor === o.v ? 'active' : '') + '" style="background:' + o.v + '" title="' + o.n + '" data-cust="hairColor" data-val="' + o.v + '"></button>'; }).join('') + '</div></div>' +
+            '<div class="cust-group"><label>Stile Capelli</label><div class="pill-row">' + LOOK_OPTS.hairStyles.map(function (o) { return '<button type="button" class="pill-opt ' + (lk.hairStyle === o.v ? 'active' : '') + '" data-cust="hairStyle" data-val="' + o.v + '">' + o.n + '</button>'; }).join('') + '</div></div>' +
+            '<div class="cust-group"><label>Colore Divisa</label><div class="swatch-row">' + LOOK_OPTS.uniforms.map(function (o) { return '<button type="button" class="swatch ' + (lk.uniform === o.v ? 'active' : '') + '" style="background:' + o.v + '" title="' + o.n + '" data-cust="uniform" data-val="' + o.v + '"></button>'; }).join('') + '</div></div>' +
+            '<div class="cust-group"><label>Accessorio</label><div class="pill-row">' + LOOK_OPTS.accessories.map(function (o) { return '<button type="button" class="pill-opt ' + (lk.accessory === o.v ? 'active' : '') + '" data-cust="accessory" data-val="' + o.v + '">' + o.n + '</button>'; }).join('') + '</div></div>' +
+          '</div>';
+
+        var inp = el.querySelector('[data-cust-name]');
+        if (inp) {
+          inp.oninput = function () {
+            state.look.name = inp.value.trim() || 'Infermiere';
+            document.querySelectorAll('[data-prev-name]').forEach(function (n) { n.textContent = state.look.name; });
+            saveState();
+          };
+        }
+        el.querySelectorAll('[data-cust]').forEach(function (btn) {
+          btn.onclick = function () {
+            sfxBlip();
+            state.look[btn.getAttribute('data-cust')] = btn.getAttribute('data-val');
+            saveState();
+            renderCustomizer('startCustomizer');
+            renderCustomizer('modalCustomizer');
+          };
+        });
+      }
+
+      function renderPreviewCanvases() {
+        document.querySelectorAll('[data-prev-canvas]').forEach(function (pc) {
+          var pctx = pc.getContext('2d');
+          if (!pctx) return;
+          pctx.clearRect(0, 0, 96, 96);
+          pctx.save();
+          pctx.scale(2.6, 2.6);
+          drawChar(2.5, 2.5, 'player', 'down', tick * 0.7, pctx, state.look);
+          pctx.restore();
+        });
       }
 
       function drawExteriorModern() {
@@ -1638,6 +2049,7 @@
         var cx = (tick * 0.14) % 720 - 40;
         ctx.beginPath(); ctx.arc(cx, 32, 16, 0, Math.PI * 2); ctx.arc(cx + 18, 28, 20, 0, Math.PI * 2); ctx.arc(cx + 38, 34, 14, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc((cx + 360) % 720 - 40, 44, 14, 0, Math.PI * 2); ctx.arc((cx + 376) % 720 - 40, 40, 18, 0, Math.PI * 2); ctx.fill();
+
         var grass = ctx.createLinearGradient(0, 160, 0, 448);
         grass.addColorStop(0, '#4ade80'); grass.addColorStop(1, '#16a34a');
         ctx.fillStyle = grass; ctx.fillRect(0, 160, 640, 288);
@@ -1647,24 +2059,25 @@
           ctx.fillStyle = 'rgba(21,128,61,0.35)'; ctx.fillRect(gx, gy, 3, 5); ctx.fillRect(gx + 4, gy + 1, 2, 4);
           if (i % 4 === 0) { ctx.fillStyle = (i % 8 === 0) ? '#fef08a' : '#fbcfe8'; ctx.beginPath(); ctx.arc(gx + 2, gy - 2, 2.2, 0, Math.PI * 2); ctx.fill(); }
         }
-        ctx.fillStyle = '#e2e8f0'; roundRect(8 * TILE, 5 * TILE, 4 * TILE, 9 * TILE, 6); ctx.fill();
+        ctx.fillStyle = '#e2e8f0'; roundRect(ctx, 8 * TILE, 5 * TILE, 4 * TILE, 9 * TILE, 6); ctx.fill();
         ctx.fillStyle = '#cbd5e1'; for (var sy = 5 * TILE; sy < 14 * TILE; sy += 24) ctx.fillRect(8 * TILE + 4, sy, 4 * TILE - 8, 2);
         ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.strokeRect(8 * TILE, 5 * TILE, 4 * TILE, 9 * TILE);
+
         ctx.fillStyle = 'rgba(15,23,42,0.18)'; ctx.fillRect(3 * TILE - 4, 5 * TILE, 14 * TILE + 8, 10);
         var bldg = ctx.createLinearGradient(0, 1 * TILE, 0, 5 * TILE);
         bldg.addColorStop(0, '#ffffff'); bldg.addColorStop(1, '#e2e8f0');
-        ctx.fillStyle = bldg; roundRect(3 * TILE, 1 * TILE, 14 * TILE, 4 * TILE, 10); ctx.fill();
-        ctx.fillStyle = '#0284c7'; roundRect(3 * TILE - 4, 1 * TILE, 14 * TILE + 8, 20, 8); ctx.fill();
+        ctx.fillStyle = bldg; roundRect(ctx, 3 * TILE, 1 * TILE, 14 * TILE, 4 * TILE, 10); ctx.fill();
+        ctx.fillStyle = '#0284c7'; roundRect(ctx, 3 * TILE - 4, 1 * TILE, 14 * TILE + 8, 20, 8); ctx.fill();
         for (var wx = 4; wx <= 15; wx++) {
           if (wx === 9 || wx === 10) continue;
-          ctx.fillStyle = '#38bdf8'; roundRect(wx * TILE + 4, 2 * TILE + 8, 22, 24, 4); ctx.fill();
+          ctx.fillStyle = '#38bdf8'; roundRect(ctx, wx * TILE + 4, 2 * TILE + 8, 22, 24, 4); ctx.fill();
           ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(wx * TILE + 7, 2 * TILE + 11, 5, 18);
           ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 1.5; ctx.strokeRect(wx * TILE + 4, 2 * TILE + 8, 22, 24);
         }
-        ctx.fillStyle = '#ffffff'; roundRect(9 * TILE + 14, 1 * TILE + 24, 36, 36, 8); ctx.fill();
+        ctx.fillStyle = '#ffffff'; roundRect(ctx, 9 * TILE + 14, 1 * TILE + 24, 36, 36, 8); ctx.fill();
         ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5; ctx.stroke();
         ctx.fillStyle = '#ef4444'; ctx.fillRect(9 * TILE + 27, 1 * TILE + 30, 10, 24); ctx.fillRect(9 * TILE + 20, 1 * TILE + 37, 24, 10);
-        ctx.fillStyle = '#0ea5e9'; roundRect(9 * TILE + 2, 4 * TILE, 60, 32, 4); ctx.fill();
+        ctx.fillStyle = '#0ea5e9'; roundRect(ctx, 9 * TILE + 2, 4 * TILE, 60, 32, 4); ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(9 * TILE + 6, 4 * TILE + 3, 12, 26);
         ctx.fillStyle = '#082f49'; ctx.fillRect(10 * TILE - 1, 4 * TILE, 2, 32);
         drawFloorLabel('OSPEDALE CLINICA 4', 10 * TILE, 1 * TILE + 8, '#fbbf24', '#ffffff');
@@ -1683,10 +2096,8 @@
         var viewW = cw / zoom, viewH = ch / zoom;
         var ox = state.px + 16 - viewW / 2;
         var oy = state.py + 16 - viewH / 2;
-        if (viewW < 640) ox = Math.max(0, Math.min(640 - viewW, ox));
-        else ox = (640 - viewW) / 2;
-        if (viewH < 448) oy = Math.max(0, Math.min(448 - viewH, oy));
-        else oy = (448 - viewH) / 2;
+        if (viewW < 640) ox = Math.max(0, Math.min(640 - viewW, ox)); else ox = (640 - viewW) / 2;
+        if (viewH < 448) oy = Math.max(0, Math.min(448 - viewH, oy)); else oy = (448 - viewH) / 2;
         cam.zoom = zoom; cam.ox = ox; cam.oy = oy;
 
         ctx.save();
@@ -1694,6 +2105,7 @@
         ctx.fillRect(0, 0, cw, ch);
         ctx.scale(zoom, zoom);
         ctx.translate(-ox, -oy);
+
         if (rm.isExterior) drawExteriorModern();
         else {
           for (var r = 0; r < ROWS; r++) {
@@ -1704,12 +2116,15 @@
             }
           }
         }
-        if (state.room === 'boss') { ctx.fillStyle = '#991b1b'; roundRect(9 * TILE + 8, 6 * TILE, TILE + 16, 6 * TILE, 6); ctx.fill(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.stroke(); }
+
+        if (state.room === 'boss') { ctx.fillStyle = '#991b1b'; roundRect(ctx, 9 * TILE + 8, 6 * TILE, TILE + 16, 6 * TILE, 6); ctx.fill(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.stroke(); }
+
         rm.doors.forEach(function (d) {
-          if (!rm.isExterior) { ctx.fillStyle = d.color || '#0284c7'; roundRect(d.x * TILE + 2, d.y * TILE + 2, 28, 28, 6); ctx.fill(); }
+          if (!rm.isExterior) { ctx.fillStyle = d.color || '#0284c7'; roundRect(ctx, d.x * TILE + 2, d.y * TILE + 2, 28, 28, 6); ctx.fill(); }
           if (rm.isExterior && d.x === 9) return;
           drawFloorLabel(d.label, d.x * TILE + (rm.isExterior ? 0 : 16), d.y * TILE - 3, d.color || '#38bdf8', '#ffffff');
         });
+
         rm.props.forEach(function (p) {
           var px = p.x * TILE, py = p.y * TILE;
           if (p.kind === 'tree') {
@@ -1722,109 +2137,149 @@
             ctx.fillStyle = 'rgba(254,240,138,0.25)'; ctx.beginPath(); ctx.arc(px + 16, py + 8, 14, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(px + 16, py + 8, 5, 0, Math.PI * 2); ctx.fill();
           } else if (p.kind === 'flowerbed') {
-            ctx.fillStyle = '#15803d'; roundRect(px, py + 12, 62, 16, 6); ctx.fill();
+            ctx.fillStyle = '#15803d'; roundRect(ctx, px, py + 12, 62, 16, 6); ctx.fill();
             ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(px + 12, py + 20, 3, 0, Math.PI * 2); ctx.arc(px + 38, py + 18, 3, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(px + 25, py + 22, 3, 0, Math.PI * 2); ctx.arc(px + 50, py + 21, 3, 0, Math.PI * 2); ctx.fill();
           } else if (p.kind === 'bench') {
             ctx.fillStyle = 'rgba(15,23,42,0.2)'; ctx.fillRect(px + 2, py + 26, 28, 4);
-            ctx.fillStyle = '#b45309'; roundRect(px + 2, py + 13, 28, 10, 3); ctx.fill();
+            ctx.fillStyle = '#b45309'; roundRect(ctx, px + 2, py + 13, 28, 10, 3); ctx.fill();
             ctx.fillStyle = '#334155'; ctx.fillRect(px + 5, py + 23, 3, 5); ctx.fillRect(px + 24, py + 23, 3, 5);
           } else if (p.kind === 'ambulance') {
             ctx.fillStyle = 'rgba(15,23,42,0.25)'; ctx.beginPath(); ctx.ellipse(px + 48, py + 56, 44, 7, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#f8fafc'; roundRect(px + 4, py + 10, 88, 42, 8); ctx.fill();
+            ctx.fillStyle = '#f8fafc'; roundRect(ctx, px + 4, py + 10, 88, 42, 8); ctx.fill();
             ctx.fillStyle = '#ef4444'; ctx.fillRect(px + 4, py + 34, 88, 6);
-            ctx.fillStyle = '#38bdf8'; roundRect(px + 64, py + 16, 22, 14, 4); ctx.fill();
-            ctx.fillStyle = (tick % 24 < 12) ? '#ef4444' : '#38bdf8'; roundRect(px + 40, py + 4, 14, 6, 3); ctx.fill();
+            ctx.fillStyle = '#38bdf8'; roundRect(ctx, px + 64, py + 16, 22, 14, 4); ctx.fill();
+            ctx.fillStyle = (tick % 24 < 12) ? '#ef4444' : '#38bdf8'; roundRect(ctx, px + 40, py + 4, 14, 6, 3); ctx.fill();
             ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(px + 24, py + 52, 8, 0, Math.PI * 2); ctx.arc(px + 72, py + 52, 8, 0, Math.PI * 2); ctx.fill();
           } else if (p.kind === 'bed') {
             ctx.fillStyle = 'rgba(15,23,42,0.18)'; ctx.fillRect(px + 2, py + 29, 28, 4);
-            ctx.fillStyle = '#64748b'; roundRect(px + 1, py + 1, 30, 30, 5); ctx.fill();
-            ctx.fillStyle = '#f8fafc'; roundRect(px + 3, py + 3, 26, 26, 4); ctx.fill();
-            ctx.fillStyle = '#0284c7'; roundRect(px + 4, py + 14, 24, 14, 3); ctx.fill();
+            ctx.fillStyle = '#64748b'; roundRect(ctx, px + 1, py + 1, 30, 30, 5); ctx.fill();
+            ctx.fillStyle = '#f8fafc'; roundRect(ctx, px + 3, py + 3, 26, 26, 4); ctx.fill();
+            ctx.fillStyle = '#0284c7'; roundRect(ctx, px + 4, py + 14, 24, 14, 3); ctx.fill();
           } else if (p.kind === 'optable') {
-            ctx.fillStyle = '#475569'; roundRect(px + 2, py + 4, 28, 24, 4); ctx.fill();
-            ctx.fillStyle = '#22c55e'; roundRect(px + 5, py + 7, 22, 18, 3); ctx.fill();
+            ctx.fillStyle = '#475569'; roundRect(ctx, px + 2, py + 4, 28, 24, 4); ctx.fill();
+            ctx.fillStyle = '#22c55e'; roundRect(ctx, px + 5, py + 7, 22, 18, 3); ctx.fill();
           } else if (p.kind === 'ecg') {
-            ctx.fillStyle = '#0f172a'; roundRect(px + 4, py + 4, 24, 20, 4); ctx.fill();
+            ctx.fillStyle = '#0f172a'; roundRect(ctx, px + 4, py + 4, 24, 20, 4); ctx.fill();
             ctx.fillStyle = '#22c55e'; ctx.fillRect(px + 6 + (tick % 18), py + 12, 3, 4);
           } else if (p.kind === 'crash') {
-            ctx.fillStyle = '#dc2626'; roundRect(px + 4, py + 4, 24, 24, 4); ctx.fill();
+            ctx.fillStyle = '#dc2626'; roundRect(ctx, px + 4, py + 4, 24, 24, 4); ctx.fill();
             ctx.fillStyle = '#fef08a'; ctx.fillRect(px + 8, py + 10, 16, 4);
+          } else if (p.kind === 'trolley') {
+            ctx.fillStyle = 'rgba(15,23,42,0.18)'; ctx.fillRect(px + 4, py + 26, 24, 4);
+            ctx.fillStyle = '#e2e8f0'; roundRect(ctx, px + 4, py + 6, 24, 20, 4); ctx.fill();
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(px + 6, py + 10, 20, 4);
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(px + 8, py + 17, 6, 5);
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(px + 18, py + 17, 6, 5);
+          } else if (p.kind === 'cabinet') {
+            ctx.fillStyle = '#cbd5e1'; roundRect(ctx, px + 3, py + 2, 26, 28, 4); ctx.fill();
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5; ctx.stroke();
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(px + 14, py + 8, 4, 12); ctx.fillRect(px + 10, py + 12, 12, 4);
+          } else if (p.kind === 'screen') {
+            ctx.fillStyle = '#7dd3fc'; roundRect(ctx, px + 12, py + 2, 8, 28, 3); ctx.fill();
+            ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.2; ctx.stroke();
+          } else if (p.kind === 'chair') {
+            ctx.fillStyle = 'rgba(15,23,42,0.18)'; ctx.fillRect(px + 7, py + 25, 18, 4);
+            ctx.fillStyle = '#0284c7'; roundRect(ctx, px + 7, py + 10, 18, 15, 4); ctx.fill();
+            ctx.fillStyle = '#0369a1'; ctx.fillRect(px + 7, py + 8, 18, 5);
+          } else if (p.kind === 'gel') {
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(px + 14, py + 12, 4, 16);
+            ctx.fillStyle = '#38bdf8'; roundRect(ctx, px + 11, py + 6, 10, 10, 3); ctx.fill();
+          } else if (p.kind === 'bin') {
+            ctx.fillStyle = '#facc15'; roundRect(ctx, px + 8, py + 10, 16, 18, 3); ctx.fill();
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(px + 10, py + 16, 12, 4);
           } else if (p.kind === 'reception') {
             var dw = (p.w || 1) * TILE;
-            ctx.fillStyle = 'rgba(15,23,42,0.2)'; roundRect(px + 2, py + 26, dw - 4, 6, 3); ctx.fill();
-            ctx.fillStyle = '#0c4a6e'; roundRect(px, py + 5, dw, 23, 6); ctx.fill();
+            ctx.fillStyle = 'rgba(15,23,42,0.2)'; roundRect(ctx, px + 2, py + 26, dw - 4, 6, 3); ctx.fill();
+            ctx.fillStyle = '#0c4a6e'; roundRect(ctx, px, py + 5, dw, 23, 6); ctx.fill();
             ctx.fillStyle = '#92400e'; ctx.fillRect(px, py + 13, dw, 14);
             ctx.fillStyle = '#e0f2fe'; ctx.fillRect(px + 2, py + 4, dw - 4, 3);
-            ctx.fillStyle = '#1e293b'; roundRect(px + 10, py - 2, 16, 12, 2); ctx.fill();
+            ctx.fillStyle = '#1e293b'; roundRect(ctx, px + 10, py - 2, 16, 12, 2); ctx.fill();
             ctx.fillStyle = (tick % 50 < 25) ? '#38bdf8' : '#7dd3fc'; ctx.fillRect(px + 12, py, 12, 8);
             ctx.fillStyle = '#fbbf24'; ctx.fillRect(px + dw - 20, py + 2, 8, 5);
             drawFloorLabel(p.label || 'RECEPTION · INFO', px + dw / 2, py + 44, '#38bdf8', '#ffe066');
           } else if (p.kind === 'plant') {
-            ctx.fillStyle = '#b45309'; roundRect(px + 9, py + 19, 14, 11, 3); ctx.fill();
+            ctx.fillStyle = '#b45309'; roundRect(ctx, px + 9, py + 19, 14, 11, 3); ctx.fill();
             ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(px + 16, py + 13, 10, 0, Math.PI * 2); ctx.fill();
           }
         });
+
         (BED_PATIENTS[state.room] || []).forEach(function (bp) {
           var bx = bp.x * TILE, by = bp.y * TILE;
           ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(bx + 16, by + 9, 5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = bp.bedStyle === 'or' ? '#15803d' : (bp.bedStyle === 'cast' ? '#3b82f6' : '#0284c7');
-          roundRect(bx + 4, by + 13, 24, 15, 3); ctx.fill();
+          ctx.fillStyle = bp.hair || '#475569'; ctx.beginPath(); ctx.arc(bx + 16, by + 7, 5, Math.PI, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = bp.bedStyle === 'or' ? '#15803d' : (bp.bedStyle === 'cast' ? '#3b82f6' : (bp.bedStyle === 'drain' ? '#db2777' : '#0284c7'));
+          roundRect(ctx, bx + 4, by + 13, 24, 15, 3); ctx.fill();
           if (bp.bedStyle === 'cast') { ctx.fillStyle = '#f8fafc'; ctx.fillRect(bx + 19, by + 18, 7, 9); }
           if (bp.bedStyle === 'oxygen') { ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx + 13, by + 9, 6, 3); }
+          if (bp.bedStyle === 'drain') { ctx.fillStyle = '#f43f5e'; ctx.fillRect(bx + 2, by + 20, 4, 6); }
           ctx.fillStyle = '#94a3b8'; ctx.fillRect(bx + 29, by - 4, 2, 22);
           ctx.fillStyle = '#bae6fd'; ctx.fillRect(bx + 27, by - 3, 5, 6);
           if (tick % 30 < 15) { ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx + 29, by + 4, 2, 2); }
         });
+
         if (rm.pc) {
           var pcx = rm.pc.x * TILE, pcy = rm.pc.y * TILE;
-          ctx.fillStyle = '#1e293b'; roundRect(pcx + 4, pcy + 4, 24, 22, 4); ctx.fill();
+          ctx.fillStyle = '#1e293b'; roundRect(ctx, pcx + 4, pcy + 4, 24, 22, 4); ctx.fill();
           ctx.fillStyle = (tick % 40 < 20) ? '#38bdf8' : '#0ea5e9'; ctx.fillRect(pcx + 7, pcy + 7, 18, 12);
           drawFloorLabel('PC', pcx + 16, pcy - 2, '#fbbf24', '#ffe066');
         }
         if (rm.coffee) {
           var cx = rm.coffee.x * TILE, cy = rm.coffee.y * TILE;
-          ctx.fillStyle = '#78350f'; roundRect(cx + 5, cy + 4, 22, 24, 4); ctx.fill();
+          ctx.fillStyle = '#78350f'; roundRect(ctx, cx + 5, cy + 4, 22, 24, 4); ctx.fill();
           ctx.fillStyle = '#fbbf24'; ctx.fillRect(cx + 9, cy + 8, 14, 8);
           ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fillRect(cx + 12, cy - ((tick >> 2) % 8), 2, 4);
         }
+
         rm.npcs.forEach(function (n) {
           var ds = doctorNpcState['npc_' + n.id];
           var nx = (ds && ds.mode !== 'idle') ? Math.round(ds.x) : n.x * TILE;
           var ny = (ds && ds.mode !== 'idle') ? Math.round(ds.y) : n.y * TILE;
           drawChar(nx, ny, n.style, (ds && ds.mode !== 'idle') ? ds.dir : 'down', (ds && (ds.mode === 'to_player' || ds.mode === 'returning')) ? tick : 0);
           if (ds && ds.mode !== 'idle' && ds.bubble) {
-            ctx.fillStyle = ds.bubble === '!' ? '#ef4444' : '#22c55e'; roundRect(nx + 9, ny - 15, 14, 13, 3); ctx.fill();
+            ctx.fillStyle = ds.bubble === '!' ? '#ef4444' : '#22c55e'; roundRect(ctx, nx + 9, ny - 15, 14, 13, 3); ctx.fill();
             ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(ds.bubble, nx + 16, ny - 5); return;
           }
           if (n.isGuide) {
             var fy = Math.sin(tick * 0.1) * 2;
-            ctx.fillStyle = '#38bdf8'; roundRect(nx + 10, ny - 14 + fy, 12, 12, 3); ctx.fill();
+            ctx.fillStyle = '#38bdf8'; roundRect(ctx, nx + 10, ny - 14 + fy, 12, 12, 3); ctx.fill();
             ctx.fillStyle = '#082f49'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('i', nx + 16, ny - 4 + fy); return;
           }
           var done = state.beaten.indexOf(n.id) !== -1;
-          ctx.fillStyle = done ? '#22c55e' : '#fbbf24'; roundRect(nx + 10, ny - 13, 12, 12, 3); ctx.fill();
+          ctx.fillStyle = done ? '#22c55e' : '#fbbf24'; roundRect(ctx, nx + 10, ny - 13, 12, 12, 3); ctx.fill();
           ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(done ? '✓' : '!', nx + 16, ny - 4);
         });
+
         (AMBIENT_STAFF[state.room] || []).forEach(function (a) {
           var ds = doctorNpcState['amb_' + a.id];
           drawChar((ds && ds.mode !== 'idle') ? Math.round(ds.x) : Math.round(a.x), (ds && ds.mode !== 'idle') ? Math.round(ds.y) : Math.round(a.y), a.style, (ds && ds.mode !== 'idle') ? ds.dir : a.dir, tick);
         });
+
         (ROAMING_PATIENTS[state.room] || []).forEach(function (rp) {
           drawChar(Math.round(rp.x), Math.round(rp.y), rp.style, rp.dir, tick);
           if (rp.bubble) {
             ctx.fillStyle = rp.bubble === '?' ? '#ef4444' : (rp.bubble === '♥' ? '#ec4899' : '#fbbf24');
-            roundRect(Math.round(rp.x) + 9, Math.round(rp.y) - 14, 14, 13, 3); ctx.fill();
+            roundRect(ctx, Math.round(rp.x) + 9, Math.round(rp.y) - 14, 14, 13, 3); ctx.fill();
             ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(rp.bubble, Math.round(rp.x) + 16, Math.round(rp.y) - 4);
           }
         });
+
         drawChar(state.px, state.py, 'player', state.dir, (keys.up || keys.down || keys.left || keys.right || walkTarget) ? tick : 0);
         ctx.restore();
       }
 
+      /* ===================================================================
+         9. LOOP PRINCIPALE & EVENT LISTENERS
+         =================================================================== */
       function loop(now) {
         if (!lastTime) lastTime = now;
-        var dt = Math.min(0.05, Math.max(0.008, (now - lastTime) / 1000)); lastTime = now; tick += 1;
+        var dt = Math.min(0.05, Math.max(0.008, (now - lastTime) / 1000));
+        lastTime = now;
+        tick += 1;
+
+        if (!inGame || document.getElementById('lookModal').classList.contains('show')) {
+          renderPreviewCanvases();
+        }
         if (inGame && !isAnyModalOpen()) {
           var spd = 2.6 * (dt * 60), dx = 0, dy = 0;
           if (keys.up) { dy = -spd; state.dir = 'up'; walkTarget = null; }
@@ -1833,28 +2288,60 @@
           else if (keys.right) { dx = spd; state.dir = 'right'; walkTarget = null; }
           else if (walkTarget) {
             var vx = walkTarget.x - state.px, vy = walkTarget.y - state.py, dist = Math.hypot(vx, vy);
-            if (dist < 4) walkTarget = null; else { dx = (vx / dist) * spd; dy = (vy / dist) * spd; }
+            if (dist < 4) walkTarget = null;
+            else { dx = (vx / dist) * spd; dy = (vy / dist) * spd; }
           }
-          movePlayer(dx, dy); updateCrowd(dt); renderWorld(); updateProximityBanner();
+          movePlayer(dx, dy);
+          updateCrowd(dt);
+          renderWorld();
+          updateProximityBanner();
         }
         window.requestAnimationFrame(loop);
       }
 
       function init() {
-        updateSubjectStats(); updateHud();
+        updateSubjectStats();
+        updateHud();
+        renderCustomizer('startCustomizer');
+        renderCustomizer('modalCustomizer');
+
         var btnPlay = document.getElementById('btnPlayClinica4');
-        if (btnPlay) btnPlay.addEventListener('click', function (e) { e.stopPropagation(); window.startGame('clinica4'); });
+        if (btnPlay) {
+          btnPlay.addEventListener('click', function (e) {
+            e.stopPropagation();
+            window.startGame('clinica4');
+          });
+        }
+
         document.getElementById('btnSubjects').onclick = returnToSubjects;
-        document.getElementById('btnMode').onclick = function () { state.studyMode = !state.studyMode; sfxBlip(); saveState(); showToast(state.studyMode ? 'MODO: STUDIO attivo' : 'MODO: ESAME attivo'); };
+        document.getElementById('btnMode').onclick = function () {
+          state.studyMode = !state.studyMode; sfxBlip(); saveState();
+          showToast(state.studyMode ? 'MODO: STUDIO attivo' : 'MODO: ESAME attivo');
+        };
         document.getElementById('btnDex').onclick = function () { openDex('schede'); };
         document.getElementById('btnAudio').onclick = function () { state.audioOn = !state.audioOn; saveState(); if (state.audioOn) sfxBlip(); };
         document.getElementById('proxActionBtn').onclick = function () { interactWith(activeTarget); };
-        document.getElementById('btnA').onclick = function () { if (document.getElementById('explainModal').classList.contains('show')) advanceBattle(); else interactWith(activeTarget); };
-        document.getElementById('btnB').onclick = function () { if (document.getElementById('dexModal').classList.contains('show')) window.closeModal('dexModal'); else if (document.getElementById('dialogueModal').classList.contains('show')) window.closeModal('dialogueModal'); };
+        document.getElementById('btnA').onclick = function () {
+          if (document.getElementById('explainModal').classList.contains('show')) advanceBattle();
+          else interactWith(activeTarget);
+        };
+        document.getElementById('btnB').onclick = function () {
+          if (document.getElementById('dexModal').classList.contains('show')) window.closeModal('dexModal');
+          else if (document.getElementById('dialogueModal').classList.contains('show')) window.closeModal('dialogueModal');
+          else if (document.getElementById('lookModal').classList.contains('show')) window.closeModal('lookModal');
+        };
         document.getElementById('btnHint').onclick = function () { document.getElementById('hintBox').classList.toggle('show'); };
-        document.getElementById('btnExplainContinue').onclick = function () { if (activeBattle) advanceBattle(); else window.closeModal('explainModal'); };
-        document.querySelectorAll('.dex-tab').forEach(function (t) { t.onclick = function () { activeDexTab = t.getAttribute('data-tab'); renderDex(); }; });
-        document.getElementById('btnConfirmReset').onclick = function () { state = defaultState(); saveState(); window.closeModal('resetModal'); window.closeModal('dexModal'); showToast('Tutti i progressi sono stati azzerati.'); };
+        document.getElementById('btnExplainContinue').onclick = function () {
+          if (activeBattle) advanceBattle(); else window.closeModal('explainModal');
+        };
+        document.querySelectorAll('.dex-tab').forEach(function (t) {
+          t.onclick = function () { activeDexTab = t.getAttribute('data-tab'); renderDex(); };
+        });
+        document.getElementById('btnConfirmReset').onclick = function () {
+          state = defaultState(); saveState(); window.closeModal('resetModal'); window.closeModal('dexModal');
+          renderCustomizer('startCustomizer'); renderCustomizer('modalCustomizer');
+          showToast('Tutti i progressi sono stati azzerati.');
+        };
         document.querySelectorAll('.dpad-btn').forEach(function (btn) {
           var dir = btn.getAttribute('data-dir'), setP = function (v) { keys[dir] = v; btn.classList.toggle('pressed', v); };
           btn.addEventListener('pointerdown', function (e) { e.preventDefault(); setP(true); });
@@ -1875,13 +2362,14 @@
           });
         }
         window.addEventListener('keydown', function (e) {
-          if (!inGame) return; var k = e.key.toLowerCase();
+          if (!inGame) return;
+          var k = e.key.toLowerCase();
           if (k === 'arrowup' || k === 'w') keys.up = true;
           else if (k === 'arrowdown' || k === 's') keys.down = true;
           else if (k === 'arrowleft' || k === 'a') keys.left = true;
           else if (k === 'arrowright' || k === 'd') keys.right = true;
           else if (k === 'x' && !isAnyModalOpen()) openDex('schede');
-          else if (k === 'escape') { window.closeModal('dexModal'); window.closeModal('dialogueModal'); window.closeModal('resetModal'); }
+          else if (k === 'escape') { window.closeModal('dexModal'); window.closeModal('dialogueModal'); window.closeModal('resetModal'); window.closeModal('lookModal'); }
           else if ((k === ' ' || k === 'enter' || k === 'z') && !isAnyModalOpen()) { e.preventDefault(); interactWith(activeTarget); }
         });
         window.addEventListener('keyup', function (e) {
@@ -1891,8 +2379,10 @@
           else if (k === 'arrowleft' || k === 'a') keys.left = false;
           else if (k === 'arrowright' || k === 'd') keys.right = false;
         });
+
         window.requestAnimationFrame(loop);
       }
+
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
       else init();
     })();
