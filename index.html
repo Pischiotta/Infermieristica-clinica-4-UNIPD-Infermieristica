@@ -1,0 +1,2775 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NURSE QUEST: CHIRURGIA 4 — Edizione Studio Completa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pixel-font: 'Press Start 2P', 'Courier New', monospace;
+      --read-font: 'Inter', system-ui, -apple-system, sans-serif;
+      --console-bg: #18202c;
+      --bezel: #0b0f17;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --err: #ef4444;
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 8px;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e293b 0%, #070a10 80%);
+      color: #f8fafc;
+      font-family: var(--read-font);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .pixel { font-family: var(--pixel-font); }
+
+    /* HANDHELD CONSOLE */
+    .console-shell {
+      width: 100%;
+      max-width: 840px;
+      background: linear-gradient(165deg, #242e40 0%, #131823 100%);
+      border: 4px solid #334155;
+      border-radius: 22px;
+      padding: 12px 14px 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), inset 0 2px 3px rgba(255, 255, 255, 0.1);
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--pixel-font);
+      font-size: 9.5px;
+      color: #38bdf8;
+      text-shadow: 0 2px 0 #082f49;
+    }
+
+    .led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      flex-shrink: 0;
+    }
+
+    .quick-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .qbtn {
+      font-family: var(--pixel-font);
+      font-size: 7.5px;
+      padding: 6px 8px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 2px solid #475569;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, transform 0.06s;
+    }
+    .qbtn:hover { background: #1e293b; border-color: #38bdf8; }
+    .qbtn:active { transform: translateY(1px); }
+    .qbtn.mode-study { border-color: #10b981; color: #6ee7b7; background: #052e16; }
+    .qbtn.mode-exam { border-color: #f59e0b; color: #fde68a; background: #451a03; }
+    .qbtn.active { border-color: #38bdf8; color: #7dd3fc; }
+
+    /* SCREEN BEZEL */
+    .screen-bezel {
+      background: var(--bezel);
+      border: 4px solid #06090f;
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.9);
+    }
+
+    .screen-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #000;
+      overflow: hidden;
+      border: 2px solid #1e293b;
+      border-radius: 4px;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* HUD STRIP */
+    .hud-strip {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      background: rgba(9, 13, 20, 0.9);
+      border-bottom: 2px solid #334155;
+      padding: 5px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--pixel-font);
+      font-size: 7.5px;
+      color: #f8fafc;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .hud-badges { display: flex; gap: 4px; align-items: center; }
+    .badge-dot {
+      width: 10px; height: 10px;
+      border: 1.5px solid #64748b;
+      border-radius: 2px;
+      background: #0f172a;
+    }
+    .badge-dot.earned { border-color: #fef08a; background: currentColor; box-shadow: 0 0 6px currentColor; }
+
+    /* OVERWORLD DIALOGUE */
+    .dialogue-overlay {
+      position: absolute;
+      left: 8px; right: 8px; bottom: 8px;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 4px solid #0f172a;
+      box-shadow: inset 0 0 0 2px #94a3b8;
+      border-radius: 8px;
+      padding: 10px 12px;
+      z-index: 15;
+      display: none;
+    }
+    .dialogue-overlay.show { display: block; }
+    .dialogue-speaker {
+      font-family: var(--pixel-font);
+      font-size: 8px;
+      color: #0284c7;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .dialogue-text {
+      font-family: var(--read-font);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.45;
+      min-height: 36px;
+    }
+    .dialogue-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .dlg-btn {
+      font-family: var(--pixel-font);
+      font-size: 8px;
+      padding: 7px 10px;
+      background: #0f172a;
+      color: #fff;
+      border: 2px solid #0f172a;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .dlg-btn.secondary { background: #e2e8f0; color: #0f172a; }
+
+    /* BATTLE UI */
+    .battle-ui {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 52%;
+      background: #f8fafc;
+      color: #0f172a;
+      border-top: 4px solid #0f172a;
+      display: none;
+      flex-direction: column;
+      padding: 8px;
+      z-index: 20;
+    }
+    .battle-ui.show { display: flex; }
+
+    .battle-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .battle-round-tag {
+      font-family: var(--pixel-font);
+      font-size: 7.5px;
+      color: #0284c7;
+    }
+    .hint-btn {
+      font-family: var(--pixel-font);
+      font-size: 7px;
+      padding: 4px 7px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #d97706;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .hint-btn:hover { background: #fde68a; }
+
+    .battle-question-box {
+      font-family: var(--read-font);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      overflow-y: auto;
+      max-height: 68px;
+    }
+
+    .hint-box {
+      font-family: var(--read-font);
+      font-size: 11.5px;
+      background: #fffbeb;
+      color: #92400e;
+      border: 1.5px solid #f59e0b;
+      border-radius: 5px;
+      padding: 5px 8px;
+      margin-bottom: 6px;
+      display: none;
+    }
+    .hint-box.show { display: block; }
+
+    .moves-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .move-btn {
+      font-family: var(--read-font);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      text-align: left;
+      padding: 7px 9px;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.1s, border-color 0.1s;
+    }
+    .move-btn:hover { background: #0f172a; color: #f8fafc; border-color: #38bdf8; }
+
+    /* CLINICAL EXPLANATION PANEL (FULL OVERLAY INSIDE BATTLE — NEVER AUTO-SKIPS) */
+    .explain-overlay {
+      position: absolute;
+      inset: 6px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 4px solid #0f172a;
+      border-radius: 8px;
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      padding: 10px 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .explain-overlay.show { display: flex; }
+
+    .explain-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      font-family: var(--pixel-font);
+      font-size: 8.5px;
+    }
+    .explain-header.ok { color: #059669; }
+    .explain-header.err { color: #dc2626; }
+
+    .explain-body {
+      flex: 1;
+      overflow-y: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+      padding-right: 4px;
+    }
+
+    .exp-block {
+      background: #f8fafc;
+      border-left: 4px solid #0284c7;
+      padding: 7px 10px;
+      border-radius: 4px;
+      margin-bottom: 7px;
+    }
+    .exp-block.trick {
+      background: #fffbeb;
+      border-left-color: #f59e0b;
+    }
+    .exp-block.correct-ans {
+      background: #ecfdf5;
+      border-left-color: #10b981;
+    }
+    .exp-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+      color: #334155;
+    }
+
+    .continue-btn {
+      font-family: var(--pixel-font);
+      font-size: 9px;
+      padding: 10px;
+      margin-top: 8px;
+      background: #0284c7;
+      color: #fff;
+      border: 2px solid #0f172a;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .continue-btn:hover { background: #0369a1; }
+
+    /* FLASH / SHAKE */
+    .flash-layer {
+      position: absolute; inset: 0;
+      background: #fff; opacity: 0;
+      pointer-events: none; z-index: 30;
+      transition: opacity 0.12s;
+    }
+    .flash-layer.on { opacity: 0.9; }
+
+    /* GBA PIXEL SHUTTER TRANSITION */
+    .shutter-layer {
+      position: absolute; inset: 0;
+      pointer-events: none; z-index: 32;
+      display: flex; flex-direction: column;
+    }
+    .shutter-bar {
+      flex: 1; background: #090d14;
+      transform: scaleX(0);
+      transition: transform 0.22s steps(6);
+    }
+    .shutter-bar:nth-child(odd) { transform-origin: left; }
+    .shutter-bar:nth-child(even) { transform-origin: right; }
+    .shutter-layer.close .shutter-bar { transform: scaleX(1); }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-5px, 2px); }
+      40% { transform: translate(5px, -2px); }
+      60% { transform: translate(-4px, -2px); }
+      80% { transform: translate(4px, 2px); }
+    }
+    .shake { animation: screenShake 0.35s ease; }
+
+    /* FULL MODAL (INFERMIERDEX / PC STUDIO / RESET) */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: #0b1120;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      padding: 10px 12px;
+      color: #f8fafc;
+    }
+    .modal-overlay.show { display: flex; }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #334155;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      font-family: var(--pixel-font);
+      font-size: 9px;
+      color: #38bdf8;
+    }
+
+    .dex-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .dex-tab {
+      flex: 1;
+      font-family: var(--pixel-font);
+      font-size: 7px;
+      padding: 7px 4px;
+      background: #1e293b;
+      color: #94a3b8;
+      border: 2px solid #334155;
+      border-radius: 5px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .dex-tab.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #7dd3fc;
+    }
+
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      font-family: var(--read-font);
+      font-size: 12.5px;
+      line-height: 1.5;
+      padding-right: 4px;
+    }
+
+    /* STUDY SHEET STYLING (HIGH LEGIBILITY) */
+    .sheet-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .sheet-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1.5px solid #475569;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .sheet-pill.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+    .sheet-pill.studied { border-color: #10b981; }
+
+    .study-card {
+      background: #111827;
+      border: 1.5px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .study-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: #38bdf8;
+    }
+    .study-card h4 {
+      margin: 10px 0 4px 0;
+      font-size: 12.5px;
+      color: #fbbf24;
+    }
+    .study-card ul {
+      margin: 4px 0 8px 0;
+      padding-left: 18px;
+    }
+    .study-card li { margin-bottom: 4px; }
+
+    .study-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 11.5px;
+    }
+    .study-table th, .study-table td {
+      border: 1px solid #334155;
+      padding: 5px 7px;
+      text-align: left;
+    }
+    .study-table th { background: #1e293b; color: #7dd3fc; }
+
+    .box-vanin {
+      background: #1e1b4b;
+      border: 1.5px solid #818cf8;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .box-trick {
+      background: #271a04;
+      border: 1.5px solid #f59e0b;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .study-done-btn {
+      font-family: var(--pixel-font);
+      font-size: 8px;
+      padding: 9px 12px;
+      background: #10b981;
+      color: #052e16;
+      border: 2px solid #6ee7b7;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .study-done-btn.done {
+      background: #064e3b;
+      color: #a7f3d0;
+      border-color: #10b981;
+    }
+
+    /* CONTROLS DECK */
+    .controls-deck {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 8px 2px;
+      gap: 10px;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 42px);
+      grid-template-rows: repeat(3, 42px);
+      gap: 3px;
+    }
+    .dpad-btn {
+      background: #273142;
+      color: #e2e8f0;
+      border: 2px solid #475569;
+      border-radius: 6px;
+      font-family: var(--pixel-font);
+      font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #090d14;
+      user-select: none;
+    }
+    .dpad-btn:active { transform: translateY(2px); background: #38bdf8; color: #0f172a; }
+    .dpad-center { background: #1e293b; border-radius: 50%; pointer-events: none; border-color: #334155; }
+
+    .mid-hints {
+      text-align: center;
+      font-family: var(--pixel-font);
+      font-size: 7px;
+      color: #94a3b8;
+      line-height: 1.9;
+      flex: 1;
+    }
+
+    .ab-cluster { display: flex; align-items: center; gap: 14px; }
+    .ab-btn {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.22);
+      font-family: var(--pixel-font);
+      font-size: 12px;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #090d14;
+      display: flex; align-items: center; justify-content: center;
+      user-select: none;
+    }
+    .ab-btn:active { transform: translateY(3px); }
+    .ab-a { background: #e11d48; margin-top: -14px; }
+    .ab-b { background: #f59e0b; margin-top: 14px; color: #0f172a; }
+
+    @media (max-width: 560px) {
+      .dpad { grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px); }
+      .ab-btn { width: 46px; height: 46px; font-size: 11px; }
+      .mid-hints { display: none; }
+      .moves-grid { grid-template-columns: 1fr; }
+      .battle-ui { height: 58%; }
+      .battle-question-box { font-size: 11.5px; }
+      .move-btn { font-size: 11px; padding: 6px 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="console-shell">
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="brand">
+        <span class="led"></span>
+        <span>NURSE QUEST: CHIRURGIA 4</span>
+      </div>
+      <div class="quick-btns">
+        <button id="btnMode" class="qbtn mode-study" onclick="game.toggleStudyMode()">MODO: STUDIO</button>
+        <button class="qbtn" onclick="game.openDex('sheets')">INFERMIERDEX [X]</button>
+        <button id="btnAudio" class="qbtn active" onclick="game.toggleAudio()">AUDIO: ON</button>
+        <button class="qbtn" onclick="game.openResetModal()">RESET</button>
+      </div>
+    </div>
+
+    <!-- SCREEN -->
+    <div class="screen-bezel">
+      <div id="viewport" class="screen-viewport">
+        <canvas id="gameCanvas" width="480" height="360"></canvas>
+
+        <!-- HUD -->
+        <div class="hud-strip">
+          <span id="hudText">LV.10 · HP 100/100 · MEDAGLIE 0/6</span>
+          <div class="hud-badges" title="6 Medaglie di Reparto">
+            <span id="b-hall" class="badge-dot" style="color:#94a3b8" title="Numeri d'Oro"></span>
+            <span id="b-colon" class="badge-dot" style="color:#f43f5e" title="Colon-Retto & Stomie"></span>
+            <span id="b-sala" class="badge-dot" style="color:#38bdf8" title="Blocco Operatorio"></span>
+            <span id="b-shock" class="badge-dot" style="color:#f59e0b" title="Shock Room & TI"></span>
+            <span id="b-eras" class="badge-dot" style="color:#10b981" title="Chirurgia, Mammella & ERAS"></span>
+            <span id="b-orto" class="badge-dot" style="color:#a855f7" title="Ortopedia & Recovery"></span>
+          </div>
+        </div>
+
+        <!-- OVERWORLD DIALOGUE -->
+        <div id="dialogueOverlay" class="dialogue-overlay">
+          <div id="dlgSpeaker" class="dialogue-speaker">RECEPTION</div>
+          <div id="dlgText" class="dialogue-text"></div>
+          <div id="dlgActions" class="dialogue-actions"></div>
+        </div>
+
+        <!-- BATTLE UI -->
+        <div id="battleUI" class="battle-ui">
+          <div class="battle-top-row">
+            <span id="battleRoundTag" class="battle-round-tag">ROUND 1/3</span>
+            <button id="hintBtn" class="hint-btn" onclick="game.showHint()">💡 SUGGERIMENTO</button>
+          </div>
+          <div id="battleQuestionBox" class="battle-question-box"></div>
+          <div id="hintBox" class="hint-box"></div>
+          <div id="movesGrid" class="moves-grid"></div>
+        </div>
+
+        <!-- CLINICAL EXPLANATION OVERLAY (NEVER AUTO-SKIPS) -->
+        <div id="explainOverlay" class="explain-overlay">
+          <div id="explainHeader" class="explain-header ok">
+            <span id="explainTitle">✓ RISPOSTA ESATTA!</span>
+            <span id="explainXP">+30 XP</span>
+          </div>
+          <div id="explainBody" class="explain-body"></div>
+          <button id="explainContinueBtn" class="continue-btn" onclick="game.advanceBattle()">CONTINUA ▶ [A]</button>
+        </div>
+
+        <!-- FLASH -->
+        <div id="flashLayer" class="flash-layer"></div>
+
+        <!-- GBA SHUTTER TRANSITION -->
+        <div id="shutterLayer" class="shutter-layer">
+          <div class="shutter-bar"></div><div class="shutter-bar"></div>
+          <div class="shutter-bar"></div><div class="shutter-bar"></div>
+          <div class="shutter-bar"></div><div class="shutter-bar"></div>
+        </div>
+
+        <!-- MODAL: INFERMIERDEX / PC STUDIO / RESET -->
+        <div id="modalOverlay" class="modal-overlay">
+          <div class="modal-header">
+            <span id="modalTitle">INFERMIERDEX — MANUALE STUDIO</span>
+            <button class="qbtn" onclick="game.closeModal()">CHIUDI [ESC]</button>
+          </div>
+          <div id="dexTabs" class="dex-tabs">
+            <button id="tab-sheets" class="dex-tab active" onclick="game.switchDexTab('sheets')">SCHEDE STUDIO</button>
+            <button id="tab-errors" class="dex-tab" onclick="game.switchDexTab('errors')">QUADERNO ERRORI</button>
+            <button id="tab-progress" class="dex-tab" onclick="game.switchDexTab('progress')">PROGRESSI</button>
+          </div>
+          <div id="modalBody" class="modal-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHYSICAL CONTROLS -->
+    <div class="controls-deck">
+      <div class="dpad">
+        <div></div>
+        <button class="dpad-btn" onpointerdown="game.setDir('up',true)" onpointerup="game.setDir('up',false)" onpointerleave="game.setDir('up',false)">▲</button>
+        <div></div>
+        <button class="dpad-btn" onpointerdown="game.setDir('left',true)" onpointerup="game.setDir('left',false)" onpointerleave="game.setDir('left',false)">◀</button>
+        <div class="dpad-btn dpad-center"></div>
+        <button class="dpad-btn" onpointerdown="game.setDir('right',true)" onpointerup="game.setDir('right',false)" onpointerleave="game.setDir('right',false)">▶</button>
+        <div></div>
+        <button class="dpad-btn" onpointerdown="game.setDir('down',true)" onpointerup="game.setDir('down',false)" onpointerleave="game.setDir('down',false)">▼</button>
+        <div></div>
+      </div>
+
+      <div class="mid-hints">
+        WASD / FRECCE: MUOVI · CLICK SU NPC/PC<br/>
+        SPAZIO / INVIO / Z: INTERAGISCI (A)<br/>
+        X: INFERMIERDEX · ESC: CHIUDI (B)
+      </div>
+
+      <div class="ab-cluster">
+        <button class="ab-btn ab-b" onclick="game.pressB()">B</button>
+        <button class="ab-btn ab-a" onclick="game.pressA()">A</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 8-BIT WEB AUDIO SYNTHESIZER
+       ========================================================================== */
+    const sfx = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(freq, dur, type = 'square', vol = 0.07, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      },
+      blip() { this.tone(680, 0.055, 'square', 0.05); },
+      step() { this.tone(170, 0.025, 'triangle', 0.025); },
+      battleStart() { [330, 440, 554, 659, 880].forEach((f, i) => this.tone(f, 0.07, 'square', 0.07, i * 0.055)); },
+      superEffective() {
+        this.tone(523, 0.07, 'square', 0.08, 0);
+        this.tone(659, 0.07, 'square', 0.08, 0.07);
+        this.tone(1046, 0.16, 'square', 0.09, 0.14);
+      },
+      damage() {
+        this.tone(165, 0.1, 'sawtooth', 0.09, 0);
+        this.tone(110, 0.16, 'sawtooth', 0.09, 0.09);
+      },
+      heal() {
+        const notes = [523, 523, 523, 659, 784];
+        const times = [0, 0.14, 0.28, 0.42, 0.60];
+        notes.forEach((n, i) => this.tone(n, 0.12, 'triangle', 0.1, times[i]));
+      },
+      levelUp() {
+        [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 0.1, 'square', 0.08, i * 0.08));
+      },
+      victory() {
+        [523, 659, 784, 1046, 784, 1046].forEach((f, i) =>
+          this.tone(f, i === 5 ? 0.28 : 0.09, 'square', 0.08, i * 0.1)
+        );
+      }
+    };
+
+    /* ==========================================================================
+       2. COMPLETE STUDY SHEETS (6 MODULES FOR PC STATIONS & INFERMIERDEX)
+       ========================================================================== */
+    const STUDY_SHEETS = [
+      {
+        id: 'hall', short: 'Numeri d’Oro', title: '00. Numeri d’Oro & Trappole del Prof. Vanin',
+        html: `
+          <div class="study-card">
+            <h3>I Valori Numerici da Sapere a Occhi Chiusi</h3>
+            <table class="study-table">
+              <tr><th>Argomento</th><th>Regola / Valore Esatto</th></tr>
+              <tr><td>Digiuno pre-op (ASA)</td><td>Solidi: <strong>8 ore</strong> · Liquidi chiari (anche carboidrati): <strong>2 ore</strong></td></tr>
+              <tr><td>Profilassi antibiotica (NICE)</td><td>EV <strong>entro 60 min</strong> dall’incisione (ideale 30–60 min)</td></tr>
+              <tr><td>Tricotomia (NICE/CDC)</td><td>Solo se serve, con <strong>clipper</strong> vicino alla sala (<strong>MAI lametta</strong>)</td></tr>
+              <tr><td>TOF per estubazione</td><td><strong>≥ 95%</strong> per Vanin (Linee Guida 90%)</td></tr>
+              <tr><td>Ferita pulita / Drenaggio</td><td>Medicazione intatta <strong>24–48h</strong> (asepsi)</td></tr>
+              <tr><td>Allarme drenaggio / Rimozione</td><td>Allarme emorragia: <strong>&gt; 100 ml/h</strong> · Rimozione: <strong>&lt; 25–30 ml/24h</strong> sieroso</td></tr>
+              <tr><td>Recovery Room (PV)</td><td>Parametri vitali stabili da almeno <strong>30 minuti</strong> (9 criteri 3+3+3)</td></tr>
+              <tr><td>Frattura di Femore</td><td>Operare entro <strong>48 ore</strong> · <strong>Calze a compressione graduata</strong></td></tr>
+            </table>
+            <div class="box-vanin"><strong>🎯 COSA VUOLE SENTIRE VANIN:</strong> Non dire mai "calze elastiche" (dì <em>calze a compressione graduata</em>), non invertire Trokar addome/torace, non invertire Acidosi (oppioidi) e Alcalosi (TEP), e ricorda sempre la <strong>colostomia del trasverso</strong>!</div>
+          </div>
+        `
+      },
+      {
+        id: 'colon', short: '1. Colon & Stomie', title: '01. Colon-Retto & Stomaterapia (Priorità Massima)',
+        html: `
+          <div class="study-card">
+            <h3>Carcinoma del Colon-Retto: Sintomi per Sede</h3>
+            <table class="study-table">
+              <tr><th>Sede</th><th>Anatomia & Feci</th><th>Clinica Principale</th></tr>
+              <tr><td><strong>Colon Destro</strong> (cieco, ascendente)</td><td>Lume ampio, feci liquide (non occlude)</td><td><strong>Anemia sideropenica</strong> (sanguinamento occulto), astenia, calo ponderale, massa palpabile in FID</td></tr>
+              <tr><td><strong>Colon Sinistro</strong> (discendente, sigma)</td><td>Lume stretto, feci solide (occlude)</td><td><strong>Subocclusione/occlusione</strong>, alvo alterno (stipsi/diarrea), feci nastriformi, sangue scuro misto a feci</td></tr>
+              <tr><td><strong>Retto</strong></td><td>Tratto finale vicino allo sfintere</td><td><strong>Rettorragia rosso vivo</strong> (non mescolata), <strong>tenesmo rettale</strong>, incompleto svuotamento</td></tr>
+            </table>
+            <h4>Classificazione delle Stomie Intestinali</h4>
+            <ul>
+              <li><strong>Ileostomia (FID):</strong> effluenti liquidi, continui, ricchi di enzimi digestivi → altissimo rischio di <strong>dermatite peristomale</strong> e <strong>disidratazione/squilibri elettrolitici</strong>.</li>
+              <li><strong>Ciecostomia:</strong> quadrante destro, feci liquide/semiliquide irritanti.</li>
+              <li><strong>Colostomia del Trasverso (quadranti superiori):</strong> spesso <strong>temporanea a doppia canna (loop)</strong> "di protezione" per un’anastomosi a valle. Feci <strong>semiliquide/poltacee</strong>. Criticità: vicinanza a <strong>pieghe cutanee e arcata costale</strong> (difficile adesione placca).</li>
+              <li><strong>Colostomia Discendente / Sigmoidostomia (FIS):</strong> feci formate/solide, emissione regolare, unica idonea alla tecnica dell’<strong>irrigazione</strong>.</li>
+            </ul>
+            <h4>Stoma Care Completo (Ruolo Infermieristico)</h4>
+            <ul>
+              <li><strong>Stoma Siting (pre-op):</strong> valutare in <strong>3 posizioni</strong> (supino, seduto, in piedi), ben visibile dal pz, dentro il <strong>muscolo retto</strong> (riduce ernia parastomale), lontano da pieghe, ombelico, cicatrici e creste iliache.</li>
+              <li><strong>Valutazione quotidiana:</strong> stoma normale = <strong>rosso vivo/roseo, umido, lucido</strong>. Se pallido, violaceo o nero → sospetta <strong>ischemia/necrosi</strong> (chiamare subito il chirurgo!).</li>
+              <li><strong>Procedura:</strong> tecnica <strong>PULITA</strong> (non sterile), staccare placca dall’<strong>alto verso il basso</strong> tendendo la cute; detergere con <strong>acqua tiepida e sapone neutro</strong> (MAI alcol, disinfettanti aggressivi o creme oleose); asciugare tamponando; misurare con <strong>stoma-metro</strong> e ritagliare foro <strong>1–2 mm più largo</strong>; applicare dal basso verso l’alto scaldando con la mano.</li>
+              <li><strong>Sistemi & Accessori:</strong> Monopezzo (cambio ogni 24h) vs Due pezzi (placca 2–3 gg + sacca); <strong>pasta barriera/anelli modellabili</strong> (livellano pieghe) e <strong>polvere idrocolloide</strong> (cute umida/arrossata).</li>
+              <li><strong>Complicanze & Educazione:</strong> precoci (ischemia/necrosi, emorragia, edema, distacco, retrazione) e tardive (dermatite, prolasso, stenosi, ernia parastomale). Svuotare la sacca a <strong>1/3 o metà</strong>; idratazione abbondante.</li>
+            </ul>
+            <div class="box-trick"><strong>💡 TRUCCO DI MEMORIA:</strong> Destro = Tubo largo = Anemia · Sinistro = Tubo stretto = Occlusione · Retto = Rosso vivo + Tenesmo.</div>
+          </div>
+        `
+      },
+      {
+        id: 'sala', short: '2. Blocco Op.', title: '02. Blocco Operatorio, Sicurezza & Anestesia',
+        html: `
+          <div class="study-card">
+            <h3>Sala Operatoria, Checklist OMS & Raccomandazioni</h3>
+            <ul>
+              <li><strong>Sala Operatoria:</strong> <strong>NON è sterile</strong> (è un ambiente pulito ad alta asepsi). 3 zone: <em>non limitata</em> (filtro) → <em>semi-limitata</em> (divisa, cuffia, calzature) → <em>limitata</em> (aggiungi <strong>mascherina</strong>).</li>
+              <li><strong>Checklist OMS:</strong> <strong>Sign-In</strong> (prima induzione, pz sveglio) → <strong>Time-Out</strong> (prima incisione, ad alta voce) → <strong>Sign-Out</strong> (prima di lasciare la sala: conta garze/ferri, campioni).</li>
+              <li><strong>Racc. 2/2008 (Contagarze):</strong> 2 operatori ad alta voce. Se manca 1 garza (evento sentinella): <strong>avvisa chirurgo → riconta → RX in sala</strong> prima che il pz esca (filo di bario radiopaco).</li>
+              <li><strong>Racc. 3/2008:</strong> Identificazione paziente e sito chirurgico (5 fasi in 3 momenti).</li>
+              <li><strong>Racc. 5/2008 (Trasfusioni):</strong> Identificazione attiva + <strong>2 operatori al letto</strong> controllano identità, richiesta e sacca.</li>
+            </ul>
+            <h4>Anestesia Bilanciata, TOF, Tuohy & Trokar</h4>
+            <ul>
+              <li><strong>Anestesia Generale Bilanciata:</strong> Induzione: <strong>Analgesico → Ipnotico → Curaro</strong>. Risveglio (inverso): via prima il <strong>Curaro</strong>, poi Ipnotico, infine Analgesico.</li>
+              <li><strong>Monitor TOF (Train-of-Four):</strong> 4 stimoli elettrici sul nervo per valutare il blocco neuromuscolare. Estubazione sicura: <strong>TOF ≥ 95%</strong> per Vanin (Linee Guida 90%).</li>
+              <li><strong>Epidurale (ago di Tuohy):</strong> se esce liquor limpido → <strong>puntura durale accidentale</strong> → rimuovere subito tutto.</li>
+              <li><strong>Trokar:</strong> <strong>Addome (laparoscopia) HA la valvola</strong> (trattiene CO₂ in cavità virtuale); <strong>Torace (toracoscopia) NON ha la valvola</strong> (cavità reale tenuta aperta dalle costole).</li>
+            </ul>
+            <div class="box-vanin"><strong>🎯 COSA VUOLE SENTIRE VANIN:</strong> Ordine esatto di induzione/risveglio, TOF ≥ 95% e perché il trokar addominale ha la valvola mentre quello toracico no.</div>
+          </div>
+        `
+      },
+      {
+        id: 'shock', short: '3. Shock & EGA', title: '03. Shock Emorragico ATLS, EGA & PVC',
+        html: `
+          <div class="study-card">
+            <h3>Shock Emorragico Ipovolemico — 4 Classi ATLS (~5L adulti)</h3>
+            <table class="study-table">
+              <tr><th>Classe</th><th>Perdita</th><th>Clinica & Parametri</th></tr>
+              <tr><td><strong>Classe I</strong></td><td>&lt; 15%</td><td>Lieve agitazione, PV nella norma</td></tr>
+              <tr><td><strong>Classe II</strong></td><td>15–30%</td><td>Tachicardia lieve, calo diuresi, <strong>PA ANCORA NORMALE</strong> (compenso)</td></tr>
+              <tr><td><strong>Classe III</strong></td><td>30–40%</td><td>FC 120–140, <strong>inizia ipotensione</strong>, confuso, diuresi 5–15 ml/h</td></tr>
+              <tr><td><strong>Classe IV</strong></td><td>&gt; 40%</td><td>FC &gt; 140, ipotensione grave, letargico, <strong>anuria</strong></td></tr>
+            </table>
+            <ul>
+              <li><strong>Trattamento & Accessi:</strong> 1ª linea <strong>cristalloidi</strong> (rapporto 1:1); evitare eccesso di colloidi (peggiorano coagulopatia). In emergenza meglio <strong>2 accessi periferici 16G</strong> rispetto al CVC (legge di Poiseuille: più corti e larghi = flusso maggiore).</li>
+            </ul>
+            <h4>Equilibrio Acido-Base (EGA) & PVC</h4>
+            <ul>
+              <li><strong>La CO₂ è un acido!</strong></li>
+              <li><strong>Oppioidi:</strong> depressione respiratoria → ipoventilazione → trattiene CO₂ (<strong>ipercapnia</strong>) → <strong>ACIDOSI respiratoria</strong> (pH &lt; 7,35). Antidoto: <strong>Naloxone</strong>. <em>MAI codeina sotto i 12 anni!</em></li>
+              <li><strong>TEP (Embolia Polmonare):</strong> tachipnea/iperventilazione → elimina CO₂ (<strong>ipocapnia</strong>) → <strong>ALCALOSI respiratoria</strong> (pH &gt; 7,45) + ipossiemia.</li>
+              <li><strong>PVC:</strong> misurata su <strong>CVC giugulare o succlavio</strong>, esclusivamente sulla <strong>via distale (marrone)</strong>. <strong>MAI su CVC femorale</strong>.</li>
+            </ul>
+            <div class="box-trick"><strong>💡 TRUCCO DI MEMORIA:</strong> TachiPnea = butti fuori = Alcalosi · Oppioidi = ti addormenti e trattieni = Acidosi.</div>
+          </div>
+        `
+      },
+      {
+        id: 'eras', short: '4. ERAS & Senol.', title: '04. ERAS, Ferite, Drenaggi & Mammella',
+        html: `
+          <div class="study-card">
+            <h3>Protocollo ERAS (Enhanced Recovery After Surgery)</h3>
+            <ul>
+              <li><strong>Pre-op:</strong> counseling, digiuno ASA (solidi 8h, liquidi chiari/carboidrati <strong>2h</strong>), antibiotico EV entro <strong>60 min</strong>, tricotomia solo con <strong>clipper</strong> (MAI lametta).</li>
+              <li><strong>Intra-op:</strong> chirurgia mininvasiva, <strong>normotermia</strong>, fluidi mirati, analgesia multimodale (risparmio oppioidi), profilassi PONV.</li>
+              <li><strong>Post-op:</strong> rimozione precoce tubi/catetere (no SNG routine), <strong>rialimentazione precoce</strong> (liquidi chiari <strong>2–4h</strong>, solidi entro <strong>24h</strong>), mobilizzazione precoce, analgesia a orari fissi.</li>
+            </ul>
+            <h4>Ferite, Drenaggi, Eviscerazione & Mammella</h4>
+            <ul>
+              <li><strong>Ferita pulita:</strong> medicazione intatta per <strong>24–48h</strong>. <strong>Drenaggio:</strong> medicazione in asepsi ogni 24–48h; allarme emorragia <strong>&gt; 100 ml/h</strong>; rimozione <strong>&lt; 25–30 ml/24h</strong> sieroso; <strong>drenaggio toracico</strong> clampare sempre al cambio sistema (rischio PNX).</li>
+              <li><strong>Eviscerazione:</strong> posizione <strong>semi-Fowler con ginocchia flesse</strong>, coprire visceri con <strong>teli sterili abbondantemente bagnati di fisiologica</strong> (<strong>MAI</strong> reinserire!), PV/accesso venoso e chiamare subito il chirurgo.</li>
+              <li><strong>Mammella (Svuotamento Ascellare):</strong> <strong>MAI</strong> PA, prelievi o accessi venosi sul <strong>braccio operato</strong> (usare controlaterale) per prevenire il <strong>linfedema</strong>; educazione domiciliare anti-traumi/scottature/pesi.</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'orto', short: '5. Orto & Recov.', title: '05. Frattura di Femore & Recovery Room (3+3+3)',
+        html: `
+          <div class="study-card">
+            <h3>Frattura di Femore Ortogeriatrica</h3>
+            <ul>
+              <li><strong>Tempistica:</strong> operare idealmente <strong>entro 48 ore</strong> (riduce mortalità, TVP/TEP, polmoniti, delirium).</li>
+              <li><strong>Profilassi antitrombotica:</strong> EBPM + <strong>calze a compressione graduata</strong> (pressione maggiore alla caviglia che decresce verso la coscia per favorire il ritorno venoso — <em>MAI chiamarle solo "calze elastiche"!</em>).</li>
+              <li><strong>Priorità infermieristiche:</strong> analgesia multimodale (risparmio oppioidi per evitare delirium), prevenzione <strong>delirium</strong>, prevenzione <strong>lesioni da pressione (talloni e sacro)</strong>, mobilizzazione precoce.</li>
+              <li><strong>Protesi d’anca (anti-lussazione):</strong> non accavallare le gambe, non flettere l’anca oltre <strong>90°</strong>.</li>
+            </ul>
+            <h4>Recovery Room — I 9 Criteri di Dimissione (Modello 3+3+3)</h4>
+            <ul>
+              <li><strong>1. Testa e Respiro:</strong> cosciente e orientato · riflesso della tosse presente · respirazione autonoma valida (SpO₂ ok).</li>
+              <li><strong>2. Stabilità:</strong> <strong>PV stabili da almeno 30 minuti</strong> · assenza di emorragie attive · assenza di complicanze acute.</li>
+              <li><strong>3. Comfort:</strong> assenza di nausea/vomito (PONV) · <strong>normotermia (~36 °C)</strong> · dolore controllato.</li>
+            </ul>
+            <div class="box-vanin"><strong>🎯 COSA VUOLE SENTIRE VANIN:</strong> Dicitura esatta "calze a compressione graduata" e il blocco 3+3+3 completo con PV stabili da almeno 30 minuti.</div>
+          </div>
+        `
+      }
+    ];
+
+    /* ==========================================================================
+       3. NPCS & QUESTION BANK (36 WARD QUESTIONS + 8 BOSS ROUNDS)
+       ========================================================================== */
+    const NPCS = [
+      // HALL
+      {
+        id: 'reception', name: 'RECEPTIONIST', ward: 'hall', x: 16, y: 12, color: '#38bdf8', role: 'info',
+        intro: 'Benvenuto in NURSE QUEST: Edizione Studio Completa! In ogni reparto trovi un PC lampeggiante per studiare la scheda prima di sfidare gli NPC. Usa [X] per aprire l’InfermierDex in qualsiasi momento!'
+      },
+      {
+        id: 'coffee', name: 'MACCHINETTA CAFFÈ', ward: 'hall', x: 19, y: 11, color: '#f59e0b', role: 'heal',
+        intro: 'Bip-bip! Caffè espresso ospedaliero pronto! Tutti i tuoi HP sono stati ripristinati al 100%!'
+      },
+
+      // REPARTO 1: COLON-RETTO & STOMATERAPIA (8 domande, 3 NPC)
+      {
+        id: 'col_chir', name: 'CHIRURGO COLORETT.', ward: 'colon', x: 4, y: 4, color: '#e11d48', spriteType: 'chirurgo', role: 'battle', lv: 12,
+        intro: 'Il Prof. Vanin inizia spesso chiedendo: "Parlami del colon-retto". Mettiamo alla prova i sintomi per sede!',
+        rounds: [
+          {
+            id: 'c1', q: 'Un paziente di 70 anni presenta astenia, anemia sideropenica da sanguinamento occulto, calo ponderale e massa palpabile in FID senza occlusione. Quale sede è più probabile?',
+            hint: 'Pensa a dove il lume intestinale è più ampio e le feci sono ancora liquide.',
+            moves: ['Colon Destro (cieco/ascendente)', 'Colon Sinistro (discendente/sigma)', 'Retto distale', 'Canale anale'],
+            ans: 0,
+            rat: 'Il colon destro ha un lume ampio e contenuto liquido: la massa cresce a lungo senza ostruire, ma ulcera la mucosa provocando stillicidio cronico occulto e anemia sideropenica.',
+            rule: 'Associare sempre anemia sideropenica + calo ponderale + massa FID al carcinoma del colon destro.',
+            trick: 'Destro = Tubo largo = Anemia (non si tappa).'
+          },
+          {
+            id: 'c2', q: 'Alvo alterno (stipsi/diarrea), feci nastriformi, dolori colici con subocclusione/occlusione e sangue rosso scuro misto alle feci. Quale tratto è coinvolto?',
+            hint: 'Qui le feci sono già formate e il tubo è più stretto.',
+            moves: ['Colon Destro', 'Colon Sinistro (discendente/sigma)', 'Duodeno', 'Cieco'],
+            ans: 1,
+            rat: 'Nel colon sinistro le feci sono solide e il lume è stretto: una neoplasia anulare/stenosante ostacola il transito provocando alvo alterno, feci sottili e occlusione.',
+            rule: 'Monitorare segni di occlusione (distensione, chiusura alvo a feci e gas, vomito).',
+            trick: 'Sinistro = Tubo stretto = Occlusione.'
+          },
+          {
+            id: 'c3', q: 'Rettorragia rosso vivo NON mescolata alle feci, tenesmo rettale (stimolo continuo doloroso) e sensazione di incompleto svuotamento. Sede?',
+            hint: 'Il sangue non ha avuto tempo di mescolarsi né di digerirsi.',
+            moves: ['Colon Destro', 'Colon Trasverso', 'Retto', 'Ileo'],
+            ans: 2,
+            rat: 'La lesione è vicina allo sfintere anale: il sangue esce rosso vivo separato dalle feci e la massa stimola continuamente i recettori rettali (tenesmo).',
+            rule: 'Indagare sempre caratteristiche del sanguinamento (rosso vivo vs scuro vs occulto).',
+            trick: 'Retto = Rosso vivo + Tenesmo.'
+          }
+        ]
+      },
+      {
+        id: 'col_stoma', name: 'INF. STOMATERAPISTA', ward: 'colon', x: 9, y: 5, color: '#0d9488', spriteType: 'stoma', role: 'battle', lv: 14,
+        intro: 'Vediamo se conosci a fondo lo Stoma Siting e la procedura di Stoma Care!',
+        rounds: [
+          {
+            id: 'c4', q: 'Come deve essere eseguito lo Stoma Siting pre-operatorio dall’infermiere?',
+            hint: 'Pensa alle posizioni del corpo e alla protezione contro l’ernia parastomale.',
+            moves: ['Solo da supino vicino all’ombelico', 'In 3 posizioni (supino/seduto/in piedi), dentro il muscolo retto, visibile dal pz e lontano da pieghe/cicatrici/ombelico', 'Direttamente in sala dopo l’anestesia', 'Sul margine costale'],
+            ans: 1,
+            rat: 'Valutare in 3 posizioni evita che la stomia scompaia in una piega da seduto; il muscolo retto sostiene la parete riducendo l’ernia parastomale.',
+            rule: 'La visibilità da parte del paziente è fondamentale per l’autonomia nell’autocura.',
+            trick: 'Siting = 3 posizioni + Muscolo Retto + Visibile.'
+          },
+          {
+            id: 'c5', q: 'Quale tecnica, quale detergente e quale misura di ritaglio della placca sono corretti nello Stoma Care?',
+            hint: 'Non è una ferita chirurgica sterile; attenzione a non bruciare la pelle né strozzare lo stoma.',
+            moves: ['Sterile, alcol, foro uguale allo stoma', 'Pulita, acqua tiepida e sapone neutro, foro ritagliato 1–2 mm più largo con stoma-metro', 'Sterile, crema oleosa, foro +6 mm', 'Pulita, disinfettante alcolico, foro -1 mm'],
+            ans: 1,
+            rat: 'La mucosa intestinale è naturalmente colonizzata (tecnica pulita). Alcol e creme oleose irritano e impediscono l’adesione della placca. +1–2 mm protegge la cute senza traumatizzare lo stoma.',
+            rule: 'Rimuovere la placca dall’alto verso il basso tendendo la cute; applicare dal basso verso l’alto.',
+            trick: 'Pulita + Acqua/Sapone neutro + Stoma-metro (+1–2 mm).'
+          },
+          {
+            id: 'c6', q: 'All’ispezione quotidiana uno stoma appare violaceo/nero. Cosa significa e qual è l’azione immediata?',
+            hint: 'Uno stoma sano deve essere rosso vivo/roseo, umido e lucido.',
+            moves: ['Normale edema post-op, rivalutare tra 48h', 'Sospetta ischemia/necrosi dello stoma: avvisare IMMEDIATAMENTE il chirurgo', 'Applicare polvere idrocolloide', 'Eseguire un’irrigazione'],
+            ans: 1,
+            rat: 'Il cambio di colore verso pallido, violaceo o nero indica compromissione vascolare (ischemia/necrosi), una complicanza precoce grave.',
+            rule: 'Documentare sempre colore, edema, giunzione muco-cutanea, cute peristomale ed effluenti.',
+            trick: 'Rosso/Umido = OK · Violaceo/Nero = Chirurgo subito!'
+          }
+        ]
+      },
+      {
+        id: 'col_pz', name: 'PZ. TRASVERSO', ward: 'colon', x: 6, y: 7, color: '#fb7185', spriteType: 'paziente', role: 'battle', lv: 15,
+        intro: 'Ho una colostomia del trasverso! Sai gestirla e distinguerla dalle altre stomie?',
+        rounds: [
+          {
+            id: 'c7', q: 'Quale descrizione identifica correttamente la COLOSTOMIA DEL TRASVERSO?',
+            hint: 'Si trova nei quadranti superiori ed è spesso confezionata "di protezione".',
+            moves: ['Sempre definitiva con feci solide', 'Spesso temporanea a doppia canna (loop) di protezione, feci semiliquide/poltacee, criticità per pieghe/arcata costale', 'Posizionata in FID con feci puramente acquose', 'Unica idonea all’irrigazione'],
+            ans: 1,
+            rat: 'Nel trasverso il riassorbimento idrico è parziale (feci poltacee). La sede alta la avvicina a pieghe e coste, rendendo spesso utili pasta barriera o anelli modellabili.',
+            rule: 'Valutare bene la tenuta della placca e proteggere la cute con pasta barriera/anelli se ci sono irregolarità.',
+            trick: 'Trasverso = Temporanea Loop + Poltacea + Attenzione a pieghe/coste.'
+          },
+          {
+            id: 'c8', q: 'Quando va svuotata la sacca della stomia e qual è il rischio principale dell’ileostomia?',
+            hint: 'Non aspettare mai che sia piena al 100% perché il peso stacca la placca.',
+            moves: ['Quando è piena al 90%; rischio stipsi', 'Quando è piena a 1/3 o metà; in ileostomia alto rischio dermatite peristomale e disidratazione/squilibri elettrolitici', 'Una volta a settimana; nessun rischio', 'Solo di notte; rischio occlusione'],
+            ans: 1,
+            rat: 'Il peso della sacca piena stacca la placca causando infiltrazioni. Gli effluenti ileali sono liquidi e ricchi di enzimi digestivi.',
+            rule: 'Educare il paziente a svuotare a 1/3–metà e a bere abbondantemente (specie in ileostomia/trasverso).',
+            trick: 'Svuota a 1/3–1/2 · Ileostomia = Enzimi + Disidratazione.'
+          }
+        ]
+      },
+
+      // REPARTO 2: BLOCCO OPERATORIO & ANESTESIA (8 domande, 3 NPC)
+      {
+        id: 'so_anes', name: 'ANESTESISTA', ward: 'sala', x: 24, y: 4, color: '#0284c7', spriteType: 'anestesista', role: 'battle', lv: 15,
+        intro: 'Benvenuto in Blocco Operatorio! Qui si lavora su anestesia bilanciata, TOF ed epidurale.',
+        rounds: [
+          {
+            id: 's1', q: 'Qual è l’ordine di INDUZIONE e di RISVEGLIO nell’anestesia generale bilanciata?',
+            hint: 'Prima togli il dolore, poi addormenti, poi paralizzi i muscoli; al risveglio fai esattamente il contrario.',
+            moves: ['Ind: Curaro→Ipno→Anal | Risv: uguale', 'Ind: Analgesico→Ipnotico→Curaro | Risv: inverso (via prima Curaro→Ipnotico→Analgesico)', 'Ind: Ipnotico→Curaro→Anal | Risv: via prima Anal', 'Tutti insieme'],
+            ans: 1,
+            rat: 'Somministrare prima il curaro a paziente sveglio causerebbe terrore da paralisi cosciente. Al risveglio va rimosso prima il curaro per recuperare la forza respiratoria.',
+            rule: 'Verificare sempre la completa decurarizzazione prima dell’estubazione.',
+            trick: 'Induzione: A-I-C · Risveglio: C-I-A.'
+          },
+          {
+            id: 's2', q: 'Cos’è il TOF (Train-of-Four) e con quale valore possiamo estubare in sicurezza secondo Vanin?',
+            hint: 'Le linee guida dicono 90%, ma Vanin chiede una soglia ancora più sicura.',
+            moves: ['Monitoraggio EEG; valore 50%', '4 stimoli elettrici sul nervo per valutare il blocco neuromuscolare; soglia ≥ 95% per Vanin (LG 90%)', 'Saturazione arteriosa; valore 80%', 'Pressione intracranica; valore 100%'],
+            ans: 1,
+            rat: 'Il TOF misura la risposta muscolare a 4 stimoli elettrici. Sotto il 90–95% persiste curarizzazione residua con rischio di insufficienza respiratoria post-estubazione.',
+            rule: 'Non estubare mai con TOF all’80%: attendere ≥ 95%.',
+            trick: 'TOF = 4 stimoli · Vanin vuole ≥ 95%.'
+          },
+          {
+            id: 's3', q: 'Durante il posizionamento di un’epidurale con ago di Tuohy fuoriesce liquor limpido. Condotta?',
+            hint: 'Il liquor si trova nello spazio subaracnoideo, non in quello epidurale.',
+            moves: ['Posizione corretta, iniettare dose epidurale', 'Puntura durale accidentale: rimuovere subito tutto', 'Avanzare l’ago di 2 cm', 'Aspirare 20 ml di liquor'],
+            ans: 1,
+            rat: 'La fuoriuscita di liquor indica la perforazione accidentale della dura madre. Iniettare dosi epidurali lì provocherebbe un’anestesia spinale totale.',
+            rule: 'Monitorare eventuale cefalea post-puntura durale nel post-operatorio.',
+            trick: 'Ago di Tuohy + Liquor limpido = Rimuovi tutto subito!'
+          }
+        ]
+      },
+      {
+        id: 'so_strum', name: 'STRUMENTISTA', ward: 'sala', x: 30, y: 5, color: '#059669', spriteType: 'chirurgo', role: 'battle', lv: 16,
+        intro: 'Sul tavolo operatorio conta la sicurezza assoluta: Trokar, Contagarze e Checklist!',
+        rounds: [
+          {
+            id: 's4', q: 'Qual è la differenza tra Trokar ADDOMINALE (laparoscopia) e Trokar TORACICO (toracoscopia)?',
+            hint: 'Quale delle due cavità viene gonfiata con CO₂?',
+            moves: ['Il toracico ha la valvola, l’addominale no', 'Addominale HA la valvola (per non far uscire la CO₂), Toracico NON ha la valvola (cavità reale)', 'Entrambi hanno doppia valvola', 'Nessuno dei due ha valvole'],
+            ans: 1,
+            rat: 'L’addome è una cavità virtuale che va insufflata con CO₂ (pneumoperitoneo), quindi serve la valvola. Il torace è una cavità reale tenuta aperta dalle costole.',
+            rule: 'Controllare integrità delle valvole prima della laparoscopia.',
+            trick: 'Addome = CO₂ = Valvola · Torace = Costole = Senza valvola.'
+          },
+          {
+            id: 's5', q: 'Raccomandazione 2/2008 (Contagarze): al controllo finale di 2 operatori ad alta voce manca 1 garza. Sequenza?',
+            hint: 'È un evento sentinella: le garze hanno un filo di bario radiopaco.',
+            moves: ['Chiudere e rivalutare domani', 'Avvisa chirurgo → Riconta ad alta voce → RX in sala prima che il pz esca', 'Cambiare strumentista', 'Fare TC dopo 48h'],
+            ans: 1,
+            rat: 'La ritenzione di garze è un evento sentinella grave. Il filo di bario permette di individuare la garza con una radiografia direttamente in sala.',
+            rule: 'La conta va sempre eseguita da 2 operatori ad alta voce e documentata.',
+            trick: 'Racc. 2/2008: Avvisa → Riconta → RX in sala.'
+          },
+          {
+            id: 's6', q: 'Quali sono le 3 fasi della Checklist Chirurgica OMS in ordine cronologico?',
+            hint: 'Prima dell’induzione, prima dell’incisione, prima di lasciare la sala.',
+            moves: ['Time-Out → Sign-In → Sign-Out', 'Sign-In → Time-Out → Sign-Out', 'Sign-Out → Time-Out → Sign-In', 'Solo Time-Out'],
+            ans: 1,
+            rat: 'Sign-In (pz sveglio, prima induzione), Time-Out (prima incisione ad alta voce con tutto il team), Sign-Out (prima di lasciare la sala: conteggio e campioni).',
+            rule: 'Ogni fase richiede verifica attiva e registrazione.',
+            trick: 'IN (induzione) → OUT-time (incisione) → OUT (uscita).'
+          }
+        ]
+      },
+      {
+        id: 'so_inf', name: 'INF. DI SALA', ward: 'sala', x: 27, y: 7, color: '#38bdf8', spriteType: 'anestesista', role: 'battle', lv: 16,
+        intro: 'Due controlli rapidi su sterilità della Sala Operatoria e Raccomandazioni 3 e 5!',
+        rounds: [
+          {
+            id: 's7', q: 'La Sala Operatoria è un ambiente sterile? E cosa diventa obbligatorio nella zona LIMITATA?',
+            hint: 'Sterili sono solo il campo operatorio e l’équipe vestita sterile.',
+            moves: ['Sì, è tutta sterile; cuffia solo in filtro', 'NO, è un ambiente pulito ad alta asepsi (3 zone); nella zona limitata (sale) è obbligatoria anche la MASCHERINA', 'Sì, ha 2 zone', 'No, non serve mascherina'],
+            ans: 1,
+            rat: 'Le 3 zone del blocco operatorio sono: non limitata (filtro), semi-limitata (divisa, cuffia, calzature) e limitata (aggiungi mascherina chirurgica).',
+            rule: 'Rispettare rigorosamente i percorsi e i DPI di ogni zona.',
+            trick: 'SO = NON sterile (alta asepsi) · Zona Limitata = + Mascherina.'
+          },
+          {
+            id: 's8', q: 'Cosa prevede la Raccomandazione Ministeriale 5/2008 sulle trasfusioni?',
+            hint: 'Quanti operatori verificano al letto del paziente?',
+            moves: ['Controllo singolo al bancone', 'Identificazione attiva + controllo incrociato di 2 operatori al letto su identità, richiesta e sacca', 'Verifica solo del numero di letto', 'Nessun controllo PV'],
+            ans: 1,
+            rat: 'Previene le reazioni trasfusionali da incompatibilità AB0 dovute a scambio di paziente o di sacca.',
+            rule: 'Rilevare PV basali, monitorare i primi 15 min e documentare. (Racc. 3/2008 = sito/identificazione).',
+            trick: 'Racc. 5/2008 = 2 operatori al letto + ID attiva.'
+          }
+        ]
+      },
+
+      // REPARTO 3: SHOCK ROOM & TERAPIA INTENSIVA (7 domande, 3 NPC)
+      {
+        id: 'sh_med', name: 'MEDICO URGENZA', ward: 'shock', x: 4, y: 14, color: '#dc2626', spriteType: 'intensiva', role: 'battle', lv: 17,
+        intro: 'Codice rosso in Shock Room! Dimostrami che conosci le Classi ATLS e il trattamento.',
+        rounds: [
+          {
+            id: 'h1', q: 'Nello shock emorragico ATLS, in quale classe la perdita è 15–30% con tachicardia lieve e calo diuresi, ma PA ANCORA NORMALE?',
+            hint: 'La pressione arteriosa scende solo quando il compenso vasocostrittore cede (dalla Classe III).',
+            moves: ['Classe I (<15%)', 'Classe II (15–30%)', 'Classe III (30–40%)', 'Classe IV (>40%)'],
+            ans: 1,
+            rat: 'In Classe II il corpo compensa con vasocostrizione e tachicardia mantenendo la PA normale. In Classe III (30–40%) compare ipotensione e confusione; in Classe IV (>40%) anuria e letargia.',
+            rule: 'Non aspettare l’ipotensione per sospettare un’emorragia: guarda FC, diuresi e stato mentale!',
+            trick: 'Classe II = PA ancora normale · Classe III = cala la PA.'
+          },
+          {
+            id: 'h2', q: 'Qual è la 1ª linea infusionale nello shock emorragico e quale fluido va evitato in eccesso?',
+            hint: 'Un tipo di fluido peggiora la coagulopatia se infuso in eccesso.',
+            moves: ['Colloidi 1ª linea; evitare cristalloidi', 'Cristalloidi 1ª linea (1:1); evitare eccesso di colloidi perché peggiorano la coagulopatia', 'Solo glucosata 5%', 'Solo albumina'],
+            ans: 1,
+            rat: 'I cristalloidi bilanciati ripristinano rapidamente la volemia senza alterare la coagulazione come gli eccessi di colloidi sintetici. Nelle classi III–IV si associano emocomponenti.',
+            rule: 'Eseguire subito prelievi per emocromo, coagulazione e gruppo/prove crociate.',
+            trick: '1ª linea = Cristalloidi · NO eccesso Colloidi.'
+          },
+          {
+            id: 'h3', q: 'In emorragia acuta, è meglio un CVC o 2 agocannule periferiche 16G per infondere rapidamente?',
+            hint: 'Ricorda la legge di Poiseuille (lunghezza e calibro del catetere).',
+            moves: ['CVC perché è più lungo', '2 agocannule periferiche 16G (più corte e larghe = flusso molto più rapido)', 'Agocannula 22G', 'CVC femorale'],
+            ans: 1,
+            rat: 'Per la legge di Poiseuille la resistenza aumenta con la lunghezza e diminuisce drasticamente col raggio: una 16G corta permette flussi enormemente superiori a un CVC lungo.',
+            rule: 'Posizionare subito 2 accessi venosi periferici di grosso calibro (14–16G).',
+            trick: '16G corta e larga > CVC lungo.'
+          }
+        ]
+      },
+      {
+        id: 'sh_ti', name: 'INF. INTENSIVA', ward: 'shock', x: 9, y: 15, color: '#d97706', spriteType: 'intensiva', role: 'battle', lv: 18,
+        intro: 'In Terapia Intensiva non puoi sbagliare né la PVC né l’EGA!',
+        rounds: [
+          {
+            id: 'h4', q: 'Su quale CVC e su quale via si misura la PVC (Pressione Venosa Centrale)? E dove NON si misura mai?',
+            hint: 'La PVC riflette la pressione in atrio destro.',
+            moves: ['CVC femorale via prossimale', 'CVC giugulare o succlavio, esclusivamente via distale (marrone); MAI su CVC femorale', 'Agocannula 16G', 'Qualsiasi via del CVC femorale'],
+            ans: 1,
+            rat: 'La via distale (marrone) sbocca più vicino all’atrio destro. Il CVC femorale è troppo lontano e la pressione è falsata da quella intra-addominale.',
+            rule: 'Azzerare sempre il trasduttore all’asse flebostatico (4° spazio intercostale, linea ascellare media).',
+            trick: 'PVC = Giugulare/Succlavio + Distale (Marrone) · MAI Femorale.'
+          },
+          {
+            id: 'h5', q: 'Paziente con sospetta Embolia Polmonare (TEP) in dispnea e tachipnea intensa. Che quadro EGA ti aspetti?',
+            hint: 'Respirando molto veloce, cosa succede alla CO₂ nel sangue?',
+            moves: ['Ipercapnia e Acidosi respiratoria (pH < 7,35)', 'Ipocapnia e Alcalosi respiratoria (pH > 7,45) + ipossiemia', 'Acidosi metabolica pura', 'EGA normale'],
+            ans: 1,
+            rat: 'La fame d’aria porta a iperventilazione (tachipnea): il paziente "lava via" troppa CO₂ (che è un acido), causando ipocapnia e alcalosi respiratoria.',
+            rule: 'Somministrare O₂, monitorare PV/SpO₂ e allertare subito il medico.',
+            trick: 'TEP = Tachipnea = Butta fuori CO₂ = Alcalosi respiratoria.'
+          }
+        ]
+      },
+      {
+        id: 'sh_pz', name: 'PZ. CRITICO', ward: 'shock', x: 6, y: 17, color: '#fbbf24', spriteType: 'paziente', role: 'battle', lv: 18,
+        intro: 'Ho ricevuto troppi oppioidi nel post-op e respiro a 6 atti al minuto... aiutami!',
+        rounds: [
+          {
+            id: 'h6', q: 'Un paziente con sovradosaggio di oppioidi ipoventila (FR 6/min). Quale quadro EGA sviluppa e qual è l’antidoto?',
+            hint: 'Respirando piano trattiene la CO₂ (acido).',
+            moves: ['Alcalosi respiratoria; Flumazenil', 'Ipercapnia e Acidosi respiratoria (pH < 7,35); antidoto NALOXONE', 'Alcalosi metabolica; Atropina', 'Acidosi metabolica; Adrenalina'],
+            ans: 1,
+            rat: 'Gli oppioidi deprimono il centro del respiro → ipoventilazione → accumulo di CO₂ → acidosi respiratoria. Il Naloxone antagonizza rapidamente i recettori oppioidi.',
+            rule: 'Monitorare sempre FR e livello di sedazione nei pazienti in terapia con oppioidi.',
+            trick: 'Oppioidi = Respira piano = Acidosi + Naloxone.'
+          },
+          {
+            id: 'h7', q: 'Quale oppioide è rigorosamente VIETATO nei bambini sotto i 12 anni?',
+            hint: 'Viene convertito in morfina dal fegato in modo imprevedibile nei metabolizzatori ultrarapidi.',
+            moves: ['Paracetamolo', 'Codeina', 'Ibuprofene', 'Lidocaína'],
+            ans: 1,
+            rat: 'La codeina nei bambini < 12 anni (metabolizzatori ultrarapidi CYP2D6) può provocare livelli tossici di morfina e depressione respiratoria fatale.',
+            rule: 'Verificare sempre età e controindicazioni pediatriche in terapia del dolore.',
+            trick: 'MAI Codeina sotto i 12 anni!'
+          }
+        ]
+      },
+
+      // REPARTO 4: CORSIA CHIRURGIA, MAMMELLA & ERAS (7 domande, 3 NPC)
+      {
+        id: 'er_capo', name: 'CAPOSALA ERAS', ward: 'eras', x: 24, y: 14, color: '#10b981', spriteType: 'stoma', role: 'battle', lv: 16,
+        intro: 'In questo reparto applichiamo il protocollo ERAS! Verifichiamo le 3 fasi.',
+        rounds: [
+          {
+            id: 'e1', q: 'Fase PRE-OP (ASA / NICE / ERAS): digiuno, tricotomia e profilassi antibiotica:',
+            hint: 'Liquidi chiari 2h, solidi 8h, clipper e antibiotico entro 60 min.',
+            moves: ['Digiuno 12h, lametta sera prima, antibiotico dopo incisione', 'Solidi 8h, liquidi chiari/carboidrati 2h, clipper vicino alla sala (MAI lametta), antibiotico EV entro 60 min', 'Solo liquidi per 24h', 'Lametta in sala'],
+            ans: 1,
+            rat: 'Rimuovere il digiuno prolungato riduce l’insulino-resistenza; la lametta crea microlesioni (SSI); l’antibiotico entro 60 min garantisce concentrazione tissutale ottimale all’incisione.',
+            rule: 'Educare il paziente (counseling) riduce l’ansia e migliora l’aderenza.',
+            trick: 'ASA 8h/2h · NICE Clipper + Antibiotico ≤ 60 min.'
+          },
+          {
+            id: 'e2', q: 'Fase INTRA-OP e POST-OP nel protocollo ERAS: quando parte la rialimentazione precoce?',
+            hint: 'Non si aspetta più la canalizzazione ai gas!',
+            moves: ['Solo dopo 4 giorni ai gas; SNG di routine', 'Intra: mininvasiva, normotermia, fluidi mirati, risparmio oppioidi. Post: via tubi/catetere, liquidi chiari dopo 2–4h e solidi entro 24h', 'Ipotermia protettiva; digiuno 72h', 'Solo oppioidi PRN'],
+            ans: 1,
+            rat: 'La rialimentazione precoce (liquidi 2–4h, solidi entro 24h) stimola la peristalsi e previene l’ileo paralitico; la normotermia riduce infezioni e sanguinamento.',
+            rule: 'Somministrare analgesia multimodale a orari fissi (non solo al bisogno).',
+            trick: 'ERAS post-op = Liquidi 2–4h, Solidi 24h, via i tubi!'
+          }
+        ]
+      },
+      {
+        id: 'er_seno', name: 'INF. SENOLOGIA', ward: 'eras', x: 30, y: 15, color: '#059669', spriteType: 'ortopedia', role: 'battle', lv: 16,
+        intro: 'Chirurgia della mammella: conosci la regola d’oro dopo svuotamento ascellare?',
+        rounds: [
+          {
+            id: 'e3', q: 'Qual è la regola d’oro infermieristica dopo mastectomia con svuotamento ascellare completo?',
+            hint: 'Il drenaggio linfatico dell’arto operato è compromesso.',
+            moves: ['Misurare la PA solo sul braccio operato', 'MAI PA, prelievi o accessi venosi sul braccio operato (usare sempre il controlaterale) per prevenire linfedema', 'Applicare laccio emostatico stretto a destra', 'Nessuna precauzione dopo 24h'],
+            ans: 1,
+            rat: 'La rimozione dei linfonodi ascellari ostacola il deflusso linfatico: compressioni o punture sull’arto operato possono scatenare linfedema cronico o linfangite.',
+            rule: 'Esporre avviso/braccialetto dedicato e usare sempre l’arto controlaterale.',
+            trick: 'Svuotamento ascellare = Braccio operato INTOCCABILE!'
+          },
+          {
+            id: 'e4', q: 'Quale educazione domiciliare dai alla paziente dopo svuotamento ascellare?',
+            hint: 'Proteggere la pelle da qualsiasi porta d’ingresso infettiva e mobilizzare dolcemente.',
+            moves: ['Tenere il braccio immobile per 2 mesi', 'Evitare traumi, tagli, scottature, pesi eccessivi e abiti stretti; usare guanti in cucina/giardino; idratare cute ed esercizi dolci spalla', 'Fare sauna quotidiana', 'Sollevare pesi pesanti subito'],
+            ans: 1,
+            rat: 'Piccoli traumi o scottature favoriscono infezioni (linfangite) che peggiorano il linfedema; la mobilizzazione dolce previene la spalla congelata.',
+            rule: 'Riconoscere precocemente gonfiore, rossore o calore dell’arto.',
+            trick: 'Guanti, niente pesi/traumi, esercizi dolci.'
+          }
+        ]
+      },
+      {
+        id: 'er_pz', name: 'PZ. POST-OP', ward: 'eras', x: 27, y: 17, color: '#34d399', spriteType: 'paziente', role: 'battle', lv: 17,
+        intro: 'Ho un drenaggio e una ferita laparotomica... sai gestire le complicanze?',
+        rounds: [
+          {
+            id: 'e5', q: 'Per quanto tempo si lascia intatta la medicazione di una ferita pulita, e qual è la soglia d’allarme emorragia di un drenaggio?',
+            hint: '24–48h per ferita/drenaggio; oltre 100 ml/ora è allarme rosso.',
+            moves: ['6 ore; allarme > 500 ml/h', 'Intatta 24–48h (salvo sporca/imbibita/staccata); allarme emorragia drenaggio > 100 ml/h', '7 giorni; allarme > 10 ml/h', 'Aprire ogni 2 ore'],
+            ans: 1,
+            rat: 'Nelle prime 24–48h avviene la riepitelizzazione iniziale che sigilla la ferita. Oltre 100 ml/h di sangue dal drenaggio indica emorragia attiva.',
+            rule: 'Criterio orientativo rimozione drenaggio: < 25–30 ml/24h di liquido sieroso (su ordine medico).',
+            trick: '24–48h intatta · >100 ml/h allarme · <25–30 ml/24h rimozione.'
+          },
+          {
+            id: 'e6', q: 'Cosa devi fare OBBLIGATORIAMENTE prima di cambiare il sistema di raccolta di un drenaggio toracico?',
+            hint: 'Se entra aria nel cavo pleurico il polmone collassa!',
+            moves: ['Bucare il tubo con un ago', 'CLAMPARE sempre il tubo per evitare ingresso d’aria e pneumotorace', 'Staccare senza clampare', 'Far tossire forte il paziente'],
+            ans: 1,
+            rat: 'La pressione intrapleurica è negativa: scollegare il sistema senza clampare richiama aria nel torace causando pneumotorace iatrogeno.',
+            rule: 'Mai bucare il tubo con aghi; mantenere il sistema sotto il livello del torace.',
+            trick: 'Drenaggio toracico + Cambio sacca = CLAMPA SEMPRE!'
+          },
+          {
+            id: 'e7', q: 'Un paziente eviscera (fuoriuscita di anse intestinali dalla ferita). Condotta immediata?',
+            hint: 'Riduci tensione addominale, tieni umidi i visceri in sterilità e NON spingerli mai dentro.',
+            moves: ['Reinserire delicatamente le anse con guanti sterili', 'Semi-Fowler con ginocchia flesse, teli sterili bagnati di fisiologica sterile (MAI reinserire), PV/accesso venoso e chirurgo subito', 'Garze asciutte e posizione prona', 'Ghiaccio diretto'],
+            ans: 1,
+            rat: 'Spingere dentro i visceri causa perforazione/sepsi; lasciarli asciugare causa necrosi ischemica. Semi-Fowler a ginocchia flesse riduce la tensione addominale.',
+            rule: 'Tranquillizzare il paziente e dirgli di non tossire.',
+            trick: 'Eviscerazione = Semi-Fowler + Teli bagnati fisiologica + MAI spingere.'
+          }
+        ]
+      },
+
+      // REPARTO 5: ORTOPEDIA & RECOVERY ROOM (6 domande, 2 NPC)
+      {
+        id: 'or_orto', name: 'INF. ORTOPEDIA', ward: 'orto', x: 13, y: 21, color: '#a855f7', spriteType: 'ortopedia', role: 'battle', lv: 17,
+        intro: 'Reparto Ortopedia! Qui il Prof. Vanin è severissimo su frattura di femore e terminologia.',
+        rounds: [
+          {
+            id: 'o1', q: 'Entro quanto tempo va operata idealmente una frattura di femore ortogeriatrica e perché?',
+            hint: 'Sotto le 2 giornate dal ricovero.',
+            moves: ['Entro 7 giorni', 'Entro 48 ore: riduce drasticamente mortalità, TVP/TEP, polmoniti, LdP e delirium', 'Solo dopo 10 giorni', 'Non si opera negli anziani'],
+            ans: 1,
+            rat: 'Il ritardo chirurgico prolunga l’allettamento nell’anziano fragile aumentando complicanze tromboemboliche, infettive e mortalità.',
+            rule: 'Attivare subito analgesia multimodale e prevenzione delirium.',
+            trick: 'Frattura di femore = Entro 48 ore!'
+          },
+          {
+            id: 'o2', q: 'Come si chiamano ESATTAMENTE le calze antitrombo (che Vanin NON vuole sentir chiamare "calze elastiche") e come funzionano?',
+            hint: 'Hanno un gradiente di pressione dalla caviglia alla coscia.',
+            moves: ['Calze elastiche semplici', 'Calze a compressione graduata: pressione maggiore alla caviglia che diminuisce verso la coscia per spingere il sangue venoso verso l’alto', 'Calze contenitive a pressione uniforme', 'Bendaggio rigido'],
+            ans: 1,
+            rat: 'Il gradiente pressorio decrescente dal basso verso l’alto contrasta la stasi venosa e previene la trombosi venosa profonda (TVP).',
+            rule: 'Abbinare sempre alla profilassi farmacologica (EBPM) se prescritta e controllare integrità cutanea.',
+            trick: 'Dì SEMPRE: "Calze a compressione graduata"!'
+          },
+          {
+            id: 'o3', q: 'Quali zone sono più a rischio di lesioni da pressione (LdP) nella frattura di femore e quali movimenti evitare dopo protesi d’anca?',
+            hint: 'Pensa ai punti di appoggio supini e alla prevenzione della lussazione.',
+            moves: ['Gomiti; evitare di camminare', 'Talloni e sacro; non accavallare le gambe e non flettere l’anca oltre 90°', 'Spalle; flettere anca a 120°', 'Nessuna precauzione'],
+            ans: 1,
+            rat: 'I talloni e il sacro subiscono pressione prolungata. Flettere l’anca > 90° o addurre/accavallare le gambe può lussare la protesi.',
+            rule: 'Scaricare i talloni, mobilizzare precocemente col fisioterapista e prevenire il delirium.',
+            trick: 'LdP: Talloni/Sacro · Protesi: No >90° e No accavallare.'
+          }
+        ]
+      },
+      {
+        id: 'or_rec', name: 'INF. RECOVERY ROOM', ward: 'orto', x: 21, y: 21, color: '#c084fc', spriteType: 'anestesista', role: 'battle', lv: 18,
+        intro: 'Prima di mandare il paziente in reparto devi conoscere a memoria il modello 3+3+3!',
+        rounds: [
+          {
+            id: 'o4', q: 'Nel modello 3+3+3 della Recovery Room, quali sono i 3 criteri del blocco "Testa e Respiro"?',
+            hint: 'Il paziente deve essere sveglio e capace di proteggere le vie aeree.',
+            moves: ['Solo SpO₂ > 85%', 'Cosciente e orientato · riflesso della tosse presente · respirazione autonoma valida (SpO₂ ok)', 'Sonnolento ma con FC normale', 'Intubato ma tranquillo'],
+            ans: 1,
+            rat: 'Senza stato di coscienza e riflesso della tosse il paziente rischia ostruzione delle vie aeree o inalazione.',
+            rule: 'Valutare sempre pervietà vie aeree e deglutizione.',
+            trick: '3+3+3 (1): Coscienza + Tosse + Respiro/SpO₂.'
+          },
+          {
+            id: 'o5', q: 'Nel blocco "Stabilità" della Recovery Room, da quanto tempo devono essere stabili i PV?',
+            hint: 'Mezz’ora di stabilità prima del trasferimento.',
+            moves: ['Almeno 5 minuti', 'Almeno 30 minuti (+ assenza di emorragie attive e di complicanze acute)', 'Almeno 4 ore', 'Non è richiesto un tempo minimo'],
+            ans: 1,
+            rat: '30 minuti di stabilità emodinamica e respiratoria confermano che il paziente non sta sviluppando complicanze precoci.',
+            rule: 'Controllare sempre ferita e drenaggi prima della dimissione.',
+            trick: '3+3+3 (2): PV stabili ≥ 30 min + No emorragie + No complicanze.'
+          },
+          {
+            id: 'o6', q: 'Quali sono i 3 criteri del blocco "Comfort" per la dimissione dalla Recovery Room?',
+            hint: 'Stomaco, temperatura e dolore.',
+            moves: ['Fame, febbre lieve e dolore forte', 'Assenza di nausea/vomito (PONV) · normotermia (~36 °C) · dolore controllato', 'Solo assenza di vomito', 'Temperatura 34,5 °C'],
+            ans: 1,
+            rat: 'Ipotermia e brividi aumentano il consumo di O₂ e il sanguinamento; dolore e PONV compromettono il recupero.',
+            rule: 'Documentare tutti e 9 i criteri prima del passaggio di consegne al reparto.',
+            trick: '3+3+3 (3): No PONV + Normotermia (~36°C) + Dolore controllato.'
+          }
+        ]
+      },
+
+      // BOSS FINALE: STUDIO DEL PROF. VANIN (8 ROUND CON VOTO IN TRENTESIMI)
+      {
+        id: 'vanin', name: 'PROF. VANIN', ward: 'boss', x: 17, y: 3, color: '#7c3aed', spriteType: 'boss', role: 'boss', lv: 30,
+        intro: 'Buongiorno! Si accomodi. Affronteremo un orale simulato a 8 domande su tutto il programma per il voto finale in trentesimi.',
+      // Furniture (beds=8, monitors=9, op-table=12, crash-cart=13, plant=14, bookshelf=15, desk=16, carpet=11)
+      m[2][8] = 8; m[2][10] = 9; m[8][2] = 14; m[8][11] = 14;
+      m[2][27] = 12; m[2][29] = 9; m[8][23] = 14;
+      m[17][2] = 8; m[17][3] = 9; m[13][9] = 13;
+      m[17][31] = 8; m[17][32] = 9; m[13][23] = 14;
+      m[22][12] = 8; m[22][22] = 8; m[22][23] = 9; m[19][11] = 14; m[19][23] = 14;
+      // Studio Prof. Vanin: librerie, scrivania e tappeto rosso
+      m[1][15] = 15; m[1][16] = 15; m[1][18] = 15; m[1][19] = 15;
+      m[2][16] = 16; m[2][17] = 16; m[2][18] = 16;
+      m[4][17] = 11; m[5][17] = 11;
+      // Piante nella Hall
+      m[10][14] = 14; m[10][20] = 14;
+      return m;
+    }
+
+    const MAP = buildMap();
+
+    /* ==========================================================================
+       4B. PROCEDURAL 16-BIT GBA PIXEL-ART TILE ATLAS (OFFSCREEN CANVASES)
+       ========================================================================== */
+    const ATLAS = {};
+    function makeTile(drawFn) {
+      const c = document.createElement('canvas');
+      c.width = TILE; c.height = TILE;
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      drawFn(g);
+      return c;
+    }
+
+    function buildAtlas() {
+      // Floors with subtle grout & 16-bit texture
+      const floorSpecs = {
+        f0: ['#d8e0e8', '#e6ecf2', '#c3ced9'], // Hall marmo
+        f2: ['#ccfbf1', '#99f6e4', '#5eead4'], // Colon verde acqua
+        f3: ['#d1fae5', '#a7f3d0', '#6ee7b7'], // Blocco Op verde sterile
+        f4: ['#334155', '#1e293b', '#475569'], // Shock Room grigio scuro
+        f5: ['#e0f2fe', '#bae6fd', '#7dd3fc'], // ERAS azzurro clinico
+        f6: ['#fef3c7', '#fde68a', '#fcd34d'], // Ortopedia beige caldo
+        f7: ['#7c2d12', '#9a3412', '#431407'], // Studio Vanin parquet mogano
+        f10: ['#4c1d95', '#6d28d9', '#a78bfa'], // Porta Boss
+        f11: ['#b91c1c', '#dc2626', '#fbbf24']  // Tappeto rosso Vanin
+      };
+      Object.entries(floorSpecs).forEach(([k, [c1, c2, grout]]) => {
+        ATLAS[k] = makeTile((g) => {
+          g.fillStyle = c1; g.fillRect(0, 0, 32, 32);
+          if (k === 'f7') {
+            // Mahogany parquet planks
+            g.fillStyle = c2;
+            g.fillRect(0, 0, 32, 7); g.fillRect(0, 16, 32, 7);
+            g.fillStyle = grout;
+            for (let y = 7; y < 32; y += 8) g.fillRect(0, y, 32, 1);
+            g.fillRect(15, 0, 1, 8); g.fillRect(7, 8, 1, 8);
+            g.fillRect(22, 16, 1, 8); g.fillRect(12, 24, 1, 8);
+          } else if (k === 'f11') {
+            // Royal red carpet with gold trim
+            g.fillStyle = c1; g.fillRect(0, 0, 32, 32);
+            g.fillStyle = c2; g.fillRect(4, 0, 24, 32);
+            g.fillStyle = grout; g.fillRect(2, 0, 2, 32); g.fillRect(28, 0, 2, 32);
+          } else {
+            g.fillStyle = c2; g.fillRect(0, 0, 16, 16); g.fillRect(16, 16, 16, 16);
+            g.fillStyle = grout;
+            g.fillRect(0, 31, 32, 1); g.fillRect(31, 0, 1, 32);
+            g.fillStyle = 'rgba(255,255,255,0.22)';
+            g.fillRect(2, 2, 6, 2); g.fillRect(18, 18, 6, 2);
+          }
+        });
+      });
+
+      // 3/4 Top-down GBA Wall with baseboard
+      ATLAS.wall = makeTile((g) => {
+        g.fillStyle = '#1e293b'; g.fillRect(0, 0, 32, 6); // Top cap
+        g.fillStyle = '#64748b'; g.fillRect(0, 6, 32, 2); // Highlight
+        g.fillStyle = '#475569'; g.fillRect(0, 8, 32, 18); // Main face
+        g.fillStyle = '#334155'; g.fillRect(0, 26, 32, 4); // Baseboard
+        g.fillStyle = '#0f172a'; g.fillRect(0, 30, 32, 2); // Floor shadow
+      });
+
+      // Wall with Window
+      ATLAS.wallWin = makeTile((g) => {
+        g.drawImage(ATLAS.wall, 0, 0);
+        g.fillStyle = '#0f172a'; g.fillRect(5, 9, 22, 14);
+        g.fillStyle = '#38bdf8'; g.fillRect(7, 11, 18, 10);
+        g.fillStyle = '#bae6fd'; g.fillRect(8, 12, 6, 4); g.fillRect(16, 16, 7, 3);
+        g.fillStyle = '#1e293b'; g.fillRect(15, 11, 2, 10);
+      });
+
+      // Wall with Clinical Poster
+      ATLAS.wallPoster = makeTile((g) => {
+        g.drawImage(ATLAS.wall, 0, 0);
+        g.fillStyle = '#f8fafc'; g.fillRect(8, 9, 16, 15);
+        g.fillStyle = '#ef4444'; g.fillRect(14, 12, 4, 9); g.fillRect(11, 15, 10, 3);
+        g.fillStyle = '#94a3b8'; g.fillRect(8, 23, 16, 1);
+      });
+
+      // Hospital Bed
+      ATLAS.bed = makeTile((g) => {
+        g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(3, 28, 26, 3);
+        g.fillStyle = '#64748b'; g.fillRect(3, 2, 26, 5); // Headboard
+        g.fillStyle = '#ffffff'; g.fillRect(4, 6, 24, 22);
+        g.fillStyle = '#e2e8f0'; g.fillRect(7, 7, 18, 6); // Pillow
+        g.fillStyle = '#0284c7'; g.fillRect(4, 15, 24, 12); // Blanket
+        g.fillStyle = '#38bdf8'; g.fillRect(4, 15, 24, 3); // Fold
+        g.strokeStyle = '#0f172a'; g.lineWidth = 1; g.strokeRect(3.5, 2.5, 25, 25);
+      });
+
+      // Operating Table (Blocco Op)
+      ATLAS.opTable = makeTile((g) => {
+        g.fillStyle = '#0f172a'; g.fillRect(5, 3, 22, 26);
+        g.fillStyle = '#059669'; g.fillRect(7, 5, 18, 22);
+        g.fillStyle = '#10b981'; g.fillRect(9, 7, 14, 10);
+        g.fillStyle = '#94a3b8'; g.fillRect(13, 26, 6, 4);
+      });
+
+      // Red Crash Cart (Shock Room)
+      ATLAS.crashCart = makeTile((g) => {
+        g.fillStyle = '#7f1d1d'; g.fillRect(4, 6, 24, 22);
+        g.fillStyle = '#dc2626'; g.fillRect(5, 7, 22, 20);
+        g.fillStyle = '#fca5a5'; g.fillRect(8, 10, 16, 3); g.fillRect(8, 16, 16, 3); g.fillRect(8, 22, 16, 3);
+        g.fillStyle = '#facc15'; g.fillRect(10, 2, 12, 5); // Defibrillator on top
+      });
+
+      // Potted Plant
+      ATLAS.plant = makeTile((g) => {
+        g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(8, 26, 16, 4);
+        g.fillStyle = '#b45309'; g.fillRect(9, 18, 14, 10);
+        g.fillStyle = '#d97706'; g.fillRect(8, 16, 16, 3);
+        g.fillStyle = '#15803d'; g.fillRect(7, 6, 18, 11);
+        g.fillStyle = '#22c55e'; g.fillRect(10, 3, 12, 8); g.fillRect(6, 10, 6, 5); g.fillRect(20, 10, 6, 5);
+        g.fillStyle = '#86efac'; g.fillRect(12, 5, 4, 3);
+      });
+
+      // Bookshelf (Studio Vanin)
+      ATLAS.bookshelf = makeTile((g) => {
+        g.fillStyle = '#451a03'; g.fillRect(1, 2, 30, 28);
+        g.fillStyle = '#78350f'; g.fillRect(3, 4, 26, 24);
+        const cols = ['#ef4444', '#38bdf8', '#f59e0b', '#10b981', '#a855f7', '#e2e8f0'];
+        for (let row = 0; row < 3; row++) {
+          for (let b = 0; b < 6; b++) {
+            g.fillStyle = cols[(row * 3 + b) % cols.length];
+            g.fillRect(4 + b * 4, 5 + row * 8, 3, 6);
+          }
+          g.fillStyle = '#451a03'; g.fillRect(3, 11 + row * 8, 26, 2);
+        }
+      });
+
+      // Mahogany Desk (Studio Vanin)
+      ATLAS.desk = makeTile((g) => {
+        g.fillStyle = '#451a03'; g.fillRect(0, 6, 32, 22);
+        g.fillStyle = '#92400e'; g.fillRect(1, 7, 30, 14);
+        g.fillStyle = '#b45309'; g.fillRect(2, 8, 28, 3);
+        g.fillStyle = '#f8fafc'; g.fillRect(10, 10, 10, 8); // Exam sheet
+        g.fillStyle = '#ef4444'; g.fillRect(12, 12, 6, 2);
+      });
+    }
+        ]
+      }
+    ];
+
+    /* PC STUDY STATIONS ON THE MAP */
+    const PCS = [
+      { id: 'pc_hall', sheetId: 'hall', name: 'PC BACHECA: NUMERI D’ORO', x: 14, y: 11 },
+      { id: 'pc_colon', sheetId: 'colon', name: 'PC STUDIO: COLON & STOMIE', x: 2, y: 2 },
+      { id: 'pc_sala', sheetId: 'sala', name: 'PC STUDIO: BLOCCO OP.', x: 22, y: 2 },
+      { id: 'pc_shock', sheetId: 'shock', name: 'PC STUDIO: SHOCK & EGA', x: 2, y: 13 },
+      { id: 'pc_eras', sheetId: 'eras', name: 'PC STUDIO: ERAS & SENOL.', x: 22, y: 13 },
+      { id: 'pc_orto', sheetId: 'orto', name: 'PC STUDIO: ORTO & RECOV.', x: 17, y: 19 }
+    ];
+
+    /* ==========================================================================
+       4. TILEMAP (35 x 25 TILES, 32px EACH)
+       0: Hall, 1: Wall, 2: Colon, 3: Sala, 4: Shock, 5: ERAS, 6: Orto, 7: Boss,
+       8: Bed, 9: Monitor, 10: Boss Door
+       ========================================================================== */
+    const MAP_W = 35;
+    const MAP_H = 25;
+    const TILE = 32;
+
+    function buildMap() {
+      const m = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(0));
+      const rect = (x, y, w, h, v) => {
+        for (let r = y; r < y + h; r++)
+          for (let c = x; c < x + w; c++) m[r][c] = v;
+      };
+      for (let c = 0; c < MAP_W; c++) { m[0][c] = 1; m[MAP_H - 1][c] = 1; }
+      for (let r = 0; r < MAP_H; r++) { m[r][0] = 1; m[r][MAP_W - 1] = 1; }
+
+      // 1. Colon & Stomaterapia (x 1..12, y 1..9)
+      rect(1, 1, 12, 9, 2);
+      for (let r = 1; r <= 9; r++) m[r][13] = 1;
+      for (let c = 1; c <= 13; c++) m[9][c] = 1;
+      m[9][6] = 2; m[9][7] = 2;
+
+      // Boss Studio (x 14..20, y 1..6)
+      rect(14, 1, 7, 6, 7);
+      for (let c = 14; c <= 20; c++) m[6][c] = 1;
+      m[6][17] = 10;
+
+      // 2. Blocco Operatorio (x 21..33, y 1..9)
+      rect(21, 1, 13, 9, 3);
+      for (let r = 1; r <= 9; r++) m[r][21] = 1;
+      for (let c = 21; c <= 33; c++) m[9][c] = 1;
+      m[9][27] = 3; m[9][28] = 3;
+
+      // 3. Shock Room (x 1..11, y 12..18)
+      rect(1, 12, 11, 7, 4);
+      for (let r = 12; r <= 18; r++) m[r][11] = 1;
+      for (let c = 1; c <= 11; c++) { m[12][c] = 1; m[18][c] = 1; }
+      m[12][6] = 4; m[12][7] = 4;
+
+      // 4. Corsia ERAS & Mammella (x 21..33, y 12..18)
+      rect(21, 12, 13, 7, 5);
+      for (let r = 12; r <= 18; r++) m[r][21] = 1;
+      for (let c = 21; c <= 33; c++) { m[12][c] = 1; m[18][c] = 1; }
+      m[12][27] = 5; m[12][28] = 5;
+
+      // 5. Ortopedia & Recovery Room (x 10..24, y 18..23)
+      rect(10, 18, 15, 6, 6);
+      for (let c = 10; c <= 24; c++) m[18][c] = 1;
+      for (let r = 18; r <= 23; r++) { m[r][10] = 1; m[r][24] = 1; }
+      m[18][16] = 6; m[18][17] = 6; m[18][18] = 6;
+
+      // Furniture (beds=8, monitors=9)
+      m[2][8] = 8; m[2][10] = 9;
+      m[2][27] = 8; m[2][29] = 9;
+      m[17][2] = 8; m[17][3] = 9;
+      m[17][31] = 8; m[17][32] = 9;
+      m[22][12] = 8; m[22][22] = 8; m[22][23] = 9;
+      m[2][15] = 9; m[2][19] = 9;
+      return m;
+    }
+
+    const MAP = buildMap();
+
+    /* ==========================================================================
+       5. GAME ENGINE
+       ========================================================================== */
+    const SAVE_KEY = 'nurse_quest_study_v2';
+
+    const game = {
+      canvas: null,
+      ctx: null,
+      mode: 'overworld', // 'overworld' | 'dialogue' | 'battle' | 'modal'
+      keys: { up: false, down: false, left: false, right: false },
+      tick: 0,
+
+      state: {
+        x: 17 * TILE, y: 11 * TILE, dir: 'down', walkFrame: 0,
+        studyMode: true,
+        lv: 10, xp: 0, xpNext: 100, hp: 100, maxHp: 100,
+        defeated: [],
+        studiedSheets: [],
+        wrongQuestions: [], // array of question objects
+        badges: { hall: false, colon: false, sala: false, shock: false, eras: false, orto: false },
+        vaninBestGrade: null
+      },
+
+      dlg: { speaker: '', fullText: '', shown: '', timer: null, choices: null },
+      battle: null,
+      dexTab: 'sheets',
+      activeSheetId: 'colon',
+
+      init() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.ctx.imageSmoothingEnabled = false;
+        buildAtlas();
+        this.load();
+        this.bindInputs();
+        this.updateUI();
+        this.loop();
+      },
+
+      save() {
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.state)); } catch {}
+        this.updateUI();
+      },
+
+      load() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            this.state = { ...this.state, ...p, badges: { ...this.state.badges, ...(p.badges || {}) } };
+          }
+        } catch {}
+      },
+
+      resetAll() {
+        localStorage.removeItem(SAVE_KEY);
+        this.state = {
+          x: 17 * TILE, y: 11 * TILE, dir: 'down', walkFrame: 0,
+          studyMode: true, lv: 10, xp: 0, xpNext: 100, hp: 100, maxHp: 100,
+          defeated: [], studiedSheets: [], wrongQuestions: [],
+          badges: { hall: false, colon: false, sala: false, shock: false, eras: false, orto: false },
+          vaninBestGrade: null
+        };
+        this.save();
+        this.closeModal();
+        sfx.blip();
+      },
+
+      toggleStudyMode() {
+        this.state.studyMode = !this.state.studyMode;
+        this.save();
+        sfx.blip();
+      },
+
+      toggleAudio() {
+        sfx.enabled = !sfx.enabled;
+        const btn = document.getElementById('btnAudio');
+        btn.textContent = sfx.enabled ? 'AUDIO: ON' : 'AUDIO: OFF';
+        btn.classList.toggle('active', sfx.enabled);
+        if (sfx.enabled) sfx.blip();
+      },
+
+      setDir(d, down) { this.keys[d] = down; },
+
+      bindInputs() {
+        window.addEventListener('keydown', (e) => {
+          const k = e.key.toLowerCase();
+          if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+          if (k === 'arrowup' || k === 'w') this.keys.up = true;
+          if (k === 'arrowdown' || k === 's') this.keys.down = true;
+          if (k === 'arrowleft' || k === 'a') this.keys.left = true;
+          if (k === 'arrowright' || k === 'd') this.keys.right = true;
+          if (k === ' ' || k === 'enter' || k === 'z') this.pressA();
+          if (k === 'x' && this.mode === 'overworld') this.openDex('sheets');
+          if (k === 'escape') this.pressB();
+        });
+        window.addEventListener('keyup', (e) => {
+          const k = e.key.toLowerCase();
+          if (k === 'arrowup' || k === 'w') this.keys.up = false;
+          if (k === 'arrowdown' || k === 's') this.keys.down = false;
+          if (k === 'arrowleft' || k === 'a') this.keys.left = false;
+          if (k === 'arrowright' || k === 'd') this.keys.right = false;
+        });
+
+        this.canvas.addEventListener('click', (e) => {
+          if (this.mode !== 'overworld') return;
+          const rect = this.canvas.getBoundingClientRect();
+          const cx = ((e.clientX - rect.left) / rect.width) * 480;
+          const cy = ((e.clientY - rect.top) / rect.height) * 360;
+          const cam = this.getCamera();
+          const wx = cx + cam.x;
+          const wy = cy + cam.y;
+
+          const hitPC = PCS.find(p => Math.hypot(wx - (p.x * TILE + 16), wy - (p.y * TILE + 16)) < 30);
+          if (hitPC) { this.interactPC(hitPC); return; }
+
+          const hitNPC = NPCS.find(n => Math.hypot(wx - (n.x * TILE + 16), wy - (n.y * TILE + 16)) < 30);
+          if (hitNPC) this.interactNPC(hitNPC);
+        });
+      },
+
+      pressA() {
+        sfx.init();
+        if (this.mode === 'modal') return;
+        if (this.mode === 'dialogue') {
+          if (this.dlg.shown.length < this.dlg.fullText.length) {
+            clearInterval(this.dlg.timer);
+            this.dlg.shown = this.dlg.fullText;
+            document.getElementById('dlgText').textContent = this.dlg.shown;
+            this.renderDialogueButtons();
+          } else if (!this.dlg.choices) {
+            this.closeDialogue();
+          }
+          return;
+        }
+        if (this.mode === 'battle') {
+          if (document.getElementById('explainOverlay').classList.contains('show')) {
+            this.advanceBattle();
+          }
+          return;
+        }
+        if (this.mode === 'overworld') this.tryInteractFacing();
+      },
+
+      pressB() {
+        if (this.mode === 'modal') { this.closeModal(); return; }
+        if (this.mode === 'dialogue' && !this.dlg.choices) { this.closeDialogue(); return; }
+      },
+
+      /* ========================================================================
+         OVERWORLD
+         ======================================================================== */
+      isSolid(tx, ty) {
+        if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return true;
+        const t = MAP[ty][tx];
+        if (t === 1 || t === 8 || t === 9 || t === 12 || t === 13 || t === 14 || t === 15 || t === 16) return true;
+        if (NPCS.some(n => n.x === tx && n.y === ty)) return true;
+        if (PCS.some(p => p.x === tx && p.y === ty)) return true;
+        return false;
+      },
+
+      updateOverworld() {
+        const speed = 2.8;
+        let dx = 0, dy = 0;
+        if (this.keys.up) { dy = -speed; this.state.dir = 'up'; }
+        else if (this.keys.down) { dy = speed; this.state.dir = 'down'; }
+        else if (this.keys.left) { dx = -speed; this.state.dir = 'left'; }
+        else if (this.keys.right) { dx = speed; this.state.dir = 'right'; }
+
+        if (dx !== 0 || dy !== 0) {
+          this.state.walkFrame += 0.16;
+          if (Math.floor(this.state.walkFrame * 10) % 15 === 0) sfx.step();
+          const pad = 6;
+          const can = (px, py) => [
+            [px + pad, py + pad + 6],
+            [px + TILE - pad, py + pad + 6],
+            [px + pad, py + TILE - 2],
+            [px + TILE - pad, py + TILE - 2]
+          ].every(([cx, cy]) => !this.isSolid(Math.floor(cx / TILE), Math.floor(cy / TILE)));
+          if (can(this.state.x + dx, this.state.y)) this.state.x += dx;
+          if (can(this.state.x, this.state.y + dy)) this.state.y += dy;
+        } else {
+          this.state.walkFrame = 0;
+        }
+      },
+
+      tryInteractFacing() {
+        const cx = this.state.x + TILE / 2;
+        const cy = this.state.y + TILE / 2;
+        const off = { up: [0, -32], down: [0, 32], left: [-32, 0], right: [32, 0] }[this.state.dir];
+        const fx = cx + off[0], fy = cy + off[1];
+        const pc = PCS.find(p => Math.hypot(fx - (p.x * TILE + 16), fy - (p.y * TILE + 16)) < 32);
+        if (pc) { this.interactPC(pc); return; }
+        const npc = NPCS.find(n => Math.hypot(fx - (n.x * TILE + 16), fy - (n.y * TILE + 16)) < 32);
+        if (npc) this.interactNPC(npc);
+      },
+
+      interactPC(pc) {
+        sfx.blip();
+        this.activeSheetId = pc.sheetId;
+        this.openDex('sheets');
+      },
+
+      interactNPC(npc) {
+        sfx.blip();
+        if (npc.role === 'heal') {
+          this.state.hp = this.state.maxHp;
+          this.save();
+          sfx.heal();
+          this.showDialogue(npc.name, npc.intro);
+          return;
+        }
+        if (npc.role === 'info') {
+          this.showDialogue(npc.name, npc.intro);
+          return;
+        }
+        if (npc.role === 'boss') {
+          const bCount = Object.values(this.state.badges).filter(Boolean).length;
+          const warn = bCount < 4 ? ` (Hai ${bCount}/6 Medaglie: consigliato ripassare prima i reparti, ma puoi sfidare subito!)` : '';
+          this.showDialogue(npc.name, npc.intro + warn, [
+            { label: 'SFIDA SUBITO!', action: () => { this.closeDialogue(); this.startBattle(npc); } },
+            { label: 'TORNO DOPO', secondary: true, action: () => this.closeDialogue() }
+          ]);
+          return;
+        }
+        this.showDialogue(npc.name, npc.intro, [
+          { label: 'INIZIA SFIDA', action: () => { this.closeDialogue(); this.startBattle(npc); } },
+          { label: 'STUDIA PRIMA', secondary: true, action: () => { this.closeDialogue(); this.activeSheetId = npc.ward; this.openDex('sheets'); } }
+        ]);
+      },
+
+      /* ========================================================================
+         DIALOGUE
+         ======================================================================== */
+      showDialogue(speaker, text, choices = null) {
+        this.mode = 'dialogue';
+        this.keys = { up: false, down: false, left: false, right: false };
+        this.dlg = { speaker, fullText: text, shown: '', timer: null, choices };
+        document.getElementById('dlgSpeaker').textContent = speaker;
+        document.getElementById('dlgText').textContent = '';
+        document.getElementById('dlgActions').innerHTML = '';
+        document.getElementById('dialogueOverlay').classList.add('show');
+        let idx = 0;
+        this.dlg.timer = setInterval(() => {
+          idx += 3;
+          this.dlg.shown = text.slice(0, idx);
+          document.getElementById('dlgText').textContent = this.dlg.shown;
+          if (idx >= text.length) {
+            clearInterval(this.dlg.timer);
+            this.renderDialogueButtons();
+          }
+        }, 18);
+      },
+
+      renderDialogueButtons() {
+        const box = document.getElementById('dlgActions');
+        box.innerHTML = '';
+        if (this.dlg.choices) {
+          this.dlg.choices.forEach(c => {
+            const b = document.createElement('button');
+            b.className = 'dlg-btn' + (c.secondary ? ' secondary' : '');
+            b.textContent = c.label;
+            b.onclick = c.action;
+            box.appendChild(b);
+          });
+        } else {
+          box.innerHTML = `<button class="dlg-btn" onclick="game.closeDialogue()">OK [A]</button>`;
+        }
+      },
+
+      closeDialogue() {
+        clearInterval(this.dlg.timer);
+        document.getElementById('dialogueOverlay').classList.remove('show');
+        this.mode = 'overworld';
+      },
+
+      /* ========================================================================
+         BATTLE ENGINE (STUDY MODE + EXAM MODE + ERROR REVIEW BATTLE)
+         ======================================================================== */
+      startBattle(npc, isErrorReview = false) {
+        sfx.battleStart();
+        const shutter = document.getElementById('shutterLayer');
+        const flash = document.getElementById('flashLayer');
+        flash.classList.add('on');
+        setTimeout(() => { flash.classList.remove('on'); shutter.classList.add('close'); }, 140);
+        setTimeout(() => {
+          this.mode = 'battle';
+          this.battle = {
+            npc,
+            isErrorReview,
+            roundIdx: 0,
+            correctCount: 0,
+            enemyHp: npc.rounds.length * 100,
+            enemyDisplayHp: npc.rounds.length * 100,
+            enemyMaxHp: npc.rounds.length * 100,
+            playerDisplayHp: this.state.hp,
+            enemyFlash: 0,
+            playerFlash: 0,
+            particles: [],
+            finished: false
+          };
+          document.getElementById('battleUI').classList.add('show');
+          document.getElementById('explainOverlay').classList.remove('show');
+          this.renderBattleRound();
+          shutter.classList.remove('close');
+        }, 440);
+      },
+
+      spawnBattleParticles(x, y, color = '#facc15') {
+        if (!this.battle) return;
+        for (let i = 0; i < 16; i++) {
+          const ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.3;
+          const spd = 1.5 + Math.random() * 3;
+          this.battle.particles.push({
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            life: 24 + Math.random() * 12, color: i % 2 === 0 ? color : '#38bdf8'
+          });
+        }
+      },
+
+      renderBattleRound() {
+        const b = this.battle;
+        const r = b.npc.rounds[b.roundIdx];
+        document.getElementById('battleRoundTag').textContent =
+          `${b.npc.name} · ROUND ${b.roundIdx + 1}/${b.npc.rounds.length}`;
+        const qBox = document.getElementById('battleQuestionBox');
+        clearInterval(this._qTimer);
+        qBox.textContent = '';
+        let qi = 0;
+        this._qTimer = setInterval(() => {
+          qi += 4;
+          qBox.textContent = r.q.slice(0, qi);
+          if (qi >= r.q.length) clearInterval(this._qTimer);
+        }, 16);
+        qBox.onclick = () => { clearInterval(this._qTimer); qBox.textContent = r.q; };
+        if (isRight) {
+          sfx.superEffective();
+          b.correctCount += 1;
+          b.enemyHp = Math.max(0, b.enemyHp - 100);
+          b.enemyFlash = 16;
+          this.spawnBattleParticles(360, 74, '#facc15');
+          const baseXP = b.npc.role === 'boss' ? 45 : 30;
+          const xpGain = this.state.studyMode ? baseXP : Math.round(baseXP * 1.5);
+          const lvUp = this.gainXP(xpGain);
+          // Remove from wrongQuestions if fixed
+          this.state.wrongQuestions = this.state.wrongQuestions.filter(w => w.id !== r.id);
+          this.save();
+
+          if (this.state.studyMode) {
+            this.showExplanation(true, r, `+${xpGain} XP${lvUp ? ' · LEVEL UP!' : ''}`);
+          } else {
+            // In Exam mode, brief confirmation without full study card
+            this.showExplanation(true, r, `+${xpGain} XP (BONUS ESAME)`, true);
+          }
+        } else {
+          sfx.damage();
+          const dmg = b.npc.role === 'boss' ? 22 : 20;
+          this.state.hp = Math.max(0, this.state.hp - dmg);
+          b.playerFlash = 16;
+          if (!this.state.wrongQuestions.some(w => w.id === r.id)) {
+            this.state.wrongQuestions.push({ ...r, source: b.npc.name });
+          }
+          this.save();
+          const vp = document.getElementById('viewport');
+          vp.classList.add('shake');
+          setTimeout(() => vp.classList.remove('shake'), 350);
+          this.showExplanation(false, r, `-${dmg} HP`);
+        }
+      },
+
+      showExplanation(isRight, r, badgeText, compactExam = false) {
+        const ov = document.getElementById('explainOverlay');
+        const hdr = document.getElementById('explainHeader');
+        hdr.className = 'explain-header ' + (isRight ? 'ok' : 'err');
+        document.getElementById('explainTitle').textContent = isRight ? '✓ RISPOSTA ESATTA!' : '✕ ERRORE CLINICO (SALVATO NEL QUADERNO)';
+        document.getElementById('explainXP').textContent = badgeText;
+
+        const body = document.getElementById('explainBody');
+        if (compactExam) {
+          body.innerHTML = `
+            <div class="exp-block correct-ans">
+              <div class="exp-label">MODALITÀ ESAME — RISPOSTA CORRETTA</div>
+              <div>${r.moves[r.ans]}</div>
+            </div>
+            <div class="exp-block trick">
+              <div class="exp-label">⚡ SINTESI RAPIDA</div>
+              <div>${r.trick}</div>
+            </div>
+          `;
+        } else {
+          body.innerHTML = `
+            <div class="exp-block correct-ans">
+              <div class="exp-label">RISPOSTA CORRETTA</div>
+              <div><strong>${r.moves[r.ans]}</strong></div>
+            </div>
+            <div class="exp-block">
+              <div class="exp-label">🧠 RAZIONALE FISIOPATOLOGICO</div>
+              <div>${r.rat}</div>
+            </div>
+            <div class="exp-block">
+              <div class="exp-label">🩺 REGOLA INFERMIERISTICA</div>
+              <div>${r.rule}</div>
+            </div>
+            <div class="exp-block trick">
+              <div class="exp-label">🎯 TRUCCO DI MEMORIA / COSA VUOLE SENTIRE VANIN</div>
+              <div><strong>${r.trick}</strong></div>
+            </div>
+          `;
+        }
+        document.getElementById('explainContinueBtn').textContent = 'CONTINUA ▶ [A]';
+        ov.classList.add('show');
+      },
+
+      advanceBattle() {
+        const b = this.battle;
+        if (!b) return;
+        sfx.blip();
+        document.getElementById('explainOverlay').classList.remove('show');
+
+        if (b.finished) {
+          this.endBattle();
+          return;
+        }
+
+        if (this.state.hp <= 0) {
+          this.endBattle();
+          this.state.x = 18 * TILE; this.state.y = 12 * TILE;
+          this.state.hp = this.state.maxHp;
+          this.save();
+          sfx.heal();
+          this.showDialogue('SISTEMA', 'HP esauriti! Torni alla Macchinetta del Caffè per ricaricarti al 100%. Tutte le domande sbagliate sono salvate nel Quaderno Errori!');
+          return;
+        }
+
+        if (b.roundIdx + 1 >= b.npc.rounds.length) {
+          // Battle completed!
+          b.finished = true;
+          sfx.victory();
+          if (!b.isErrorReview && !this.state.defeated.includes(b.npc.id)) {
+            this.state.defeated.push(b.npc.id);
+          }
+
+          let summaryHTML = '';
+          if (b.npc.role === 'boss') {
+            const pct = b.correctCount / b.npc.rounds.length;
+            let voto = '18/30';
+            if (b.correctCount === 8) voto = '30 e LODE';
+            else if (b.correctCount === 7) voto = '29/30';
+            else if (b.correctCount === 6) voto = '27/30';
+            else if (b.correctCount === 5) voto = '24/30';
+            else if (b.correctCount === 4) voto = '21/30';
+            else if (b.correctCount < 4) voto = 'NON SUPERATO (Riprova dopo lo studio!)';
+            this.state.vaninBestGrade = voto;
+            summaryHTML = `
+              <div class="exp-block correct-ans">
+                <div class="exp-label">🎓 ESITO ESAME ORALE PROF. VANIN</div>
+                <div style="font-size:16px;font-weight:800;margin:4px 0;">VOTO: ${voto} (${b.correctCount}/${b.npc.rounds.length})</div>
+                <div>${b.correctCount >= 6 ? 'Ottima padronanza clinica e terminologica!' : 'Consulta le Schede Studio e il Quaderno Errori per blindare i punti deboli.'}</div>
+              </div>
+            `;
+          } else {
+            const badge = b.isErrorReview ? null : this.checkWardBadge(b.npc.ward);
+            summaryHTML = `
+              <div class="exp-block correct-ans">
+                <div class="exp-label">VITTORIA SU ${b.npc.name}</div>
+                <div>Risposte esatte: <strong>${b.correctCount}/${b.npc.rounds.length}</strong>.</div>
+                ${badge ? `<div style="margin-top:6px;color:#059669;font-weight:800;">🏅 MEDAGLIA REPARTO SBLOCCATA!</div>` : ''}
+              </div>
+            `;
+          }
+          this.save();
+          const hdr = document.getElementById('explainHeader');
+          hdr.className = 'explain-header ok';
+          document.getElementById('explainTitle').textContent = '★ SFIDA COMPLETATA!';
+          document.getElementById('explainXP').textContent = `LV.${this.state.lv}`;
+          document.getElementById('explainBody').innerHTML = summaryHTML;
+          document.getElementById('explainContinueBtn').textContent = 'TORNA AL REPARTO ▶';
+          document.getElementById('explainOverlay').classList.add('show');
+        } else {
+          b.roundIdx += 1;
+          this.renderBattleRound();
+        }
+      },
+
+      endBattle() {
+        this.battle = null;
+        document.getElementById('battleUI').classList.remove('show');
+        document.getElementById('explainOverlay').classList.remove('show');
+        this.mode = 'overworld';
+        this.updateUI();
+      },
+
+      gainXP(amt) {
+        this.state.xp += amt;
+        let up = false;
+        while (this.state.xp >= this.state.xpNext) {
+          this.state.xp -= this.state.xpNext;
+          this.state.lv += 1;
+          this.state.maxHp += 10;
+          this.state.hp = this.state.maxHp;
+          this.state.xpNext = Math.round(this.state.xpNext * 1.2);
+          up = true;
+          sfx.levelUp();
+        }
+        return up;
+      },
+
+      checkWardBadge(ward) {
+        if (!['colon', 'sala', 'shock', 'eras', 'orto'].includes(ward)) return false;
+        if (this.state.badges[ward]) return false;
+        const wardNpcs = NPCS.filter(n => n.ward === ward && n.role === 'battle');
+        if (wardNpcs.every(n => this.state.defeated.includes(n.id))) {
+          this.state.badges[ward] = true;
+          return true;
+        }
+        return false;
+      },
+
+      updateUI() {
+        const mBtn = document.getElementById('btnMode');
+        if (this.state.studyMode) {
+          mBtn.textContent = 'MODO: STUDIO';
+          mBtn.className = 'qbtn mode-study';
+        } else {
+          mBtn.textContent = 'MODO: ESAME';
+          mBtn.className = 'qbtn mode-exam';
+        }
+
+        // Hall badge earned when Numeri d'Oro sheet is studied
+        if (this.state.studiedSheets.includes('hall')) this.state.badges.hall = true;
+
+        const bKeys = ['hall', 'colon', 'sala', 'shock', 'eras', 'orto'];
+        let earned = 0;
+        bKeys.forEach(k => {
+          const ok = !!this.state.badges[k];
+          if (ok) earned++;
+          const el = document.getElementById('b-' + k);
+          if (el) el.classList.toggle('earned', ok);
+        });
+        document.getElementById('hudText').textContent =
+          `LV.${this.state.lv} · HP ${this.state.hp}/${this.state.maxHp} · MEDAGLIE ${earned}/6`;
+      },
+
+      /* ========================================================================
+         PIXEL ART RENDERER (16-BIT GBA STYLE, 32x32 TILES)
+         ======================================================================== */
+      getCamera() {
+        const camX = Math.max(0, Math.min(MAP_W * TILE - 480, this.state.x - 240 + 16));
+        const camY = Math.max(0, Math.min(MAP_H * TILE - 360, this.state.y - 180 + 16));
+        return { x: Math.floor(camX), y: Math.floor(camY) };
+      },
+
+      drawChar(ctx, x, y, shirt, isPlayer = false, frame = 0, dir = 'down', spriteType = '') {
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath(); ctx.ellipse(x + 16, y + 28, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
+
+        const walking = frame > 0;
+        const step = walking ? Math.round(Math.sin(frame * 2.6) * 2) : 0;
+        const bob = walking ? Math.abs(step) * 0.5 : 0;
+        const by = y - bob;
+
+        // Boss golden aura
+        if (spriteType === 'boss') {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+          ctx.beginPath(); ctx.ellipse(x + 16, y + 18, 14, 15, 0, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Legs / Shoes
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(x + 9, by + 21 + step, 5, 7);
+        ctx.fillRect(x + 18, by + 21 - step, 5, 7);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x + 8, by + 26 + step, 6, 3);
+        ctx.fillRect(x + 18, by + 26 - step, 6, 3);
+
+        // Torso / Uniform
+        const coat = (spriteType === 'boss' || spriteType === 'ortopedia') ? '#f8fafc' : shirt;
+        ctx.fillStyle = coat;
+        ctx.fillRect(x + 6, by + 11, 20, 12);
+        // Shading on uniform
+        ctx.fillStyle = 'rgba(0,0,0,0.16)';
+        ctx.fillRect(x + 6, by + 20, 20, 3);
+        // Arms
+        ctx.fillStyle = coat;
+        ctx.fillRect(x + 4, by + 12 - step * 0.5, 3, 8);
+        ctx.fillRect(x + 25, by + 12 + step * 0.5, 3, 8);
+
+        // Stethoscope (Player & Doctors) or Red Tie (Prof. Vanin)
+        if (dir !== 'up') {
+          if (spriteType === 'boss') {
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(x + 15, by + 12, 2, 8); // Red tie
+          } else if (isPlayer || spriteType === 'intensiva' || spriteType === 'ortopedia') {
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(x + 11, by + 11, 2, 5); ctx.fillRect(x + 19, by + 11, 2, 5);
+            ctx.fillRect(x + 11, by + 16, 10, 2);
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(x + 15, by + 17, 2, 2);
+          }
+        }
+
+        // Head
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(x + 8, by + 2, 16, 10);
+
+        // Hair / Surgical Cap
+        if (spriteType === 'chirurgo' || spriteType === 'anestesista') {
+          ctx.fillStyle = spriteType === 'chirurgo' ? '#10b981' : '#0284c7';
+          ctx.fillRect(x + 7, by + 0, 18, 5);
+        } else if (spriteType === 'boss') {
+          ctx.fillStyle = '#cbd5e1'; ctx.fillRect(x + 7, by + 0, 18, 4); // Silver hair
+        } else {
+          ctx.fillStyle = isPlayer ? '#0f172a' : '#475569';
+          ctx.fillRect(x + 7, by + 0, 18, 4);
+          if (dir === 'up') ctx.fillRect(x + 7, by + 3, 18, 7);
+        }
+
+        // Face features (Eyes, Glasses, Surgical Mask)
+        if (dir !== 'up') {
+          const ex = dir === 'left' ? -2 : dir === 'right' ? 2 : 0;
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(x + 11 + ex, by + 6, 2, 2);
+          ctx.fillRect(x + 19 + ex, by + 6, 2, 2);
+          if (spriteType === 'boss') {
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+            ctx.strokeRect(x + 9.5 + ex, by + 5.5, 5, 3);
+            ctx.strokeRect(x + 17.5 + ex, by + 5.5, 5, 3);
+          }
+          if (spriteType === 'chirurgo') {
+            ctx.fillStyle = '#a7f3d0'; ctx.fillRect(x + 10 + ex, by + 9, 12, 3); // Mask
+          }
+        }
+      },
+
+      renderOverworld() {
+        const ctx = this.ctx;
+        const cam = this.getCamera();
+        ctx.clearRect(0, 0, 480, 360);
+
+        for (let r = 0; r < MAP_H; r++) {
+          for (let c = 0; c < MAP_W; c++) {
+            const sx = c * TILE - cam.x;
+            const sy = r * TILE - cam.y;
+            if (sx < -TILE || sy < -TILE || sx > 480 || sy > 360) continue;
+            const t = MAP[r][c];
+            if (t === 1) {
+              if (r === 0 && c % 5 === 2) ctx.drawImage(ATLAS.wallWin, sx, sy);
+              else if ((r === 9 || r === 12) && c % 4 === 2) ctx.drawImage(ATLAS.wallPoster, sx, sy);
+              else ctx.drawImage(ATLAS.wall, sx, sy);
+            } else {
+              // Base floor beneath furniture
+              const floorKey = (t >= 8 && t !== 10 && t !== 11)
+                ? (r < 10 && c < 13 ? 'f2' : r < 10 && c > 20 ? 'f3' : r >= 12 && c < 12 ? 'f4' : r >= 12 && c > 20 ? 'f5' : r >= 18 ? 'f6' : r < 7 ? 'f7' : 'f0')
+                : ('f' + t);
+              ctx.drawImage(ATLAS[floorKey] || ATLAS.f0, sx, sy);
+
+              if (t === 8) {
+                ctx.drawImage(ATLAS.bed, sx, sy);
+                // Animated IV drip
+                ctx.fillStyle = '#94a3b8'; ctx.fillRect(sx + 28, sy + 2, 2, 24);
+                ctx.fillStyle = '#bae6fd'; ctx.fillRect(sx + 26, sy + 3, 5, 7);
+                const dripY = (this.tick % 36) / 3;
+                ctx.fillStyle = '#38bdf8'; ctx.fillRect(sx + 28, sy + 10 + dripY, 2, 2);
+              } else if (t === 9) {
+                // Live scrolling ECG monitor
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(sx + 3, sy + 3, 26, 20);
+                ctx.fillStyle = '#020617'; ctx.fillRect(sx + 5, sy + 5, 22, 14);
+                ctx.fillStyle = '#22c55e';
+                const phase = (this.tick * 0.5) % 20;
+                for (let px = 0; px < 20; px++) {
+                  const spike = Math.abs(px - phase) < 2 ? -5 : 0;
+                  ctx.fillRect(sx + 6 + px, sy + 12 + spike, 1, 2);
+                }
+                ctx.fillStyle = '#64748b'; ctx.fillRect(sx + 12, sy + 23, 8, 5);
+              } else if (t === 12) {
+                ctx.drawImage(ATLAS.opTable, sx, sy);
+                // Scialitica lamp soft glow
+                ctx.fillStyle = 'rgba(254, 249, 195, 0.22)';
+                ctx.beginPath(); ctx.arc(sx + 16, sy + 16, 22, 0, Math.PI * 2); ctx.fill();
+              } else if (t === 13) ctx.drawImage(ATLAS.crashCart, sx, sy);
+              else if (t === 14) ctx.drawImage(ATLAS.plant, sx, sy);
+              else if (t === 15) ctx.drawImage(ATLAS.bookshelf, sx, sy);
+              else if (t === 16) ctx.drawImage(ATLAS.desk, sx, sy);
+            }
+          }
+        }
+
+        // Room signs
+        const signs = [
+          { x: 6.5, y: 9.2, t: '1.COLON/STOMA', col: '#0d9488' },
+          { x: 27.5, y: 9.2, t: '2.BLOCCO OP.', col: '#0284c7' },
+          { x: 6.5, y: 12.2, t: '3.SHOCK ROOM', col: '#dc2626' },
+          { x: 27.5, y: 12.2, t: '4.ERAS/SENO', col: '#059669' },
+          { x: 17.5, y: 18.2, t: '5.ORTO/RECOV.', col: '#9333ea' },
+          { x: 17.5, y: 6.2, t: 'PROF. VANIN', col: '#7c3aed' }
+        ];
+        ctx.font = '7px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        signs.forEach(s => {
+          const sx = s.x * TILE - cam.x, sy = s.y * TILE - cam.y;
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(sx - 52, sy - 10, 104, 15);
+          ctx.strokeStyle = s.col; ctx.lineWidth = 1.5; ctx.strokeRect(sx - 52, sy - 10, 104, 15);
+          ctx.fillStyle = '#ffffff'; ctx.fillText(s.t, sx, sy + 1);
+        });
+
+        // Animated Study PCs with scanlines & bobbing icon
+        const bobPC = Math.round(Math.sin(this.tick * 0.1) * 2);
+        PCS.forEach(p => {
+          const sx = p.x * TILE - cam.x, sy = p.y * TILE - cam.y;
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(sx + 3, sy + 4, 26, 20);
+          ctx.fillStyle = '#0284c7'; ctx.fillRect(sx + 6, sy + 7, 20, 13);
+          // Animated scanline
+          ctx.fillStyle = '#7dd3fc';
+          ctx.fillRect(sx + 6, sy + 7 + (Math.floor(this.tick / 4) % 12), 20, 2);
+          // Blinking green LED
+          ctx.fillStyle = (Math.floor(this.tick / 18) % 2 === 0) ? '#22c55e' : '#14532d';
+          ctx.fillRect(sx + 24, sy + 21, 3, 2);
+          ctx.fillStyle = '#94a3b8'; ctx.fillRect(sx + 10, sy + 24, 12, 4);
+          // Floating PC tag
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(sx + 5, sy - 10 + bobPC, 22, 10);
+          ctx.fillStyle = '#38bdf8'; ctx.font = '6px "Press Start 2P", monospace';
+          ctx.fillText('PC', sx + 16, sy - 2 + bobPC);
+        });
+
+        // NPCs + Floating ! / ✓ badges
+        NPCS.forEach(n => {
+          const sx = n.x * TILE - cam.x, sy = n.y * TILE - cam.y;
+          if (n.role === 'heal') {
+            // Pokémon Center style Coffee Machine with animated steam
+            ctx.fillStyle = '#78350f'; ctx.fillRect(sx + 4, sy + 3, 24, 26);
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(sx + 7, sy + 6, 18, 9);
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(sx + 9, sy + 8, 3, 3);
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(sx + 14, sy + 8, 3, 3);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(sx + 11, sy + 19, 10, 7);
+            // Rising steam pixels
+            ctx.fillStyle = 'rgba(255,255,255,0.75)';
+            const st = (this.tick % 30) / 3;
+            ctx.fillRect(sx + 13, sy + 1 - st, 2, 3);
+            ctx.fillRect(sx + 18, sy + 3 - ((this.tick + 15) % 30) / 3, 2, 3);
+          } else {
+            this.drawChar(ctx, sx, sy, n.color, false, 0, 'down', n.spriteType || '');
+          }
+          if (n.role === 'battle' || n.role === 'boss') {
+            const defeated = this.state.defeated.includes(n.id);
+            const bob = Math.round(Math.sin(this.tick * 0.12 + n.x) * 2);
+            ctx.fillStyle = defeated ? '#10b981' : '#facc15';
+            ctx.fillRect(sx + 10, sy - 13 + bob, 12, 11);
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+            ctx.strokeRect(sx + 10, sy - 13 + bob, 12, 11);
+            ctx.fillStyle = '#0f172a'; ctx.font = '7px "Press Start 2P", monospace';
+            ctx.fillText(defeated ? '✓' : '!', sx + 16, sy - 4 + bob);
+          }
+        });
+
+        // Player
+        this.drawChar(ctx, this.state.x - cam.x, this.state.y - cam.y, '#0284c7', true, this.state.walkFrame, this.state.dir);
+      },
+
+      renderBattleCanvas() {
+        const ctx = this.ctx;
+        const b = this.battle;
+        if (!b) return;
+
+        // Smooth HP bar animation
+        b.enemyDisplayHp += (b.enemyHp - b.enemyDisplayHp) * 0.15;
+        b.playerDisplayHp += (this.state.hp - b.playerDisplayHp) * 0.15;
+
+        // Contextual ward background gradient
+        const wardCols = {
+          colon: ['#042f2e', '#0f766e'],
+          sala: ['#082f49', '#0369a1'],
+          shock: ['#450a0a', '#991b1b'],
+          eras: ['#064e3b', '#047857'],
+          orto: ['#3b0764', '#6d28d9'],
+          boss: ['#1e1b4b', '#4c1d95'],
+          hall: ['#0f172a', '#1e293b']
+        };
+        const [bg1, bg2] = wardCols[b.npc.ward] || wardCols.hall;
+        const grad = ctx.createLinearGradient(0, 0, 0, 185);
+        grad.addColorStop(0, bg1); grad.addColorStop(1, bg2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 480, 185);
+
+        // Subtle GBA horizontal scanlines
+        ctx.fillStyle = 'rgba(255,255,255,0.04)';
+        for (let y = 0; y < 185; y += 6) ctx.fillRect(0, y, 480, 2);
+
+        // GBA Elliptical Battle Platforms
+        ctx.fillStyle = 'rgba(255,255,255,0.2)';
+        ctx.beginPath(); ctx.ellipse(360, 108, 76, 17, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.2)';
+        ctx.beginPath(); ctx.ellipse(115, 168, 82, 18, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.stroke();
+
+        // Idle breathing bob
+        const eBob = Math.sin(this.tick * 0.08) * 2;
+        const pBob = Math.sin(this.tick * 0.08 + 1.5) * 2;
+
+        // Enemy Front Sprite
+        if (b.enemyFlash > 0) b.enemyFlash--;
+        if (b.enemyFlash % 2 === 0) {
+          ctx.save(); ctx.translate(322, 30 + eBob); ctx.scale(2.4, 2.4);
+          this.drawChar(ctx, 0, 0, b.npc.color, false, 0, 'down', b.npc.spriteType || '');
+          ctx.restore();
+        }
+
+        // Player Back-View Sprite
+        if (b.playerFlash > 0) b.playerFlash--;
+        if (b.playerFlash % 2 === 0) {
+          ctx.save(); ctx.translate(78, 98 + pBob); ctx.scale(2.5, 2.5);
+          this.drawChar(ctx, 0, 0, '#0284c7', true, 0, 'up');
+          ctx.restore();
+        }
+
+        // Star particles on Super Effective!
+        b.particles = b.particles.filter(pt => {
+          pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x - 2, pt.y - 2, 5, 5);
+          return pt.life > 0;
+        });
+
+        this.drawStatusBox(ctx, 16, 28, b.npc.name, b.npc.lv, b.enemyDisplayHp, b.enemyMaxHp, false);
+        this.drawStatusBox(ctx, 250, 118, 'STUDENTE', this.state.lv, b.playerDisplayHp, this.state.maxHp, true);
+      },
+
+      drawStatusBox(ctx, x, y, name, lv, hp, maxHp, showXP) {
+        const w = 216, h = showXP ? 54 : 44;
+        // Authentic GBA angled status plate
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x + 3, y + 3, w, h);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+        ctx.strokeRect(x, y, w, h);
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(x, y, 5, h);
+
+        ctx.fillStyle = '#0f172a'; ctx.font = '7.5px "Press Start 2P", monospace';
+        ctx.textAlign = 'left'; ctx.fillText(name.slice(0, 14), x + 10, y + 15);
+        ctx.textAlign = 'right'; ctx.fillText('Lv' + lv, x + w - 8, y + 15);
+
+        const pct = Math.max(0, Math.min(1, hp / maxHp));
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(x + 30, y + 23, w - 40, 9);
+        ctx.fillStyle = pct > 0.5 ? '#10b981' : pct > 0.25 ? '#f59e0b' : '#ef4444';
+        ctx.fillRect(x + 31, y + 24, Math.floor((w - 42) * pct), 7);
+        ctx.fillStyle = '#0f172a'; ctx.textAlign = 'left'; ctx.font = '6.5px "Press Start 2P", monospace';
+        ctx.fillText('HP', x + 10, y + 30);
+
+        if (showXP) {
+          const xpPct = Math.min(1, this.state.xp / this.state.xpNext);
+          ctx.fillStyle = '#cbd5e1'; ctx.fillRect(x + 30, y + 39, w - 40, 5);
+          ctx.fillStyle = '#0284c7'; ctx.fillRect(x + 30, y + 39, Math.floor((w - 40) * xpPct), 5);
+          ctx.fillStyle = '#475569'; ctx.fillText('XP', x + 10, y + 44);
+        }
+      },
+
+      startErrorReviewBattle() {
+        if (this.state.wrongQuestions.length === 0) return;
+        const reviewNpc = {
+          id: 'err_review',
+          name: 'RIPASSO ERRORI',
+          ward: 'hall',
+          color: '#ef4444',
+          role: 'battle',
+          lv: this.state.lv,
+          rounds: [...this.state.wrongQuestions]
+        };
+        this.closeModal();
+        this.startBattle(reviewNpc, true);
+      },
+
+      renderDex() {
+        ['sheets', 'errors', 'progress'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('active', this.dexTab === t);
+        });
+        const body = document.getElementById('modalBody');
+
+        if (this.dexTab === 'sheets') {
+          const sheet = STUDY_SHEETS.find(s => s.id === this.activeSheetId) || STUDY_SHEETS[0];
+          const isStudied = this.state.studiedSheets.includes(sheet.id);
+          body.innerHTML = `
+            <div class="sheet-nav">
+              ${STUDY_SHEETS.map(s => `
+                <button class="sheet-pill ${s.id === sheet.id ? 'active' : ''} ${this.state.studiedSheets.includes(s.id) ? 'studied' : ''}"
+                        onclick="game.selectSheet('${s.id}')">
+                  ${this.state.studiedSheets.includes(s.id) ? '✓ ' : ''}${s.short}
+                </button>
+              `).join('')}
+            </div>
+            ${sheet.html}
+            <button class="study-done-btn ${isStudied ? 'done' : ''}" onclick="game.markSheetStudied('${sheet.id}')">
+              ${isStudied ? '✓ SCHEDA GIÀ STUDIATA (+40 XP OTTENUTI)' : 'SEGNA COME STUDIATA (+40 XP BONUS)'}
+            </button>
+          `;
+        } else if (this.dexTab === 'errors') {
+          const errs = this.state.wrongQuestions;
+          if (errs.length === 0) {
+            body.innerHTML = `<div class="study-card"><h3>Quaderno Errori Vuoto!</h3><p>Non hai domande sbagliate in sospeso. Ogni errore commesso in battaglia apparirà qui con la spiegazione completa.</p></div>`;
+          } else {
+            body.innerHTML = `
+              <button class="study-done-btn" style="background:#ef4444;color:#fff;border-color:#fca5a5;margin-top:0;margin-bottom:10px;" onclick="game.startErrorReviewBattle()">
+                ⚔ RIPROVA SOLO GLI ERRORI (${errs.length} DOMANDE)
+              </button>
+              ${errs.map(e => `
+                <div class="study-card" style="border-color:#ef4444">
+                  <div style="font-size:11px;color:#fca5a5;font-weight:700;margin-bottom:4px;">${e.source || 'REPARTO'}</div>
+                  <div style="font-weight:700;margin-bottom:6px;">${e.q}</div>
+                  <div style="color:#6ee7b7;margin-bottom:4px;"><strong>✓ Corretta:</strong> ${e.moves[e.ans]}</div>
+                  <div style="font-size:12px;color:#cbd5e1;">${e.rat}</div>
+                  <div class="box-trick"><strong>💡 ${e.trick}</strong></div>
+                </div>
+              `).join('')}
+            `;
+          }
+        } else {
+          const wards = [
+            { id: 'hall', name: 'Hall — Numeri d’Oro' },
+            { id: 'colon', name: 'Reparto 1 — Colon-Retto & Stomie' },
+            { id: 'sala', name: 'Reparto 2 — Blocco Operatorio' },
+            { id: 'shock', name: 'Reparto 3 — Shock Room & TI' },
+            { id: 'eras', name: 'Reparto 4 — Chirurgia, Mammella & ERAS' },
+            { id: 'orto', name: 'Reparto 5 — Ortopedia & Recovery' }
+          ];
+          body.innerHTML = `
+            <div class="study-card">
+              <h3>Profilo Infermiere · Livello ${this.state.lv}</h3>
+              <div>XP: <strong>${this.state.xp}/${this.state.xpNext}</strong> · Schede Studiate: <strong>${this.state.studiedSheets.length}/6</strong> · Voto Vanin: <strong>${this.state.vaninBestGrade || 'Non ancora sfidato'}</strong></div>
+            </div>
+            ${wards.map(w => {
+              const npcs = NPCS.filter(n => n.ward === w.id && n.role === 'battle');
+              const def = npcs.filter(n => this.state.defeated.includes(n.id)).length;
+              const pct = npcs.length ? Math.round((def / npcs.length) * 100) : (this.state.studiedSheets.includes('hall') ? 100 : 0);
+              return `
+                <div class="study-card" style="padding:9px 12px;display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <div style="font-weight:700;">${w.name}</div>
+                    <div style="font-size:11px;color:#94a3b8;">Completamento: ${pct}%</div>
+                  </div>
+                  <span style="font-family:var(--pixel-font);font-size:8px;color:${this.state.badges[w.id] ? '#10b981' : '#64748b'};">
+                    ${this.state.badges[w.id] ? '🏅 MEDAGLIA' : 'IN CORSO'}
+                  </span>
+                </div>
+              `;
+            }).join('')}
+          `;
+        }
+      },
+
+      openResetModal() {
+        sfx.blip();
+        this.mode = 'modal';
+        document.getElementById('modalTitle').textContent = 'SALVATAGGIO & RESET';
+        document.getElementById('dexTabs').style.display = 'none';
+        document.getElementById('modalBody').innerHTML = `
+          <div class="study-card">
+            <h3>Salvataggio Automatico Locale</h3>
+            <p>Livello, XP, Medaglie, Schede Studiate e Quaderno Errori sono salvati automaticamente nel browser.</p>
+            <button class="study-done-btn" style="background:#dc2626;color:#fff;border-color:#fca5a5;" onclick="game.resetAll()">
+              AZZERA TUTTI I PROGRESSI
+            </button>
+          </div>
+        `;
+        document.getElementById('modalOverlay').classList.add('show');
+      },
+
+      closeModal() {
+        document.getElementById('modalOverlay').classList.remove('show');
+        this.mode = this.battle ? 'battle' : 'overworld';
+      },
+
+      /* ========================================================================
+         PIXEL ART RENDERER (32x32 TILES)
+         ======================================================================== */
+      getCamera() {
+        const camX = Math.max(0, Math.min(MAP_W * TILE - 480, this.state.x - 240 + 16));
+        const camY = Math.max(0, Math.min(MAP_H * TILE - 360, this.state.y - 180 + 16));
+        return { x: Math.floor(camX), y: Math.floor(camY) };
+      },
+
+      drawChar(ctx, x, y, shirt, isPlayer = false, frame = 0) {
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.fillRect(x + 6, y + 26, 20, 5);
+        const step = Math.sin(frame * 2.5) > 0 ? 2 : 0;
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(x + 8, y + 21 + (isPlayer ? step : 0), 6, 8);
+        ctx.fillRect(x + 18, y + 21 + (isPlayer ? (2 - step) : 0), 6, 8);
+        ctx.fillStyle = shirt;
+        ctx.fillRect(x + 6, y + 12, 20, 11);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x + 18, y + 15, 5, 4);
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(x + 8, y + 3, 16, 10);
+        ctx.fillStyle = isPlayer ? '#0f172a' : '#475569';
+        ctx.fillRect(x + 7, y + 1, 18, 4);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x + 11, y + 7, 2, 2);
+        ctx.fillRect(x + 19, y + 7, 2, 2);
+      },
+
+      renderOverworld() {
+        const ctx = this.ctx;
+        const cam = this.getCamera();
+        ctx.clearRect(0, 0, 480, 360);
+
+        const floors = {
+          0: ['#cbd5e1', '#e2e8f0'],
+          2: ['#ffe4e6', '#fecdd3'],
+          3: ['#e0f2fe', '#bae6fd'],
+          4: ['#fef3c7', '#fde68a'],
+          5: ['#d1fae5', '#a7f3d0'],
+          6: ['#f3e8ff', '#e9d5ff'],
+          7: ['#ede9fe', '#ddd6fe'],
+          10: ['#7c3aed', '#6d28d9']
+        };
+
+        for (let r = 0; r < MAP_H; r++) {
+          for (let c = 0; c < MAP_W; c++) {
+            const sx = c * TILE - cam.x;
+            const sy = r * TILE - cam.y;
+            if (sx < -TILE || sy < -TILE || sx > 480 || sy > 360) continue;
+            const t = MAP[r][c];
+            if (t === 1) {
+              ctx.fillStyle = '#334155';
+              ctx.fillRect(sx, sy, TILE, TILE);
+              ctx.fillStyle = '#1e293b';
+              ctx.fillRect(sx, sy + TILE - 8, TILE, 8);
+              ctx.fillStyle = '#475569';
+              ctx.fillRect(sx + 2, sy + 2, TILE - 4, 5);
+            } else {
+              const pair = floors[t] || floors[0];
+              ctx.fillStyle = (r + c) % 2 === 0 ? pair[0] : pair[1];
+              ctx.fillRect(sx, sy, TILE, TILE);
+              if (t === 8) {
+                ctx.fillStyle = '#ffffff'; ctx.fillRect(sx + 3, sy + 4, 26, 24);
+                ctx.fillStyle = '#38bdf8'; ctx.fillRect(sx + 4, sy + 14, 24, 12);
+                ctx.strokeStyle = '#0f172a'; ctx.strokeRect(sx + 3, sy + 4, 26, 24);
+              } else if (t === 9) {
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(sx + 4, sy + 4, 24, 18);
+                ctx.fillStyle = '#22c55e'; ctx.fillRect(sx + 7, sy + 12, 18, 2);
+                ctx.fillStyle = '#64748b'; ctx.fillRect(sx + 12, sy + 22, 8, 6);
+              }
+            }
+          }
+        }
+
+        // Room signs
+        const signs = [
+          { x: 6.5, y: 9.2, t: '1.COLON/STOMA' },
+          { x: 27.5, y: 9.2, t: '2.BLOCCO OP.' },
+          { x: 6.5, y: 12.2, t: '3.SHOCK ROOM' },
+          { x: 27.5, y: 12.2, t: '4.ERAS/SENO' },
+          { x: 17.5, y: 18.2, t: '5.ORTO/RECOV.' },
+          { x: 17.5, y: 6.2, t: 'PROF. VANIN' }
+        ];
+        ctx.font = '7px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        signs.forEach(s => {
+          const sx = s.x * TILE - cam.x, sy = s.y * TILE - cam.y;
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(sx - 50, sy - 9, 100, 14);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(s.t, sx, sy + 1);
+        });
+
+        // Blinking Study PCs
+        const blink = Math.floor(this.tick / 25) % 2 === 0;
+        PCS.forEach(p => {
+          const sx = p.x * TILE - cam.x, sy = p.y * TILE - cam.y;
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(sx + 4, sy + 4, 24, 20);
+          ctx.fillStyle = blink ? '#38bdf8' : '#0284c7';
+          ctx.fillRect(sx + 7, sy + 7, 18, 12);
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(sx + 10, sy + 24, 12, 4);
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '6px "Press Start 2P", monospace';
+          ctx.fillText('PC', sx + 16, sy + 16);
+        });
+
+        // NPCs
+        NPCS.forEach(n => {
+          const sx = n.x * TILE - cam.x, sy = n.y * TILE - cam.y;
+          if (n.role === 'heal') {
+            ctx.fillStyle = '#78350f'; ctx.fillRect(sx + 5, sy + 3, 22, 26);
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(sx + 8, sy + 6, 16, 9);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(sx + 12, sy + 19, 8, 7);
+          } else {
+            this.drawChar(ctx, sx, sy, n.color, false, 0);
+          }
+          if (this.state.defeated.includes(n.id)) {
+            ctx.fillStyle = '#10b981'; ctx.fillRect(sx + 22, sy - 2, 10, 10);
+            ctx.fillStyle = '#fff'; ctx.fillRect(sx + 25, sy + 2, 4, 2);
+          }
+        });
+
+        // Player
+        this.drawChar(ctx, this.state.x - cam.x, this.state.y - cam.y, '#0284c7', true, this.state.walkFrame);
+      },
+
+      renderBattleCanvas() {
+        const ctx = this.ctx;
+        const b = this.battle;
+        if (!b) return;
+        const grad = ctx.createLinearGradient(0, 0, 0, 180);
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 480, 185);
+
+        ctx.fillStyle = '#334155';
+        ctx.beginPath(); ctx.ellipse(360, 106, 70, 16, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(115, 165, 76, 18, 0, 0, Math.PI * 2); ctx.fill();
+
+        if (b.enemyFlash > 0) b.enemyFlash--;
+        if (b.enemyFlash % 2 === 0) {
+          ctx.save(); ctx.translate(328, 36); ctx.scale(2.1, 2.1);
+          this.drawChar(ctx, 0, 0, b.npc.color, false, 0);
+          ctx.restore();
+        }
+
+        ctx.save(); ctx.translate(82, 104); ctx.scale(2.2, 2.2);
+        ctx.fillStyle = '#0284c7'; ctx.fillRect(6, 12, 20, 14);
+        ctx.fillStyle = '#fde68a'; ctx.fillRect(8, 3, 16, 10);
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(7, 1, 18, 8);
+        ctx.restore();
+
+        this.drawStatusBox(ctx, 16, 32, b.npc.name, b.npc.lv, b.enemyHp, b.enemyMaxHp, false);
+        this.drawStatusBox(ctx, 250, 118, 'STUDENTE', this.state.lv, this.state.hp, this.state.maxHp, true);
+      },
+
+      drawStatusBox(ctx, x, y, name, lv, hp, maxHp, showXP) {
+        const w = 214, h = showXP ? 52 : 42;
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h);
+        ctx.fillStyle = '#0f172a'; ctx.font = '7.5px "Press Start 2P", monospace';
+        ctx.textAlign = 'left'; ctx.fillText(name.slice(0, 15), x + 8, y + 14);
+        ctx.textAlign = 'right'; ctx.fillText('Lv' + lv, x + w - 8, y + 14);
+
+        const pct = Math.max(0, hp / maxHp);
+        ctx.fillStyle = '#334155'; ctx.fillRect(x + 28, y + 22, w - 38, 8);
+        ctx.fillStyle = pct > 0.5 ? '#10b981' : pct > 0.25 ? '#f59e0b' : '#ef4444';
+        ctx.fillRect(x + 28, y + 22, Math.floor((w - 38) * pct), 8);
+        ctx.fillStyle = '#0f172a'; ctx.textAlign = 'left'; ctx.font = '6.5px "Press Start 2P", monospace';
+        ctx.fillText('HP', x + 8, y + 29);
+
+        if (showXP) {
+          const xpPct = Math.min(1, this.state.xp / this.state.xpNext);
+          ctx.fillStyle = '#cbd5e1'; ctx.fillRect(x + 28, y + 38, w - 38, 5);
+          ctx.fillStyle = '#0284c7'; ctx.fillRect(x + 28, y + 38, Math.floor((w - 38) * xpPct), 5);
+          ctx.fillStyle = '#475569'; ctx.fillText('XP', x + 8, y + 43);
+        }
+      },
+
+      loop() {
+        this.tick++;
+        if (this.mode === 'overworld') this.updateOverworld();
+        if (this.mode === 'battle') this.renderBattleCanvas();
+        else this.renderOverworld();
+        requestAnimationFrame(() => this.loop());
+      }
+    };
+
+    window.onload = function () { game.init(); };
+  </script>
+</body>
+</html>
