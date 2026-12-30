@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>NURSE QUEST v2 — Accademia Infermieristica</title>
+  <title>TIROCINIO TEORICO</title>
   <style>
     :root {
       --bg-deep: #0b1120;
@@ -357,6 +357,8 @@
     .hud-btn.mode-studio { background: #14532d; border-color: #22c55e; color: #bbf7d0; }
     .hud-btn.mode-esame { background: #7c2d12; border-color: #f97316; color: #fed7aa; }
     .hud-btn.accent { background: #0c4a6e; border-color: #38bdf8; color: #e0f2fe; }
+    .hud-btn.urgent { background: #7f1d1d; border-color: #ef4444; color: #fecaca; display: none; }
+    .hud-btn.urgent.show { display: inline-block; }
 
     .viewport-wrap {
       position: relative;
@@ -405,7 +407,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      z-index: 10;
+      z-index: 60;
+      pointer-events: auto;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
     #proximityBanner.show { display: flex; }
@@ -414,6 +417,8 @@
     .prox-role { font-size: 12.5px; color: #cbd5e1; margin-top: 1px; }
     .prox-btn {
       flex-shrink: 0;
+      position: relative;
+      z-index: 61;
       padding: 9px 14px;
       border-radius: 10px;
       border: none;
@@ -423,6 +428,7 @@
       font-size: 13px;
       font-weight: 900;
       cursor: pointer;
+      pointer-events: auto;
       touch-action: manipulation;
     }
 
@@ -661,6 +667,120 @@
       cursor: pointer;
     }
 
+    /* Stili Cartella Clinica Elettronica (PC CCE) */
+    .cce-disclaimer {
+      background: #422006;
+      border: 2px solid #f59e0b;
+      color: #fef3c7;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.4;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .cce-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .cce-tab {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1.5px solid #475569;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      touch-action: manipulation;
+    }
+    .cce-tab.active {
+      background: #0c4a6e;
+      border-color: #38bdf8;
+      color: #e0f2fe;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+    .cce-tab.urgent-tab {
+      border-color: #ef4444;
+      background: rgba(127, 29, 29, 0.55);
+      color: #fecaca;
+    }
+    .cce-tab.urgent-tab.active {
+      background: #991b1b;
+      border-color: #f87171;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.45);
+    }
+    .cce-urgent-banner {
+      background: rgba(127, 29, 29, 0.6);
+      border: 2px solid #ef4444;
+      color: #fee2e2;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .cce-section {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .cce-section-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #38bdf8;
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+    }
+    .cce-pv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 7px;
+    }
+    .cce-pv-item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+    .cce-pv-item.alert {
+      border-color: #ef4444;
+      background: rgba(127, 29, 29, 0.35);
+    }
+    .cce-pv-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+    .cce-pv-val {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-top: 2px;
+    }
+    .cce-pv-item.alert .cce-pv-val { color: #fca5a5; }
+    .cce-handover {
+      background: #172554;
+      border-left: 4px solid #38bdf8;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: #e0f2fe;
+    }
+
     @media (max-width: 640px) {
       .customizer-wrap { padding: 0 12px; }
       .customizer-card { grid-template-columns: 1fr; }
@@ -696,7 +816,7 @@
   <!-- 1. SCHERMATA INIZIALE + PERSONALIZZAZIONE PERSONAGGIO -->
   <section id="subjectScreen" aria-label="Selezione Materia">
     <header class="subject-header">
-      <h1 class="subject-title">NURSE QUEST v2 — Accademia Infermieristica</h1>
+      <h1 class="subject-title">TIROCINIO TEORICO</h1>
       <p class="subject-subtitle">Infermieristica Clinica 4 · Ospedale 2.5D — Personalizza il tuo infermiere e inizia il turno</p>
     </header>
 
@@ -711,7 +831,7 @@
             <span class="card-icon">🩺</span>
             <span class="card-badge badge-active">ATTIVA</span>
           </div>
-          <h2 class="card-title">Infermieristica Clinica 4 (Chirurgia)</h2>
+          <h2 class="card-title">Infermieristica Clinica 4</h2>
           <p class="card-topics">6 Reparti Ospedalieri con 4 letti ciascuno (24 pazienti allettati), Sala Approfondimenti ★ &amp; Boss Clinico</p>
           <div class="card-stats">
             <div class="stat-item"><span>Livello / XP</span><strong id="statLvXp">Lv. 1 · 0 XP</strong></div>
@@ -720,7 +840,7 @@
             <div class="stat-item"><span>Boss Clinico</span><strong id="statBestGrade">Da affrontare</strong></div>
           </div>
         </div>
-        <button type="button" id="btnPlayClinica4" class="btn-play" onclick="event.stopPropagation(); window.startGame('clinica4')">GIOCA ▶</button>
+        <button type="button" id="btnPlayClinica4" class="btn-play" onclick="event.stopPropagation(); window.startGame('clinica4')">INIZIA TIROCINIO ▶</button>
       </article>
 
       <article class="subject-card locked-card" onclick="window.showSoonToast()">
@@ -768,6 +888,7 @@
         <div class="hud-actions">
           <button type="button" class="hud-btn" id="btnSubjects">MATERIE</button>
           <button type="button" class="hud-btn accent" id="btnLook" onclick="window.openLookModal()">LOOK</button>
+          <button type="button" class="hud-btn urgent" id="btnUrgency" onclick="window.triggerUrgencyNow()">⚡ SIMULA URGENZA</button>
           <button type="button" class="hud-btn mode-studio" id="btnMode">MODO: STUDIO</button>
           <button type="button" class="hud-btn accent" id="btnDex">DEX [X]</button>
           <button type="button" class="hud-btn" id="btnAudio">AUDIO: ON</button>
@@ -905,6 +1026,18 @@
     </div>
   </div>
 
+  <!-- MODAL CARTELLE CLINICHE -->
+  <div id="pcModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="pcModalTitle">🖥️ Cartelle Cliniche</h2>
+        <button type="button" class="btn-close" onclick="window.closeModal('pcModal')">CHIUDI [ESC]</button>
+      </div>
+      <div class="modal-body" id="pcModalBody"></div>
+      <div class="modal-foot" id="pcModalFoot"></div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -923,12 +1056,16 @@
         }
         return false;
       };
+      window.addEventListener('unhandledrejection', function (ev) {
+        var msg = (ev && ev.reason && ev.reason.message) ? ev.reason.message : 'Promise non gestita';
+        window.onerror(msg);
+      });
 
       /* ===================================================================
          1. FUNZIONI GLOBALI DEFINITE IN CIMA (ZERO REFERENCE ERRORS)
          =================================================================== */
       function isAnyModalOpen() {
-        var ids = ['dialogueModal', 'battleModal', 'explainModal', 'dexModal', 'resetModal', 'lookModal'];
+        var ids = ['dialogueModal', 'battleModal', 'explainModal', 'dexModal', 'resetModal', 'lookModal', 'pcModal'];
         for (var i = 0; i < ids.length; i++) {
           var el = document.getElementById(ids[i]);
           if (el && el.classList.contains('show')) return true;
@@ -940,7 +1077,7 @@
       window.isAnyModalOpen = isAnyModalOpen;
 
       function closeAllModals() {
-        var ids = ['dialogueModal', 'battleModal', 'explainModal', 'dexModal', 'resetModal', 'lookModal'];
+        var ids = ['dialogueModal', 'battleModal', 'explainModal', 'dexModal', 'resetModal', 'lookModal', 'pcModal'];
         ids.forEach(function (id) {
           var el = document.getElementById(id);
           if (el) el.classList.remove('show');
@@ -1037,7 +1174,7 @@
             accessory: 'steth'
           },
           beaten: [], studiedCards: [], medals: [], lodeDone: false, wrongLog: [],
-          bestGrade: '', correctTotal: 0, answeredTotal: 0
+          stabilizedCases: [], bestGrade: '', correctTotal: 0, answeredTotal: 0
         };
       }
 
@@ -1100,6 +1237,7 @@
       function sfxErr() { playTone(220, 0.12, 'sawtooth', 0.05, 0); playTone(165, 0.18, 'sawtooth', 0.05, 0.11); }
       function sfxHeal() { playTone(523, 0.08, 'sine', 0.07, 0); playTone(659, 0.08, 'sine', 0.07, 0.09); playTone(784, 0.08, 'sine', 0.07, 0.18); playTone(1046, 0.18, 'sine', 0.07, 0.27); }
       function sfxDoor() { playTone(440, 0.06, 'sine', 0.05, 0); playTone(554, 0.08, 'sine', 0.05, 0.06); }
+      function sfxAlert() { playTone(880, 0.1, 'square', 0.05, 0); playTone(660, 0.12, 'square', 0.05, 0.12); playTone(880, 0.14, 'square', 0.05, 0.26); }
 
       var toastTimer = null;
       function showToast(msg) {
@@ -1414,16 +1552,519 @@
       };
 
       /* ===================================================================
+         4B. CARTELLE CLINICHE — 24 PAZIENTI SIMULATI (IA) & PEGGIORAMENTI
+         =================================================================== */
+      var CCE_DISCLAIMER = '⚠️ Avviso Didattico: Le cartelle cliniche, i parametri vitali e gli esami presenti in questa simulazione sono generati dall\'IA a scopo puramente formativo e non rappresentano dati reali di pazienti.';
+
+      var URGENCY_SCENARIOS = {
+        colon: [
+          {
+            bedIdx: 0,
+            title: 'Deiscenza con Eviscerazione Post-Laparotomia',
+            vitals: [
+              { l: 'PA', v: '98/60 mmHg', a: true }, { l: 'FC', v: '116 bpm', a: true },
+              { l: 'SpO₂', v: '95% AA' }, { l: 'NRS', v: '8/10', a: true },
+              { l: 'Ferita', v: 'EVISCERAZIONE!', a: true }
+            ],
+            labs: 'Paziente in 3ª giornata post-laparotomia: dopo un violento colpo di tosse la ferita si apre con fuoriuscita di anse intestinali.',
+            handover: '🚨 PEGGIORAMENTO ACUTO: Deiscenza completa con eviscerazione! Intervento infermieristico immediato richiesto.',
+            qId: 'sen_2'
+          },
+          {
+            bedIdx: 2,
+            title: 'Grave Dermatite Peristomale in Ileostomia',
+            vitals: [
+              { l: 'PA', v: '126/78 mmHg' }, { l: 'FC', v: '94 bpm', a: true },
+              { l: 'NRS', v: '7/10 cute', a: true }, { l: 'Cute perist.', v: 'Erosione acuta', a: true }
+            ],
+            labs: 'Infiltrazione continua di feci liquide enzimatiche sotto la placca con bruciore intenso.',
+            handover: '🚨 PEGGIORAMENTO ACUTO: Cute peristomale fortemente irritata. Applicare la corretta procedura di stoma care.',
+            qId: 'col_1'
+          }
+        ],
+        blocco: [
+          {
+            bedIdx: 2,
+            title: 'Desaturazione & Blocco Neuromuscolare Residuo',
+            vitals: [
+              { l: 'PA', v: '138/86 mmHg' }, { l: 'FC', v: '112 bpm', a: true },
+              { l: 'SpO₂', v: '89% O₂', a: true }, { l: 'TOF', v: '62% (< 95%)', a: true }
+            ],
+            labs: 'Fine anestesia generale bilanciata: respiro superficiale, TOF 62%, rischio ab ingestis.',
+            handover: '🚨 PEGGIORAMENTO ACUTO: Blocco neuromuscolare residuo al risveglio! Scegliere la sequenza corretta di estubazione.',
+            qId: 'blo_2'
+          },
+          {
+            bedIdx: 0,
+            title: 'Fuoriuscita di Liquor da Ago di Tuohy',
+            vitals: [
+              { l: 'PA', v: '110/68 mmHg' }, { l: 'FC', v: '92 bpm' },
+              { l: 'SpO₂', v: '99% O₂' }, { l: 'Ago Tuohy', v: 'LIQUOR LIMPIDO!', a: true }
+            ],
+            labs: 'Durante la ricerca dello spazio epidurale fuoriesce liquido limpido a gocce.',
+            handover: '🚨 PEGGIORAMENTO ACUTO: Sospetta puntura durale accidentale durante epidurale!',
+            qId: 'blo_1'
+          },
+          {
+            bedIdx: 1,
+            title: 'Garza Mancante alla Chiusura Addominale',
+            vitals: [
+              { l: 'PA', v: '120/74 mmHg' }, { l: 'FC', v: '78 bpm' },
+              { l: 'Conta garze', v: 'MANCA 1 GARZA!', a: true }
+            ],
+            labs: 'Conteggio finale non conforme (Raccomandazione Ministeriale n. 2/2008).',
+            handover: '🚨 PEGGIORAMENTO / EVENTO SENTINELLA: Manca una garza prima della chiusura!',
+            qId: 'blo_3'
+          }
+        ],
+        shock: [
+          {
+            bedIdx: 0,
+            title: 'Shock Emorragico ATLS Classe III',
+            vitals: [
+              { l: 'PA', v: '90/55 mmHg', a: true }, { l: 'FC', v: '132 bpm', a: true },
+              { l: 'SpO₂', v: '92% O₂', a: true }, { l: 'Diuresi', v: '10 ml/h', a: true },
+              { l: 'Stato', v: 'Confuso', a: true }
+            ],
+            labs: 'Hb 7.4 g/dL · Lattati 4.8 mmol/L · Perdita stimata 30–40% volemia.',
+            handover: '🚨 PEGGIORAMENTO ACUTO: Scompenso emodinamico in emorragia addominale! Identificare classe ATLS e prima linea.',
+            qId: 'shk_1'
+          },
+          {
+            bedIdx: 2,
+            title: 'Trasfusione Urgente in Emorragia Attiva',
+            vitals: [
+              { l: 'PA', v: '84/50 mmHg', a: true }, { l: 'FC', v: '136 bpm', a: true },
+              { l: 'Hb', v: '6.8 g/dL', a: true }
+            ],
+            labs: 'Emazie concentrate pronte al letto: disponibili sia agocannula periferica 16G sia CVC bilume.',
+            handover: '🚨 PEGGIORAMENTO ACUTO: Riempimento volemico e trasfusione d\'urgenza — quale accesso garantisce portata massima?',
+            qId: 'shk_2'
+          }
+        ],
+        eras: [
+          {
+            bedIdx: 0,
+            title: 'Verifica Bundle Pre-Op ERAS (Ore 10:00)',
+            vitals: [
+              { l: 'PA', v: '128/78 mmHg' }, { l: 'FC', v: '84 bpm' },
+              { l: 'Orario S.O.', v: '10:00', a: true }, { l: 'Bundle', v: 'DA VALIDARE', a: true }
+            ],
+            labs: 'Richiesta conferma immediata di digiuno liquidi chiari, tricotomia e profilassi antibiotica secondo ASA & NICE/CDC.',
+            handover: '🚨 ALLERTA PRE-OP ERAS: Intervento di colon alle 10:00 — confermare la tempistica esatta prima del trasporto in sala.',
+            qId: 'era_1'
+          }
+        ],
+        orto: [
+          {
+            bedIdx: 3,
+            title: 'Sospetta Embolia Polmonare (TEP) Post-Protesi',
+            vitals: [
+              { l: 'PA', v: '102/64 mmHg', a: true }, { l: 'FC', v: '122 bpm', a: true },
+              { l: 'SpO₂', v: '86% AA', a: true }, { l: 'FR', v: '30 atti/m', a: true },
+              { l: 'NRS', v: '7/10 torace', a: true }
+            ],
+            labs: '2ª giornata post-protesi d\'anca: dispnea improvvisa, tachipnea e dolore toracico. EGA arterioso in corso.',
+            handover: '🚨 PEGGIORAMENTO ACUTO: Forte sospetto di TEP! Riconoscere il quadro EGA tipico delle fasi iniziali.',
+            qId: 'shk_3'
+          }
+        ],
+        seno: [
+          {
+            bedIdx: 1,
+            title: 'Urgenza Prelievo & PA dopo Mastectomia DX',
+            vitals: [
+              { l: 'FC', v: '98 bpm', a: true }, { l: 'TC', v: '37.9 °C', a: true },
+              { l: 'Arto DX', v: 'SVUOT. ASCELLARE', a: true }
+            ],
+            labs: 'Richiesta rilevazione immediata della PA e prelievo ematico urgente in paziente operata di mastectomia destra con linfoadenectomia ascellare.',
+            handover: '🚨 ALLERTA SICUREZZA: Scegliere l\'arto corretto per prevenire linfedema e infezioni!',
+            qId: 'sen_1'
+          }
+        ]
+      };
+
+      var CCE_DATA = {
+        colon: [
+          {
+            bed: 'Letto 1', patient: 'Sig. Bianchi M. (68 anni)', dx: 'Adenocarcinoma del colon ascendente',
+            op: 'Emicolectomia destra con ileostomia di protezione', day: '1ª giornata post-op',
+            vitals: [
+              { l: 'PA', v: '124/76 mmHg' }, { l: 'FC', v: '84 bpm' }, { l: 'SpO₂', v: '97% AA' },
+              { l: 'TC', v: '36.9 °C' }, { l: 'NRS', v: '3/10' }, { l: 'Diuresi', v: '55 ml/h' },
+              { l: 'Stoma', v: 'Violaceo/Freddo', a: true }
+            ],
+            labs: 'Hb 10.6 g/dL · WBC 10.400/µL · Na⁺ 136 mEq/L · K⁺ 3.8 mEq/L · PCR 48 mg/L',
+            devices: 'CVP 18G braccio SX · CV a dimora · Sacca ileostomia a fondo aperto · Drenaggio addominale sieroso 30 ml/24h.',
+            handover: 'All’ispezione mattutina la mucosa dello stoma appare pallida/violacea e fredda al tatto. Sospetta ischemia/necrosi: allertare immediatamente il chirurgo.'
+          },
+          {
+            bed: 'Letto 2', patient: 'Sig.ra Rosa V. (72 anni)', dx: 'Neoplasia del sigma stenosante',
+            op: 'Resezione anteriore del retto con colostomia sigmoidea', day: '3ª giornata post-op',
+            vitals: [
+              { l: 'PA', v: '132/80 mmHg' }, { l: 'FC', v: '74 bpm' }, { l: 'SpO₂', v: '98% AA' },
+              { l: 'TC', v: '36.6 °C' }, { l: 'NRS', v: '2/10' }, { l: 'Diuresi', v: '60 ml/h' },
+              { l: 'Effluente', v: 'Feci formate' }
+            ],
+            labs: 'Hb 11.4 g/dL · WBC 7.900/µL · Creatinina 0.9 mg/dL · Elettroliti nella norma',
+            devices: 'CVP 20G tappato · Sacca colostomia a fondo chiuso · Terapia antalgica al bisogno.',
+            handover: 'Stoma roseo, umido e ben adeso. Feci formate coerenti con derivazione sigmoidea. Iniziare educazione allo stoma care e valutazione irrigazione su prescrizione.'
+          },
+          {
+            bed: 'Letto 3', patient: 'Sig. Bruno G. (61 anni)', dx: 'Rettocolite ulcerosa refrattaria',
+            op: 'Proctocolectomia con ileostomia terminale', day: '2ª giornata post-op',
+            vitals: [
+              { l: 'PA', v: '118/72 mmHg' }, { l: 'FC', v: '88 bpm' }, { l: 'SpO₂', v: '98% AA' },
+              { l: 'TC', v: '36.8 °C' }, { l: 'NRS', v: '4/10' }, { l: 'Diuresi', v: '45 ml/h' },
+              { l: 'Cute perist.', v: 'Eritema diffuso', a: true }
+            ],
+            labs: 'Hb 11.0 g/dL · Na⁺ 134 mEq/L · K⁺ 3.5 mEq/L · Bilancio idrico lievemente negativo',
+            devices: 'CVP 18G · Infusione cristalloidi 1000 ml/die · Sacca ileostomia a fondo aperto.',
+            handover: 'Cute peristomale arrossata da effluenti liquidi enzimatici. Eseguire stoma care in tecnica PULITA (acqua tiepida e sapone neutro), asciugare tamponando e ritagliare foro +1–2 mm con stoma-metro.'
+          },
+          {
+            bed: 'Letto 4', patient: 'Sig.ra Mirella T. (66 anni)', dx: 'Diverticolite perforata',
+            op: 'Intervento di Hartmann (colostomia terminale)', day: '5ª giornata post-op',
+            vitals: [
+              { l: 'PA', v: '128/78 mmHg' }, { l: 'FC', v: '72 bpm' }, { l: 'SpO₂', v: '98% AA' },
+              { l: 'TC', v: '36.5 °C' }, { l: 'NRS', v: '1/10' }, { l: 'Diuresi', v: '65 ml/h' },
+              { l: 'Sacca', v: 'Piena a 1/2', a: true }
+            ],
+            labs: 'Hb 11.8 g/dL · WBC 6.800/µL · PCR 12 mg/L',
+            devices: 'Nessun accesso EV · Presidio 2 pezzi con placca piana.',
+            handover: 'Paziente in dimissione protetta. Rinforzare al familiare la regola dello svuotamento sacca a 1/3 – 1/2 per evitare distacchi della placca.'
+          }
+        ],
+        blocco: [
+          {
+            bed: 'Letto 1', patient: 'Paziente Tavolo S.O. (59 anni)', dx: 'Resezione epatica programmata',
+            op: 'Posizionamento cateterino epidurale toracico', day: 'Intra-operatorio',
+            vitals: [
+              { l: 'PA', v: '115/70 mmHg' }, { l: 'FC', v: '78 bpm' }, { l: 'SpO₂', v: '99% O₂' },
+              { l: 'FR', v: '14 atti/m' }, { l: 'Ago Tuohy', v: 'Liquor limpido!', a: true }
+            ],
+            labs: 'Coagulazione: INR 1.02 · PLT 235.000/µL · aPTT 29 sec',
+            devices: 'CVP 16G · Monitoraggio ECG/NIBP/SpO₂ · Kit epidurale con ago di Tuohy.',
+            handover: 'Durante la ricerca dello spazio epidurale fuoriesce liquido limpido (liquor). Sospetta puntura durale accidentale: fermarsi e rimuovere subito tutto!'
+          },
+          {
+            bed: 'Letto 2', patient: 'Sig. Mauro F. (64 anni)', dx: 'Laparotomia per aderenze',
+            op: 'Lisi aderenziale in chiusura di parete', day: 'Fine intervento',
+            vitals: [
+              { l: 'PA', v: '122/74 mmHg' }, { l: 'FC', v: '76 bpm' }, { l: 'SpO₂', v: '99% IOT' },
+              { l: 'TC', v: '36.4 °C' }, { l: 'Conta garze', v: 'MANCA 1 GARZA', a: true }
+            ],
+            labs: 'Perdite ematiche stimate: 180 ml · EGA intra-op nella norma',
+            devices: 'Tubo endotracheale · 2 CVP 18G · Coperta termica ad aria calda.',
+            handover: 'Al conteggio finale manca 1 garza laparotomica (Racc. Min. n. 2/2008). Avvisare subito il chirurgo, eseguire doppio riconteggio ad alta voce e RX in sala.'
+          },
+          {
+            bed: 'Letto 3', patient: 'Sig.ra Lea C. (52 anni)', dx: 'Colecistectomia videolaparoscopica',
+            op: 'Anestesia generale bilanciata (fase risveglio)', day: 'Risveglio S.O.',
+            vitals: [
+              { l: 'PA', v: '126/78 mmHg' }, { l: 'FC', v: '82 bpm' }, { l: 'SpO₂', v: '99% O₂' },
+              { l: 'TOF', v: '82% (< 95%)', a: true }, { l: 'TC', v: '36.5 °C' }
+            ],
+            labs: 'Monitoraggio neuromuscolare: Train-Of-Four (TOF) 82% · EtCO₂ 37 mmHg',
+            devices: 'Tubo endotracheale ancora in sede · CVP 18G · Antagonista curaro pronto.',
+            handover: 'Blocco neuromuscolare residuo (TOF 82%). NON estubare: decurarizzare per primo e attendere TOF ≥ 95% per estubazione sicura.'
+          },
+          {
+            bed: 'Letto 4', patient: 'Sig. Enzo R. (70 anni)', dx: 'Ernioplastica inguinale destra',
+            op: 'Preparazione pre-incisione', day: 'Pre-incisione',
+            vitals: [
+              { l: 'PA', v: '134/82 mmHg' }, { l: 'FC', v: '70 bpm' }, { l: 'SpO₂', v: '98% AA' },
+              { l: 'Checklist OMS', v: 'TIME OUT', a: true }
+            ],
+            labs: 'Profilassi antibiotica EV somministrata 35 min fa · Sito marcato a DX',
+            devices: 'CVP 18G · Piastra elettrobisturi posizionata.',
+            handover: 'Prima dell’incisione cutanea fermare le attività non urgenti ed eseguire il Time Out ad alta voce con tutto il team.'
+          }
+        ],
+        shock: [
+          {
+            bed: 'Letto 1', patient: 'Sig. Marco D. (41 anni, 70 kg)', dx: 'Politrauma stradale con emoperitoneo',
+            op: 'Stabilizzazione in Shock Room', day: 'Accesso PS',
+            vitals: [
+              { l: 'PA', v: '90/55 mmHg', a: true }, { l: 'FC', v: '132 bpm', a: true },
+              { l: 'SpO₂', v: '94% O₂' }, { l: 'FR', v: '32 atti/m', a: true },
+              { l: 'Diuresi', v: '10 ml/h', a: true }, { l: 'Stato', v: 'Confuso', a: true }
+            ],
+            labs: 'Hb 7.8 g/dL · Hct 24% · Lattati 4.2 mmol/L · BE -7.5 · Gruppo richiesto',
+            devices: '2 CVP 16G · O₂ reservoir 12 L/min · CV con urinometro · Cristalloidi riscaldati.',
+            handover: 'Quadro compatibile con Shock Emorragico ATLS Classe III (perdita 30–40%). Prima linea: cristalloidi riscaldati + preparazione emocomponenti.'
+          },
+          {
+            bed: 'Letto 2', patient: 'Sig.ra Laura P. (69 anni)', dx: 'Dispnea acuta in 3ª giornata post-protesi anca',
+            op: 'Sospetta Embolia Polmonare (TEP)', day: 'Urgenza',
+            vitals: [
+              { l: 'PA', v: '108/66 mmHg' }, { l: 'FC', v: '118 bpm', a: true },
+              { l: 'SpO₂', v: '88% AA', a: true }, { l: 'FR', v: '28 atti/m', a: true },
+              { l: 'NRS', v: '6/10 torace', a: true }
+            ],
+            labs: 'EGA arterioso: pH 7.49 · PaO₂ 62 mmHg · PaCO₂ 29 mmHg · HCO₃⁻ 23 mEq/L · D-dimero 3.400 ng/mL',
+            devices: 'O₂ Venturi 40% · CVP 18G · Monitoraggio ECG continuo · Angio-TC richiesta.',
+            handover: 'EGA tipico di TEP iniziale: ipossiemia + ipocapnia + alcalosi respiratoria da iperventilazione riflessa.'
+          },
+          {
+            bed: 'Letto 3', patient: 'Sig. Aldo N. (55 anni)', dx: 'Emorragia digestiva superiore attiva',
+            op: 'Rianimazione volemica urgente', day: 'Urgenza',
+            vitals: [
+              { l: 'PA', v: '88/52 mmHg', a: true }, { l: 'FC', v: '126 bpm', a: true },
+              { l: 'SpO₂', v: '95% O₂' }, { l: 'Diuresi', v: '15 ml/h', a: true }
+            ],
+            labs: 'Hb 7.2 g/dL · Lattati 3.8 mmol/L · 2 sacche EC in arrivo',
+            devices: 'CVP 16G corta già in sede (portata max) + CVC bilume in succlavia.',
+            handover: 'Per la trasfusione e i fluidi urgenti usare l’agocannula periferica 16G corta (Legge di Poiseuille: batte il CVC lungo!).'
+          },
+          {
+            bed: 'Letto 4', patient: 'Sig.ra Rita S. (63 anni)', dx: 'Post-toracotomia con drenaggio pleurico',
+            op: 'Monitoraggio post-operatorio TI', day: '0ª giornata post-op',
+            vitals: [
+              { l: 'PA', v: '102/64 mmHg' }, { l: 'FC', v: '112 bpm', a: true },
+              { l: 'SpO₂', v: '95% O₂' }, { l: 'Drenaggio', v: '140 ml/h ematico!', a: true }
+            ],
+            labs: 'Hb scesa da 11.2 a 9.4 g/dL in 2 ore · Coagulazione in corso',
+            devices: 'Drenaggio toracico ad acqua · CVP 16G · Monitoraggio invasivo.',
+            handover: 'Perdita ematica dal drenaggio > 100 ml/h: ALLARME EMORRAGIA. NON clampare e NON rimuovere; segnalare subito al medico e rilevare PV.'
+          }
+        ],
+        eras: [
+          {
+            bed: 'Letto 1', patient: 'Sig.ra Elena B. (58 anni)', dx: 'Neoplasia colon sinistro elettiva',
+            op: 'Intervento programmato ore 10:00 (Percorso ERAS)', day: 'Pre-operatorio',
+            vitals: [
+              { l: 'PA', v: '126/78 mmHg' }, { l: 'FC', v: '72 bpm' }, { l: 'SpO₂', v: '99% AA' },
+              { l: 'TC', v: '36.4 °C' }, { l: 'NRS', v: '0/10' }, { l: 'Orario S.O.', v: '10:00' }
+            ],
+            labs: 'Hb 12.6 g/dL · Glicemia 94 mg/dL · Albumina 4.1 g/dL · ASA II',
+            devices: 'CVP 18G · Carico glucidico orale fino alle 08:00 · Clipper pronto.',
+            handover: 'Protocollo ERAS ore 10:00: liquidi chiari fino alle 08:00 (2h prima), tricotomia con clipper (MAI lametta), antibiotico profilattico alle 09:30 (30–60 min prima).'
+          },
+          {
+            bed: 'Letto 2', patient: 'Sig. Pietro M. (65 anni)', dx: 'Resezione colica laparoscopica',
+            op: 'Emicolectomia SX (Percorso ERAS)', day: '1ª giornata post-op',
+            vitals: [
+              { l: 'PA', v: '128/76 mmHg' }, { l: 'FC', v: '78 bpm' }, { l: 'SpO₂', v: '97% AA' },
+              { l: 'TC', v: '36.7 °C' }, { l: 'NRS', v: '2/10' }, { l: 'Diuresi', v: '60 ml/h' }
+            ],
+            labs: 'Hb 11.9 g/dL · WBC 8.500/µL · Canalizzato ai gas',
+            devices: 'CV rimosso stamattina · Nessun SNG · Dieta semiliquida tollerata.',
+            handover: 'Pianificata mobilizzazione precoce in poltrona e breve deambulazione per prevenire TVP, atelettasie e favorire la peristalsi.'
+          },
+          {
+            bed: 'Letto 3', patient: 'Sig.ra Ada L. (60 anni)', dx: 'Laparotomia ginecologica',
+            op: 'Isterectomia laparotomica', day: '1ª giornata post-op',
+            vitals: [
+              { l: 'PA', v: '138/84 mmHg' }, { l: 'FC', v: '92 bpm' }, { l: 'SpO₂', v: '98% AA' },
+              { l: 'TC', v: '36.8 °C' }, { l: 'NRS', v: '6/10', a: true }
+            ],
+            labs: 'Hb 11.2 g/dL · Funzionalità renale nella norma',
+            devices: 'CVP 20G · Analgesia multimodale EV prescritta.',
+            handover: 'Dolore riferito NRS 6/10 (paziente vigile e orientata). Somministrare terapia prescritta e rivalutare NRS dopo 30–60 minuti.'
+          },
+          {
+            bed: 'Letto 4', patient: 'Sig. Renzo K. (67 anni)', dx: 'Resezione gastrica parziale',
+            op: 'Gastroresezione (Percorso ERAS)', day: '1ª giornata post-op (20h)',
+            vitals: [
+              { l: 'PA', v: '124/76 mmHg' }, { l: 'FC', v: '86 bpm' }, { l: 'SpO₂', v: '95% AA' },
+              { l: 'TC', v: '37.8 °C', a: true }, { l: 'NRS', v: '3/10' }
+            ],
+            labs: 'Hb 11.5 g/dL · WBC 10.100/µL · Ferita asciutta e pulita',
+            devices: 'CVP 18G · Spirometro incentivante sul comodino.',
+            handover: 'Febbricola a 37.8°C entro le prime 24h: spesso legata a risposta chirurgica o atelettasia precoce. Monitorare PV e incoraggiare respirazione profonda.'
+          }
+        ],
+        orto: [
+          {
+            bed: 'Letto 1', patient: 'Sig. Roberto A. (49 anni)', dx: 'Frattura chiusa di tibia e perone DX',
+            op: 'Apparecchio gessato femoro-podalico', day: '0ª giornata (8h)',
+            vitals: [
+              { l: 'PA', v: '142/88 mmHg' }, { l: 'FC', v: '104 bpm', a: true },
+              { l: 'SpO₂', v: '98% AA' }, { l: 'NRS', v: '9/10!', a: true },
+              { l: 'Dita piede', v: 'Parestesie/Pallore', a: true }
+            ],
+            labs: 'CPK in rialzo · Dolore sproporzionato resistente agli oppioidi',
+            devices: 'CVP 18G · Gesso chiuso arto inferiore DX · Ghiaccio locale.',
+            handover: 'ALLARME 5 P (Pain sproporzionato, Pallor, Paresthesia): forte sospetto di sindrome compartimentale acuta! Chiamare subito l’ortopedico.'
+          },
+          {
+            bed: 'Letto 2', patient: 'Sig.ra Olga M. (74 anni)', dx: 'Artroprotesi totale di ginocchio SX',
+            op: 'Osservazione post-estubazione Recovery', day: 'Post-op immediato',
+            vitals: [
+              { l: 'PA', v: '130/78 mmHg' }, { l: 'FC', v: '76 bpm' }, { l: 'SpO₂', v: '97% AA' },
+              { l: 'TC', v: '36.4 °C' }, { l: 'Stabilità PV', v: '35 minuti' }
+            ],
+            labs: 'Aldrete modificata: 10/10 · Ferita asciutta · Assenza di nausea/vomito',
+            devices: 'CVP 18G · Drenaggio articolare 40 ml sierematico.',
+            handover: 'Regola 3+3+3 Recovery Room soddisfatta: parametri vitali stabili da almeno 30 minuti, coscienza integra, dolore controllato. Dimissibile in reparto.'
+          },
+          {
+            bed: 'Letto 3', patient: 'Sig. Gianni V. (81 anni)', dx: 'Frattura pertrocanterica femore SX',
+            op: 'In attesa di osteosintesi (ricovero ieri)', day: 'Pre-operatorio (18h)',
+            vitals: [
+              { l: 'PA', v: '136/80 mmHg' }, { l: 'FC', v: '84 bpm' }, { l: 'SpO₂', v: '96% AA' },
+              { l: 'TC', v: '36.6 °C' }, { l: 'NRS', v: '4/10' }, { l: 'Target S.O.', v: 'Entro 48 ore', a: true }
+            ],
+            labs: 'Hb 10.9 g/dL · Creatinina 1.1 mg/dL · ECG: ritmo sinusale',
+            devices: 'CVP 18G · Idratazione EV · Profilassi EBPM · Prevenzione delirium.',
+            handover: 'Linee guida frattura prossimale di femore: intervento chirurgico raccomandato entro 48 ore per ridurre mortalità, TVP e delirium.'
+          },
+          {
+            bed: 'Letto 4', patient: 'Sig.ra Bruna E. (76 anni)', dx: 'Protesi totale d’anca DX',
+            op: 'Profilassi tromboembolica post-op', day: '2ª giornata post-op',
+            vitals: [
+              { l: 'PA', v: '128/76 mmHg' }, { l: 'FC', v: '74 bpm' }, { l: 'SpO₂', v: '97% AA' },
+              { l: 'TC', v: '36.5 °C' }, { l: 'NRS', v: '2/10' }
+            ],
+            labs: 'Hb 10.4 g/dL · Polpacci soffici, non dolenti (segno di Homans negativo)',
+            devices: 'Calze a compressione graduata bilaterali · EBPM s.c. ore 20:00.',
+            handover: 'Verificata integrità cutanea sotto le calze a compressione graduata (pressione massima alla caviglia, decrescente verso la coscia).'
+          }
+        ],
+        seno: [
+          {
+            bed: 'Letto 1', patient: 'Sig.ra Giulia R. (62 anni)', dx: 'Laparotomia mediana xifo-pubica',
+            op: 'Post-op con forte accesso di tosse', day: '3ª giornata post-op',
+            vitals: [
+              { l: 'PA', v: '104/66 mmHg' }, { l: 'FC', v: '110 bpm', a: true },
+              { l: 'SpO₂', v: '96% AA' }, { l: 'Ferita', v: 'EVISCERAZIONE!', a: true }
+            ],
+            labs: 'Hb 10.8 g/dL · Paziente agitata, riferisce sensazione di "cedimento" della ferita',
+            devices: 'CVP 18G · Teli sterili + fisiologica tiepida pronti.',
+            handover: 'EMERGENZA EVISCERAZIONE: posizione semi-Fowler, coprire le anse con teli sterili imbevuti di fisiologica tiepida (MAI reinserire!) e chiamare subito il medico.'
+          },
+          {
+            bed: 'Letto 2', patient: 'Sig.ra Sofia D. (54 anni)', dx: 'Carcinoma mammario destro',
+            op: 'Mastectomia destra + svuotamento ascellare', day: '1ª giornata post-op',
+            vitals: [
+              { l: 'PA (SX)', v: '122/74 mmHg' }, { l: 'FC', v: '76 bpm' }, { l: 'SpO₂', v: '99% AA' },
+              { l: 'TC', v: '36.6 °C' }, { l: 'Arto DX', v: 'VIETATO PA/PRELIEVI', a: true }
+            ],
+            labs: 'Hb 11.7 g/dL · Emocromo eseguito su arto superiore SINISTRO',
+            devices: 'CVP 20G arto SX · Drenaggio aspirativo Redon 45 ml sierematico · Cartello precauzione a DX.',
+            handover: 'Svuotamento ascellare DX: eseguire SEMPRE rilevazione PA, prelievi e accessi venosi esclusivamente sull’arto superiore sinistro (controlaterale).'
+          },
+          {
+            bed: 'Letto 3', patient: 'Sig.ra Mara G. (57 anni)', dx: 'Quadrantectomia mammaria SX',
+            op: 'Controllo ferita chirurgica', day: '4ª giornata post-op',
+            vitals: [
+              { l: 'PA', v: '126/78 mmHg' }, { l: 'FC', v: '88 bpm' }, { l: 'SpO₂', v: '98% AA' },
+              { l: 'TC', v: '38.1 °C', a: true }, { l: 'Ferita', v: 'Eritema + Pus', a: true }
+            ],
+            labs: 'WBC 13.800/µL · PCR 76 mg/L · Tampone ferita programmato',
+            devices: 'Medicazione sterile in asepsi · Terapia antibiotica in rivalutazione.',
+            handover: 'Comparsa di eritema ingravescente, calore, dolore pulsante e secrezione purulenta: quadro compatibile con Infezione del Sito Chirurgico (SSI).'
+          },
+          {
+            bed: 'Letto 4', patient: 'Sig.ra Paola F. (61 anni)', dx: 'Ricostruzione mammaria',
+            op: 'Monitoraggio drenaggio e dolore', day: '2ª giornata post-op',
+            vitals: [
+              { l: 'PA', v: '120/74 mmHg' }, { l: 'FC', v: '74 bpm' }, { l: 'SpO₂', v: '98% AA' },
+              { l: 'TC', v: '36.5 °C' }, { l: 'NRS', v: '3/10' }, { l: 'Drenaggio', v: '35 ml/24h' }
+            ],
+            labs: 'Hb 11.4 g/dL · Elettroliti nella norma',
+            devices: 'Drenaggio in aspirazione lieve · Reggiseno contenitivo post-op.',
+            handover: 'Decorso regolare. Proseguire monitoraggio NRS 0–10 e registrazione qualità/quantità del drenato a ogni turno.'
+          }
+        ]
+      };
+
+      /* ===================================================================
          5. STATO DEL GIOCO, RESIZE DPR & START GAME
          =================================================================== */
       var canvas = document.getElementById('gameCanvas');
       var ctx = canvas ? canvas.getContext('2d') : null;
       var keys = { up: false, down: false, left: false, right: false };
-      var walkTarget = null, activeTarget = null;
+      var walkTarget = null, activeTarget = null, activeProximityTarget = null;
+      var lastProxTrigger = 0;
       var cam = { zoom: 1, ox: 0, oy: 0, w: 640, h: 448 };
       var tick = 0, lastTime = 0, inGame = false;
       var activeBattle = null, activeDexTab = 'schede', activeSheetId = 'numeri';
       var activeDocFollowUp = null, doctorNpcState = {};
+      var activeUrgency = null, urgencyTimer = 0;
+
+      function triggerUrgencyForRoom(roomId) {
+        var pool = URGENCY_SCENARIOS[roomId];
+        if (!pool || !pool.length) return false;
+        var scen = pool[Math.floor(Math.random() * pool.length)];
+        activeUrgency = { room: roomId, bedIdx: scen.bedIdx, scenario: scen, startedAt: Date.now() };
+        urgencyTimer = 0;
+        sfxAlert();
+        showToast('🚨 PEGGIORAMENTO CLINICO: Letto ' + (scen.bedIdx + 1) + ' richiede intervento immediato!');
+        return true;
+      }
+
+      function triggerUrgencyNow() {
+        try {
+          if (!inGame || isAnyModalOpen()) return;
+          if (!URGENCY_SCENARIOS[state.room]) {
+            showToast('Entra in uno dei 6 reparti specialistici per simulare un peggioramento clinico.');
+            return;
+          }
+          if (activeUrgency && activeUrgency.room === state.room) {
+            showToast('🚨 Urgenza già attiva sul Letto ' + (activeUrgency.bedIdx + 1) + '! Vai al letto o apri Cartelle Cliniche.');
+            return;
+          }
+          triggerUrgencyForRoom(state.room);
+        } catch (e) {}
+      }
+      window.triggerUrgencyNow = triggerUrgencyNow;
+      window.triggerClinicalWorsening = triggerUrgencyNow;
+
+      function openUrgencyDecisionModal(urg) {
+        var q = Q[urg.scenario.qId];
+        if (!q) { activeUrgency = null; return; }
+        sfxAlert();
+        var letters = ['A', 'B', 'C', 'D'];
+        var pvHtml = '<div class="cce-pv-grid" style="margin-bottom:10px;">' + urg.scenario.vitals.map(function (pv) {
+          return '<div class="cce-pv-item ' + (pv.a ? 'alert' : '') + '"><span class="cce-pv-label">' + pv.l + '</span><span class="cce-pv-val">' + pv.v + '</span></div>';
+        }).join('') + '</div>';
+        document.getElementById('dlgTitle').textContent = '🚨 PEGGIORAMENTO CLINICO IN ATTO — Letto ' + (urg.bedIdx + 1);
+        document.getElementById('dlgText').innerHTML =
+          '<div class="cce-urgent-banner">🚨 ' + urg.scenario.title + '</div>' +
+          pvHtml +
+          '<p style="margin:0 0 10px;font-size:13.5px;color:#cbd5e1;">' + urg.scenario.labs + '</p>' +
+          '<div class="question-box" style="font-size:15px;">' + q.q + '</div>' +
+          '<div class="answers-list">' + q.opts.map(function (opt, i) {
+            return '<button type="button" class="ans-btn" style="margin-bottom:8px;" data-urg-ans="' + i + '"><span class="ans-badge">' + letters[i] + '</span><span>' + opt + '</span></button>';
+          }).join('') + '</div>';
+        document.getElementById('dlgFoot').innerHTML = '';
+        document.querySelectorAll('[data-urg-ans]').forEach(function (btn) {
+          btn.onclick = function () {
+            var chosen = parseInt(btn.getAttribute('data-urg-ans'), 10);
+            window.closeModal('dialogueModal');
+            state.answeredTotal += 1;
+            activeUrgency = null;
+            urgencyTimer = 0;
+            if (chosen === q.ans) {
+              sfxHeal();
+              state.correctTotal += 1;
+              gainXp(40);
+              state.hp = Math.min(state.maxHp, state.hp + 10);
+              if (!Array.isArray(state.stabilizedCases)) state.stabilizedCases = [];
+              if (state.stabilizedCases.indexOf(urg.scenario.title) === -1) state.stabilizedCases.push(urg.scenario.title);
+              saveState();
+              showToast('✅ PAZIENTE STABILIZZATO! +40 XP · +10 HP');
+            } else {
+              sfxErr();
+              state.hp = Math.max(10, state.hp - 15);
+              if (state.wrongLog.indexOf(q.id) === -1) state.wrongLog.push(q.id);
+              saveState();
+              openDoctorTeachingModal({
+                docKey: null,
+                docName: 'Team Medico di Reparto',
+                docRole: 'Stabilizzazione d\'Urgenza',
+                qId: q.id,
+                wrongIdx: chosen,
+                patientName: 'Letto ' + (urg.bedIdx + 1) + ' (' + urg.scenario.title + ')',
+                patientRef: null
+              });
+            }
+          };
+        });
+        openModal('dialogueModal');
+      }
 
       function resizeCanvas() {
         if (!canvas || !ctx) return;
@@ -1446,6 +2087,7 @@
         var elMode = document.getElementById('btnMode');
         var elAud = document.getElementById('btnAudio');
         var elChip = document.getElementById('roomChip');
+        var elUrg = document.getElementById('btnUrgency');
         if (elLv) elLv.textContent = pName + ' · LV.' + state.lv;
         if (elHp) elHp.textContent = 'HP ' + state.hp + '/' + state.maxHp;
         if (elMed) elMed.textContent = '🏅 ' + state.medals.length + '/6';
@@ -1455,11 +2097,13 @@
         }
         if (elAud) elAud.textContent = 'AUDIO: ' + (state.audioOn ? 'ON' : 'OFF');
         if (elChip && ROOMS[state.room]) elChip.textContent = ROOMS[state.room].name;
+        if (elUrg) elUrg.classList.toggle('show', !!URGENCY_SCENARIOS[state.room]);
       }
 
       function startGame(subjectId) {
         try {
           if (subjectId && subjectId !== 'clinica4') { window.showSoonToast(); return; }
+          if (inGame) return;
           getAudio();
           sfxBlip();
           var sScreen = document.getElementById('subjectScreen');
@@ -1493,6 +2137,7 @@
         updateSubjectStats();
         renderCustomizer('startCustomizer');
       }
+      window.openSubjectsModal = returnToSubjects;
 
       /* ===================================================================
          6. MOVIMENTO, COLLISIONI, PROSSIMITÀ & CHIARIMENTO DEL MEDICO
@@ -1544,6 +2189,8 @@
         state.px = d.tx * TILE;
         state.py = d.ty * TILE;
         walkTarget = null;
+        if (activeUrgency && activeUrgency.room !== state.room) activeUrgency = null;
+        urgencyTimer = 0;
         saveState();
       }
 
@@ -1554,10 +2201,21 @@
           var dist = Math.hypot(x * TILE + 16 - pcx, y * TILE + 16 - pcy);
           if (dist < bestDist) { bestDist = dist; best = { type: type, ref: obj, name: name, role: role, btnLabel: btnLabel }; }
         }
-        if (rm.pc) consider(rm.pc, rm.pc.x, rm.pc.y, 'pc', rm.pc.label, state.studiedCards.indexOf(rm.pc.sheetId) !== -1 ? 'Scheda studiata ✓' : 'Manuale (+40 XP)', 'APRI PC');
+        if (rm.pc) {
+          var hasCce = !!CCE_DATA[state.room];
+          consider(
+            rm.pc, rm.pc.x, rm.pc.y, 'pc',
+            hasCce ? ('Cartelle Cliniche · ' + rm.name) : rm.pc.label,
+            hasCce ? 'Cartelle Cliniche (4 Letti)' : (state.studiedCards.indexOf(rm.pc.sheetId) !== -1 ? 'Scheda studiata ✓' : 'Manuale (+40 XP)'),
+            hasCce ? 'APRI CARTELLE' : 'APRI PC'
+          );
+        }
         if (rm.coffee) consider(rm.coffee, rm.coffee.x, rm.coffee.y, 'coffee', rm.coffee.label, 'Ricarica HP 100%', 'CAFFÈ');
         rm.npcs.forEach(function (n) { consider(n, n.x, n.y, 'npc', n.isGuide ? (n.name + ' — Reception') : n.name, n.role, n.isGuide ? 'INFO' : 'PARLA'); });
-        (BED_PATIENTS[state.room] || []).forEach(function (bp) { consider(bp, bp.x, bp.y, 'bed_patient', bp.name, bp.role, 'CHECK'); });
+        (BED_PATIENTS[state.room] || []).forEach(function (bp, idx) {
+          var isUrg = activeUrgency && activeUrgency.room === state.room && activeUrgency.bedIdx === idx;
+          consider(bp, bp.x, bp.y, 'bed_patient', isUrg ? ('🚨 ' + bp.name) : bp.name, isUrg ? 'PEGGIORAMENTO CLINICO IN ATTO!' : bp.role, isUrg ? 'INTERVIENI' : 'CHECK');
+        });
         (AMBIENT_STAFF[state.room] || []).forEach(function (a) { consider(a, a.x / TILE, a.y / TILE, 'ambient', a.name, a.role, 'PARLA'); });
         (ROAMING_PATIENTS[state.room] || []).forEach(function (rp) { consider(rp, rp.x / TILE, rp.y / TILE, 'roaming_patient', rp.name, rp.role, 'ASCOLTA'); });
         rm.doors.forEach(function (d) { consider(d, d.x, d.y, 'door', d.label, 'Entra nella stanza', 'ENTRA'); });
@@ -1569,6 +2227,7 @@
         if (!b) return;
         if (!inGame || isAnyModalOpen()) { b.classList.remove('show'); return; }
         activeTarget = findNearbyTarget();
+        activeProximityTarget = activeTarget;
         if (!activeTarget) { b.classList.remove('show'); return; }
         document.getElementById('proxName').textContent = activeTarget.name;
         document.getElementById('proxRole').textContent = activeTarget.role;
@@ -1576,10 +2235,31 @@
         b.classList.add('show');
       }
 
+      function triggerProximityAction(e) {
+        if (e) {
+          e.stopPropagation();
+          e.preventDefault();
+        }
+        var now = Date.now();
+        if (now - lastProxTrigger < 250) return;
+        lastProxTrigger = now;
+        var target = activeProximityTarget || activeTarget || findNearbyTarget();
+        if (!target) return;
+        interactWith(target);
+      }
+      window.triggerProximityAction = triggerProximityAction;
       function interactWith(t) {
         if (!t) return;
         if (t.type === 'coffee') { state.hp = state.maxHp; sfxHeal(); saveState(); showToast('☕ Caffè caldo! HP ripristinati al 100%.'); }
-        else if (t.type === 'pc') { sfxBlip(); activeSheetId = t.ref.sheetId; openDex('schede'); }
+        else if (t.type === 'pc') {
+          sfxBlip();
+          if (CCE_DATA[state.room]) {
+            openCartelleModal(state.room, (activeUrgency && activeUrgency.room === state.room) ? activeUrgency.bedIdx : 0);
+          } else {
+            activeSheetId = t.ref.sheetId;
+            openDex('schede');
+          }
+        }
         else if (t.type === 'door') { enterDoor(t.ref); }
         else if (t.type === 'npc') { openNpcDialogue(t.ref); }
         else if (t.type === 'ambient') {
@@ -1593,6 +2273,12 @@
       }
 
       function openBedPatientDialogue(bp) {
+        var bps = BED_PATIENTS[state.room] || [];
+        var idx = bps.indexOf(bp);
+        if (activeUrgency && activeUrgency.room === state.room && activeUrgency.bedIdx === idx) {
+          openUrgencyDecisionModal(activeUrgency);
+          return;
+        }
         sfxBlip();
         document.getElementById('dlgTitle').textContent = '🛏️ ' + bp.name + ' · ' + bp.role;
         document.getElementById('dlgText').innerHTML = '<p style="margin-top:0;"><strong>Nota clinica:</strong> ' + bp.note + '</p><p>Vuoi eseguire un controllo clinico rapido su questo paziente?</p>';
@@ -1763,21 +2449,132 @@
       }
 
       /* ===================================================================
-         7. DIALOGHI NPC, BATTAGLIE & INFERMIERDEX
+         7. DIALOGHI NPC, BATTAGLIE, PC CCE & INFERMIERDEX
          =================================================================== */
+      function openPCModal(wardId, bedIdx) {
+        try {
+          var list = CCE_DATA[wardId];
+          var rm = ROOMS[wardId];
+          if (!list || !list.length || !rm) return;
+          var idx = (typeof bedIdx === 'number' && bedIdx >= 0 && bedIdx < list.length) ? bedIdx : 0;
+          var rec = list[idx];
+          var isUrg = activeUrgency && activeUrgency.room === wardId && activeUrgency.bedIdx === idx;
+          var urgScen = isUrg ? activeUrgency.scenario : null;
+          var vitalsToShow = urgScen ? urgScen.vitals : rec.vitals;
+          var labsToShow = urgScen ? urgScen.labs : rec.labs;
+          var handoverToShow = urgScen ? urgScen.handover : rec.handover;
+
+          document.getElementById('pcModalTitle').textContent = '🖥️ Cartelle Cliniche — ' + rm.name;
+          var body = document.getElementById('pcModalBody');
+          var foot = document.getElementById('pcModalFoot');
+
+          var tabsHtml = '<div class="cce-tabs">' + list.map(function (r, i) {
+            var tabUrg = activeUrgency && activeUrgency.room === wardId && activeUrgency.bedIdx === i;
+            return '<button type="button" class="cce-tab ' + (i === idx ? 'active ' : '') + (tabUrg ? 'urgent-tab' : '') + '" data-cce-bed="' + i + '">' + r.bed + (tabUrg ? '<br /><span style="font-size:9.5px;">⚠️ PEGGIORAMENTO</span>' : '') + '</button>';
+          }).join('') + '</div>';
+
+          var pvHtml = '<div class="cce-pv-grid">' + vitalsToShow.map(function (pv) {
+            return '<div class="cce-pv-item ' + (pv.a ? 'alert' : '') + '"><span class="cce-pv-label">' + pv.l + '</span><span class="cce-pv-val">' + pv.v + '</span></div>';
+          }).join('') + '</div>';
+
+          body.innerHTML =
+            '<div class="cce-disclaimer">' + CCE_DISCLAIMER + '</div>' +
+            tabsHtml +
+            (urgScen ? '<div class="cce-urgent-banner">🚨 PEGGIORAMENTO CLINICO IN ATTO: ' + urgScen.title + '</div>' : '') +
+            '<div class="cce-section">' +
+              '<div class="cce-section-title">Anagrafica Fittizia &amp; Inquadramento</div>' +
+              '<div style="font-size:16px;font-weight:800;color:#f8fafc;margin-bottom:4px;">' + rec.bed + ' · ' + rec.patient + '</div>' +
+              '<div style="font-size:13.5px;color:#cbd5e1;"><strong>Diagnosi:</strong> ' + rec.dx + '<br /><strong>Intervento:</strong> ' + rec.op + '<br /><strong>Decorso:</strong> ' + rec.day + '</div>' +
+            '</div>' +
+            '<div class="cce-section">' +
+              '<div class="cce-section-title">Parametri Vitali &amp; Bilancio' + (urgScen ? ' (AGGIORNATI IN URGENZA)' : '') + '</div>' +
+              pvHtml +
+            '</div>' +
+            '<div class="cce-section">' +
+              '<div class="cce-section-title">Esami Ematici / EGA / Monitoraggio</div>' +
+              '<div style="font-family:var(--font-mono);font-size:13px;color:#e2e8f0;">' + labsToShow + '</div>' +
+            '</div>' +
+            '<div class="cce-section">' +
+              '<div class="cce-section-title">Presidi &amp; Terapia in Atto</div>' +
+              '<div style="font-size:13.5px;color:#cbd5e1;">' + rec.devices + '</div>' +
+            '</div>' +
+            '<div class="cce-handover">' +
+              '<div class="cce-section-title" style="color:#7dd3fc;">Consegne Infermieristiche</div>' +
+              handoverToShow +
+            '</div>';
+
+          body.querySelectorAll('[data-cce-bed]').forEach(function (btn) {
+            btn.onclick = function () {
+              sfxBlip();
+              openPCModal(wardId, parseInt(btn.getAttribute('data-cce-bed'), 10));
+            };
+          });
+
+          foot.innerHTML = '';
+          var btnSheet = document.createElement('button');
+          btnSheet.type = 'button';
+          btnSheet.className = 'btn-secondary';
+          btnSheet.textContent = '📖 SCHEDA STUDIO';
+          btnSheet.onclick = function () {
+            window.closeModal('pcModal');
+            if (rm.pc && rm.pc.sheetId) activeSheetId = rm.pc.sheetId;
+            openDex('schede');
+          };
+
+          var btnGoBed = document.createElement('button');
+          btnGoBed.type = 'button';
+          btnGoBed.className = isUrg ? 'btn-danger' : 'btn-primary';
+          btnGoBed.textContent = isUrg ? ('🚨 INTERVIENI SU ' + rec.bed.toUpperCase()) : ('🚶 VAI AL ' + rec.bed.toUpperCase());
+          btnGoBed.onclick = function () {
+            window.closeModal('pcModal');
+            if (isUrg && activeUrgency) {
+              openUrgencyDecisionModal(activeUrgency);
+              return;
+            }
+            var bps = BED_PATIENTS[wardId] || [];
+            var targetBed = bps[idx];
+            if (targetBed) {
+              var destX = (targetBed.x < 10 ? targetBed.x + 1.5 : targetBed.x - 1.5) * TILE;
+              var destY = targetBed.y * TILE;
+              walkTarget = { x: destX, y: destY };
+              showToast('🚶 Ti stai dirigendo al ' + rec.bed + ' (' + targetBed.name + ')');
+            }
+          };
+
+          foot.appendChild(btnSheet);
+          foot.appendChild(btnGoBed);
+          openModal('pcModal');
+        } catch (e) {}
+      }
+      function openCartelleModal(wardId, bedIdx) {
+        openPCModal(wardId || state.room, bedIdx || 0);
+      }
+      window.openPCModal = openPCModal;
+      window.openCCEModal = openCartelleModal;
+      window.openCartelleModal = openCartelleModal;
+
       function openNpcDialogue(npc) {
         sfxBlip();
         document.getElementById('dlgTitle').textContent = npc.name + ' · ' + npc.role;
-        var textEl = document.getElementById('dlgText'), foot = document.getElementById('dlgFoot'); foot.innerHTML = '';
+        var textEl = document.getElementById('dlgText');
+        var foot = document.getElementById('dlgFoot');
+        foot.innerHTML = '';
         if (npc.isGuide) {
           textEl.innerHTML =
-            '<div class="study-card" style="border-color:#38bdf8;"><h3>Benvenuto nell’Ospedale di Clinica 4!</h3><p style="margin:0;">Da questa Hall accedi ai <strong>6 Reparti Specialistici</strong>, alla <strong>Sala Approfondimenti ★</strong> e allo <strong>Studio del Boss Clinico</strong>.</p></div>' +
-            '<div class="exp-block"><div class="exp-label">🏥 Reparti &amp; Letti</div>Ogni reparto ha una postazione PC (+40 XP), uno specialista per la <strong>Medaglia</strong> e <strong>4 letti con pazienti allettati</strong> per il Check Clinico.</div>' +
-            '<div class="exp-block regola"><div class="exp-label">🙋 Pazienti &amp; Familiari</div>Se sbagli risposta a un paziente o familiare, corre dal medico e il <strong>medico verrà da te</strong> a spiegarti la Regola d’Oro!</div>' +
-            '<div class="exp-block trucco"><div class="exp-label">👑 30 e Lode</div>Supera la <strong>Sala Approfondimenti ★</strong> e fai 8/8 dal <strong>BOSS CLINICO</strong> a nord!</div>';
-          var bOk = document.createElement('button'); bOk.type = 'button'; bOk.className = 'btn-primary'; bOk.textContent = 'HO CAPITO, INIZIAMO! ▶';
+            '<p style="margin-top:0;">Benvenuto in <strong>TIROCINIO TEORICO</strong>! Ecco i 6 reparti specialistici collegati a questa Hall:</p>' +
+            '<ul><li><strong>Sinistra:</strong> Colon-Retto, Shock Room, Ortopedia</li>' +
+            '<li><strong>Destra:</strong> Blocco Operatorio, Percorso ERAS, Senologia</li>' +
+            '<li><strong>In basso a destra:</strong> Sala Approfondimenti ★ (30 e Lode)</li>' +
+            '<li><strong>In alto:</strong> Studio del Boss Clinico (Esame Finale)</li></ul>' +
+            '<p>In ogni reparto troverai <strong>4 pazienti allettati</strong>, le <strong>Cartelle Cliniche</strong> al computer e possibili <strong>peggioramenti clinici</strong> da gestire in urgenza!</p>';
+          var bOk = document.createElement('button');
+          bOk.type = 'button';
+          bOk.className = 'btn-primary';
+          bOk.textContent = 'HO CAPITO ▶';
           bOk.onclick = function () { window.closeModal('dialogueModal'); };
-          foot.appendChild(bOk); openModal('dialogueModal'); return;
+          foot.appendChild(bOk);
+          openModal('dialogueModal');
+          return;
         }
         if (npc.isBoss) {
           textEl.innerHTML = '<p style="margin-top:0;">Benvenuto nello <strong>Studio del Boss Clinico</strong> (8 round su tutto il programma).</p><p>Medaglie: <strong>' + state.medals.length + '/6</strong> · Approfondimenti ★: <strong>' + (state.lodeDone ? 'Completati ✓' : 'Da fare') + '</strong>.</p>';
@@ -1884,6 +2681,7 @@
       window.confirmExitBattle = function () { window.closeModal('battleModal'); activeBattle = null; };
 
       function openDex(tab) { activeDexTab = tab || 'schede'; renderDex(); openModal('dexModal'); }
+      window.openDexModal = openDex;
       function renderDex() {
         document.getElementById('errCountTab').textContent = state.wrongLog.length;
         document.querySelectorAll('.dex-tab').forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-tab') === activeDexTab); });
@@ -1905,7 +2703,8 @@
           }
         } else {
           var acc = state.answeredTotal > 0 ? Math.round((state.correctTotal / state.answeredTotal) * 100) : 0;
-          body.innerHTML = '<div class="study-card"><h3>Statistiche</h3><p>Lv. <strong>' + state.lv + '</strong> · XP <strong>' + state.xp + '/' + (state.lv * 100) + '</strong> · Precisione <strong>' + acc + '%</strong><br />Approfondimenti ★ (30 e Lode): <strong>' + (state.lodeDone ? 'Completati ✓' : 'Da completare') + '</strong><br />Boss Clinico: <strong>' + (state.bestGrade || 'Da affrontare') + '</strong></p><button type="button" class="btn-danger" id="btnOpenReset">RESET DATI</button></div><div class="medal-grid">' + MEDAL_LIST.map(function (m) { var e = state.medals.indexOf(m.id) !== -1; return '<div class="medal-item ' + (e ? 'earned' : '') + '"><span class="medal-icon">' + (e ? m.icon : '🔒') + '</span><div><div style="font-weight:800;font-size:13.5px;">' + m.name + '</div><div style="font-size:11.5px;color:#94a3b8;">' + (e ? 'Conquistata!' : 'Bloccata') + '</div></div></div>'; }).join('') + '</div>';
+          var stab = Array.isArray(state.stabilizedCases) ? state.stabilizedCases.length : 0;
+          body.innerHTML = '<div class="study-card"><h3>Statistiche</h3><p>Lv. <strong>' + state.lv + '</strong> · XP <strong>' + state.xp + '/' + (state.lv * 100) + '</strong> · Precisione <strong>' + acc + '%</strong><br />Peggioramenti Clinici Stabilizzati: <strong>' + stab + '</strong><br />Approfondimenti ★ (30 e Lode): <strong>' + (state.lodeDone ? 'Completati ✓' : 'Da completare') + '</strong><br />Boss Clinico: <strong>' + (state.bestGrade || 'Da affrontare') + '</strong></p><button type="button" class="btn-danger" id="btnOpenReset">RESET DATI</button></div><div class="medal-grid">' + MEDAL_LIST.map(function (m) { var e = state.medals.indexOf(m.id) !== -1; return '<div class="medal-item ' + (e ? 'earned' : '') + '"><span class="medal-icon">' + (e ? m.icon : '🔒') + '</span><div><div style="font-weight:800;font-size:13.5px;">' + m.name + '</div><div style="font-size:11.5px;color:#94a3b8;">' + (e ? 'Conquistata!' : 'Bloccata') + '</div></div></div>'; }).join('') + '</div>';
           document.getElementById('btnOpenReset').onclick = function () { openModal('resetModal'); };
         }
       }
@@ -2195,17 +2994,26 @@
             ctx.fillStyle = '#92400e'; ctx.fillRect(px, py + 13, dw, 14);
             ctx.fillStyle = '#e0f2fe'; ctx.fillRect(px + 2, py + 4, dw - 4, 3);
             ctx.fillStyle = '#1e293b'; roundRect(ctx, px + 10, py - 2, 16, 12, 2); ctx.fill();
-            ctx.fillStyle = (tick % 50 < 25) ? '#38bdf8' : '#7dd3fc'; ctx.fillRect(px + 12, py, 12, 8);
-            ctx.fillStyle = '#fbbf24'; ctx.fillRect(px + dw - 20, py + 2, 8, 5);
-            drawFloorLabel(p.label || 'RECEPTION · INFO', px + dw / 2, py + 44, '#38bdf8', '#ffe066');
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(px + 12, py, 12, 8);
+            if (p.label) drawFloorLabel(p.label, px + dw / 2, py + 32, '#38bdf8', '#e0f2fe');
           } else if (p.kind === 'plant') {
-            ctx.fillStyle = '#b45309'; roundRect(ctx, px + 9, py + 19, 14, 11, 3); ctx.fill();
-            ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(px + 16, py + 13, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#92400e'; roundRect(ctx, px + 9, py + 18, 14, 12, 3); ctx.fill();
+            ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(px + 16, py + 13, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(px + 14, py + 10, 7, 0, Math.PI * 2); ctx.fill();
           }
         });
 
-        (BED_PATIENTS[state.room] || []).forEach(function (bp) {
+        (BED_PATIENTS[state.room] || []).forEach(function (bp, idx) {
           var bx = bp.x * TILE, by = bp.y * TILE;
+          var isUrg = activeUrgency && activeUrgency.room === state.room && activeUrgency.bedIdx === idx;
+          if (isUrg) {
+            var pulse = 18 + Math.sin(tick * 0.22) * 4;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(bx + 16, by + 16, pulse, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
           ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(bx + 16, by + 9, 5, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = bp.hair || '#475569'; ctx.beginPath(); ctx.arc(bx + 16, by + 7, 5, Math.PI, Math.PI * 2); ctx.fill();
           ctx.fillStyle = bp.bedStyle === 'or' ? '#15803d' : (bp.bedStyle === 'cast' ? '#3b82f6' : (bp.bedStyle === 'drain' ? '#db2777' : '#0284c7'));
@@ -2216,13 +3024,18 @@
           ctx.fillStyle = '#94a3b8'; ctx.fillRect(bx + 29, by - 4, 2, 22);
           ctx.fillStyle = '#bae6fd'; ctx.fillRect(bx + 27, by - 3, 5, 6);
           if (tick % 30 < 15) { ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx + 29, by + 4, 2, 2); }
+          if (isUrg) {
+            drawFloorLabel('🚨 URGENZA', bx + 16, by - 4, '#ef4444', '#fecaca');
+          }
         });
 
         if (rm.pc) {
           var pcx = rm.pc.x * TILE, pcy = rm.pc.y * TILE;
           ctx.fillStyle = '#1e293b'; roundRect(ctx, pcx + 4, pcy + 4, 24, 22, 4); ctx.fill();
-          ctx.fillStyle = (tick % 40 < 20) ? '#38bdf8' : '#0ea5e9'; ctx.fillRect(pcx + 7, pcy + 7, 18, 12);
-          drawFloorLabel('PC', pcx + 16, pcy - 2, '#fbbf24', '#ffe066');
+          var pcUrg = activeUrgency && activeUrgency.room === state.room;
+          ctx.fillStyle = pcUrg ? ((tick % 20 < 10) ? '#ef4444' : '#f87171') : ((tick % 40 < 20) ? '#38bdf8' : '#0ea5e9');
+          ctx.fillRect(pcx + 7, pcy + 7, 18, 12);
+          drawFloorLabel(CCE_DATA[state.room] ? 'Cartelle Cliniche' : 'PC', pcx + 16, pcy - 2, pcUrg ? '#ef4444' : '#fbbf24', '#ffe066');
         }
         if (rm.coffee) {
           var cx = rm.coffee.x * TILE, cy = rm.coffee.y * TILE;
@@ -2293,6 +3106,10 @@
           }
           movePlayer(dx, dy);
           updateCrowd(dt);
+          if (URGENCY_SCENARIOS[state.room] && !activeUrgency) {
+            urgencyTimer += dt;
+            if (urgencyTimer >= 35) triggerUrgencyForRoom(state.room);
+          }
           renderWorld();
           updateProximityBanner();
         }
@@ -2320,13 +3137,24 @@
         };
         document.getElementById('btnDex').onclick = function () { openDex('schede'); };
         document.getElementById('btnAudio').onclick = function () { state.audioOn = !state.audioOn; saveState(); if (state.audioOn) sfxBlip(); };
-        document.getElementById('proxActionBtn').onclick = function () { interactWith(activeTarget); };
+
+        var proxBannerEl = document.getElementById('proximityBanner');
+        var proxBtnEl = document.getElementById('proxActionBtn');
+        if (proxBannerEl) {
+          proxBannerEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+        }
+        if (proxBtnEl) {
+          proxBtnEl.addEventListener('pointerdown', triggerProximityAction);
+          proxBtnEl.addEventListener('click', triggerProximityAction);
+        }
+
         document.getElementById('btnA').onclick = function () {
           if (document.getElementById('explainModal').classList.contains('show')) advanceBattle();
-          else interactWith(activeTarget);
+          else triggerProximityAction();
         };
         document.getElementById('btnB').onclick = function () {
-          if (document.getElementById('dexModal').classList.contains('show')) window.closeModal('dexModal');
+          if (document.getElementById('pcModal').classList.contains('show')) window.closeModal('pcModal');
+          else if (document.getElementById('dexModal').classList.contains('show')) window.closeModal('dexModal');
           else if (document.getElementById('dialogueModal').classList.contains('show')) window.closeModal('dialogueModal');
           else if (document.getElementById('lookModal').classList.contains('show')) window.closeModal('lookModal');
         };
@@ -2369,8 +3197,8 @@
           else if (k === 'arrowleft' || k === 'a') keys.left = true;
           else if (k === 'arrowright' || k === 'd') keys.right = true;
           else if (k === 'x' && !isAnyModalOpen()) openDex('schede');
-          else if (k === 'escape') { window.closeModal('dexModal'); window.closeModal('dialogueModal'); window.closeModal('resetModal'); window.closeModal('lookModal'); }
-          else if ((k === ' ' || k === 'enter' || k === 'z') && !isAnyModalOpen()) { e.preventDefault(); interactWith(activeTarget); }
+          else if (k === 'escape') { window.closeModal('pcModal'); window.closeModal('dexModal'); window.closeModal('dialogueModal'); window.closeModal('resetModal'); window.closeModal('lookModal'); }
+          else if ((k === ' ' || k === 'enter' || k === 'z') && !isAnyModalOpen()) { e.preventDefault(); triggerProximityAction(); }
         });
         window.addEventListener('keyup', function (e) {
           var k = e.key.toLowerCase();
