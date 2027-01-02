@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>TIROCINIO TEORICO</title>
-  <link rel="stylesheet" href="css/style.css?v=20270102c" />
+  <link rel="stylesheet" href="css/style.css?v=20270102a" />
 </head>
 <body>
   <div id="errorBanner">
@@ -14,22 +14,17 @@
 
   <div id="toastBox" role="status" aria-live="polite"></div>
 
-  <!-- 1. SCHERMATA INIZIALE (PERSONALIZZAZIONE AVANZATA + INIZIA TIROCINIO) -->
-  <section id="subjectScreen" aria-label="Personalizzazione e Avvio Tirocinio">
+  <!-- 1. SCHERMATA INIZIALE (HUD MATERIE MODULARE + PERSONALIZZAZIONE PERSONAGGIO) -->
+  <section id="subjectScreen" aria-label="Selezione Materia">
     <header class="subject-header">
       <h1 class="subject-title">TIROCINIO TEORICO</h1>
-      <p class="subject-subtitle">Personalizza il tuo personaggio e avvia il percorso universitario attraverso le rotonde degli anni di Infermieristica</p>
     </header>
-    <div class="customizer-wrap start-hero-wrap">
-      <div class="customizer-card start-customizer-card" id="startCustomizer"></div>
-      <div class="start-cta-row">
-        <button type="button" class="btn-start-hero" id="btnStartCampus" onclick="window.startCampus('campus_anni')">🚑 INIZIA TIROCINIO ▶</button>
-        <button type="button" class="btn-percorso-hero" onclick="window.openPercorsoModal()">📊 PERCORSO &amp; STATISTICHE</button>
-      </div>
+    <div class="customizer-wrap">
+      <div class="customizer-card" id="startCustomizer"></div>
     </div>
 
-    <!-- Container compatibilità interno -->
-    <div id="subjectGrid" style="display:none;"></div>
+    <!-- Le schede delle materie vengono generate automaticamente dai pacchetti in js/subjects/ -->
+    <div id="subjectGrid"></div>
   </section>
 
   <!-- 2. AREA DI GIOCO -->
@@ -43,7 +38,6 @@
         </div>
         <div class="hud-actions">
           <button type="button" class="hud-btn" id="btnSubjects">MATERIE</button>
-          <button type="button" class="hud-btn accent" id="btnPercorso" onclick="window.openPercorsoModal()">📊 PERCORSO</button>
           <button type="button" class="hud-btn accent" id="btnLook" onclick="window.openLookModal()">LOOK</button>
           <button type="button" class="hud-btn urgent" id="btnUrgency" onclick="window.triggerUrgencyNow()">⚡ SIMULA URGENZA</button>
           <button type="button" class="hud-btn mode-studio" id="btnMode">MODO: STUDIO</button>
@@ -194,27 +188,13 @@
     </div>
   </div>
 
-  <div id="percorsoModal" class="modal-overlay">
-    <div class="modal-box" style="max-width:780px;">
-      <div class="modal-head">
-        <h2>📊 PERCORSO DI STUDI — STATISTICHE COMPLETE</h2>
-        <button type="button" class="btn-close" onclick="window.closeModal('percorsoModal')">CHIUDI [ESC]</button>
-      </div>
-      <div class="modal-body" id="percorsoBody"></div>
-      <div class="modal-foot" id="percorsoFoot">
-        <button type="button" class="btn-secondary" onclick="window.closeModal('percorsoModal'); window.startCampus('campus_anni');">🛣️ VAI ALLA ROTONDA ANNI</button>
-        <button type="button" class="btn-primary" onclick="window.closeModal('percorsoModal')">CHIUDI</button>
-      </div>
-    </div>
-  </div>
-
   <!-- 4. MOTORE PRINCIPALE + MINIGIOCHI + PACCHETTI MATERIA (compatibile sia con file:// sia con server web) -->
-  <script src="js/minigames.js?v=20270102c"></script>
-  <script src="js/engine.js?v=20270102c"></script>
-  <script src="js/subjects/clinica4.js?v=20270102c"></script>
-  <script src="js/subjects/clinica3.js?v=20270102c"></script>
-  <script src="js/subjects/chirurgia.js?v=20270102c"></script>
-  <script src="js/subjects/farmacologia.js?v=20270102c"></script>
-  <script src="js/subjects/upcoming.js?v=20270102c"></script>
+  <script src="js/minigames.js?v=20270102a"></script>
+  <script src="js/engine.js?v=20270102a"></script>
+  <script src="js/subjects/clinica4.js?v=20270102a"></script>
+  <script src="js/subjects/clinica3.js?v=20270102a"></script>
+  <script src="js/subjects/chirurgia.js?v=20270102a"></script>
+  <script src="js/subjects/farmacologia.js?v=20270102b"></script>
+  <script src="js/subjects/upcoming.js?v=20270102a"></script>
 </body>
 </html>

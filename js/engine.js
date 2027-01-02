@@ -69,38 +69,26 @@
      ========================================================================= */
   var LOOK_OPTS = {
     skins: [
-      { v: '#fde68a', n: 'Chiara' }, { v: '#fcd5b5', n: 'Pesca' },
-      { v: '#f5cba7', n: 'Media' }, { v: '#d49a6a', n: 'Olivastra' },
-      { v: '#8d5524', n: 'Scura' }
+      { v: '#fde68a', n: 'Chiara' }, { v: '#f5cba7', n: 'Media' },
+      { v: '#d49a6a', n: 'Olivastra' }, { v: '#8d5524', n: 'Scura' }
     ],
     hairs: [
       { v: '#3b2416', n: 'Castano' }, { v: '#0f172a', n: 'Nero' },
-      { v: '#eab308', n: 'Biondo' }, { v: '#b91c1c', n: 'Rosso' },
-      { v: '#c2410c', n: 'Rame' }, { v: '#cbd5e1', n: 'Argento' },
-      { v: '#1d4ed8', n: 'Blu Notte' }
+      { v: '#eab308', n: 'Biondo' }, { v: '#b91c1c', n: 'Rosso' }, { v: '#cbd5e1', n: 'Argento' }
     ],
     hairStyles: [
-      { v: 'short', n: 'Corti' }, { v: 'medium', n: 'Caschetto' },
-      { v: 'long', n: 'Lunghi' }, { v: 'curly', n: 'Ricci' },
-      { v: 'bun', n: 'Chignon' }
+      { v: 'short', n: 'Corti' }, { v: 'medium', n: 'Medi' }, { v: 'bun', n: 'Raccolti' }
     ],
     uniforms: [
       { v: '#f8fafc', n: 'Bianco' }, { v: '#0284c7', n: 'Blu Chir.' },
       { v: '#10b981', n: 'Verde S.O.' }, { v: '#38bdf8', n: 'Azzurro' },
-      { v: '#9f1239', n: 'Bordeaux' }, { v: '#7c3aed', n: 'Lilla' },
-      { v: '#0f766e', n: 'Teal' }, { v: '#334155', n: 'Antracite' }
-    ],
-    pants: [
-      { v: '#1e293b', n: 'Scuro' }, { v: '#1e3a8a', n: 'Blu Navy' },
-      { v: '#e2e8f0', n: 'Bianco' }, { v: '#065f46', n: 'Verde S.O.' }
+      { v: '#9f1239', n: 'Bordeaux' }, { v: '#334155', n: 'Antracite' }
     ],
     accessories: [
       { v: 'none', n: 'Nessuno' }, { v: 'steth', n: 'Stetoscopio' },
-      { v: 'glasses', n: 'Occhiali' }, { v: 'sun', n: 'Occhiali Sole' },
-      { v: 'cap', n: 'Cuffia S.O.' }, { v: 'pro', n: 'Steto + Badge' }
+      { v: 'glasses', n: 'Occhiali' }, { v: 'cap', n: 'Cuffia' }
     ]
   };
-  var previewDir = 'down';
 
   function defaultLook() {
     return {
@@ -109,7 +97,6 @@
       hairColor: '#3b2416',
       hairStyle: 'short',
       uniform: '#f8fafc',
-      pants: '#1e293b',
       accessory: 'steth'
     };
   }
@@ -449,7 +436,7 @@
   window.showSoonToast = function () { showToast('Modulo predisposto: crea un nuovo file in js/subjects/ per attivare questa materia!'); };
 
   function isAnyModalOpen() {
-    var ids = ['dialogueModal', 'battleModal', 'explainModal', 'dexModal', 'resetModal', 'lookModal', 'pcModal', 'percorsoModal'];
+    var ids = ['dialogueModal', 'battleModal', 'explainModal', 'dexModal', 'resetModal', 'lookModal', 'pcModal'];
     for (var i = 0; i < ids.length; i++) {
       var el = document.getElementById(ids[i]);
       if (el && el.classList.contains('show')) return true;
@@ -463,7 +450,7 @@
   function openModal(id) { var el = document.getElementById(id); if (el) el.classList.add('show'); }
 
   function closeAllModals() {
-    ['dialogueModal', 'battleModal', 'explainModal', 'dexModal', 'resetModal', 'lookModal', 'pcModal', 'percorsoModal'].forEach(function (id) {
+    ['dialogueModal', 'battleModal', 'explainModal', 'dexModal', 'resetModal', 'lookModal', 'pcModal'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.classList.remove('show');
     });
@@ -570,7 +557,6 @@
   function updateHud() {
     if (!activePack) return;
     var pName = (sharedLook && sharedLook.name) ? sharedLook.name : 'Infermiere';
-    var isCamp = !!activePack.isCampus;
     var medTot = (activePack.medals || []).length || 6;
     var elLv = document.getElementById('hudLv');
     var elHp = document.getElementById('hudHp');
@@ -579,31 +565,9 @@
     var elAud = document.getElementById('btnAudio');
     var elChip = document.getElementById('roomChip');
     var elUrg = document.getElementById('btnUrgency');
-    var elSubj = document.getElementById('btnSubjects');
-    var elDex = document.getElementById('btnDex');
-    if (isCamp) {
-      var totMed = 0, maxMed = 0, totXp = 0;
-      registry.forEach(function (p) {
-        if (!p.active) return;
-        var st = loadSubjectState(p);
-        totMed += (st.medals ? st.medals.length : 0);
-        maxMed += (p.medals ? p.medals.length : 6);
-        totXp += (st.xp || 0) + Math.max(0, (st.lv || 1) - 1) * 120;
-      });
-      if (elLv) elLv.textContent = pName + ' · CAMPUS';
-      if (elHp) elHp.textContent = '⭐ ' + totXp + ' XP';
-      if (elMed) elMed.textContent = '🏅 ' + totMed + '/' + (maxMed || 24);
-      if (elSubj) elSubj.textContent = 'INIZIO';
-      if (elDex) elDex.style.display = 'none';
-      if (elMode) elMode.style.display = 'none';
-    } else {
-      if (elLv) elLv.textContent = pName + ' · LV.' + state.lv;
-      if (elHp) elHp.textContent = 'HP ' + state.hp + '/' + state.maxHp;
-      if (elMed) elMed.textContent = '🏅 ' + state.medals.length + '/' + medTot;
-      if (elSubj) elSubj.textContent = 'MATERIE';
-      if (elDex) elDex.style.display = '';
-      if (elMode) elMode.style.display = '';
-    }
+    if (elLv) elLv.textContent = pName + ' · LV.' + state.lv;
+    if (elHp) elHp.textContent = 'HP ' + state.hp + '/' + state.maxHp;
+    if (elMed) elMed.textContent = '🏅 ' + state.medals.length + '/' + medTot;
     if (elMode) {
       elMode.textContent = state.studyMode ? 'MODO: STUDIO' : 'MODO: ESAME';
       elMode.className = 'hud-btn ' + (state.studyMode ? 'mode-studio' : 'mode-esame');
@@ -625,320 +589,15 @@
     }
   }
 
-  function ensureExteriorReturnDoor(pack) {
-    if (!pack || !pack.active || !pack.rooms || !pack.startRoom) return;
-    var ext = pack.rooms[pack.startRoom];
-    if (!ext || !ext.isExterior) return;
-    ext.doors = ext.doors || [];
-    var hasRet = ext.doors.some(function (d) { return !!d.toCampus; });
-    if (!hasRet) {
-      ext.doors.push({ x: 9, y: 12, toCampus: 'campus_anno2', tx: 9.5, ty: 10, label: '◀ ROTONDA 2° ANNO', color: '#0ea5e9' });
-      ext.doors.push({ x: 10, y: 12, toCampus: 'campus_anno2', tx: 9.5, ty: 10, label: '◀ ROTONDA 2° ANNO', color: '#0ea5e9' });
-    }
-  }
-
-  function buildCampusPack() {
-    var y2Subs = registry.filter(function (p) { return p.active && (p.year === 2 || !p.year); });
-    var orderIds = ['clinica4', 'clinica3', 'chirurgia', 'farmacologia'];
-    y2Subs.sort(function (a, b) {
-      var ia = orderIds.indexOf(a.id), ib = orderIds.indexOf(b.id);
-      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    });
-
-    var branchSlots = [
-      { dir: 'nw', x: 1, y: 4, color: '#0284c7' },
-      { dir: 'sw', x: 1, y: 9, color: '#0d9488' },
-      { dir: 'ne', x: 18, y: 4, color: '#e11d48' },
-      { dir: 'se', x: 18, y: 9, color: '#7c3aed' }
-    ];
-    var y2Doors = [
-      { x: 9, y: 12, to: 'campus_anni', tx: 9.5, ty: 3, label: '◀ ROTONDA ANNI', color: '#64748b' },
-      { x: 10, y: 12, to: 'campus_anni', tx: 9.5, ty: 3, label: '◀ ROTONDA ANNI', color: '#64748b' }
-    ];
-    var y2Branches = ['south'];
-    y2Subs.slice(0, 4).forEach(function (sub, idx) {
-      var sl = branchSlots[idx];
-      var st = loadSubjectState(sub);
-      var mHave = st.medals ? st.medals.length : 0;
-      var mTot = sub.medals ? sub.medals.length : 6;
-      y2Doors.push({
-        x: sl.x, y: sl.y,
-        launchSubject: sub.id,
-        label: (sub.icon || '🏥') + ' ' + sub.title.replace(/^Infermieristica\s+/i, '').toUpperCase() + ' (' + mHave + '/' + mTot + ')',
-        color: sl.color
-      });
-      y2Branches.push(sl.dir);
-    });
-
-    return {
-      id: '__campus__',
-      isCampus: true,
-      active: true,
-      saveKey: 'nurse_quest_campus_v1',
-      title: 'Campus Infermieristica',
-      startRoom: 'campus_anni',
-      hallRoom: 'campus_anni',
-      medals: [],
-      questions: {},
-      urgencies: {},
-      studySheets: {},
-      rooms: {
-        campus_anni: {
-          name: 'ROTONDA ANNI DI CORSO — INFERMIERISTICA',
-          isRoundabout: true,
-          roundabout: {
-            centerTitle: 'CDL INFERMIERISTICA',
-            centerSub: 'SCEGLI L’ANNO',
-            accent: '#38bdf8',
-            branches: ['west', 'north', 'east']
-          },
-          doors: [
-            { x: 1, y: 6, to: 'campus_anno1', tx: 16, ty: 6.5, label: '1° ANNO (COMING SOON)', color: '#f59e0b' },
-            { x: 1, y: 7, to: 'campus_anno1', tx: 16, ty: 6.5, label: '1° ANNO (COMING SOON)', color: '#f59e0b' },
-            { x: 9, y: 1, to: 'campus_anno2', tx: 9.5, ty: 10.5, label: '2° ANNO · 4 MATERIE ▶', color: '#22c55e' },
-            { x: 10, y: 1, to: 'campus_anno2', tx: 9.5, ty: 10.5, label: '2° ANNO · 4 MATERIE ▶', color: '#22c55e' },
-            { x: 18, y: 6, to: 'campus_anno3', tx: 3, ty: 6.5, label: '3° ANNO (COMING SOON)', color: '#f59e0b' },
-            { x: 18, y: 7, to: 'campus_anno3', tx: 3, ty: 6.5, label: '3° ANNO (COMING SOON)', color: '#f59e0b' }
-          ],
-          props: [
-            { kind: 'tree', x: 2, y: 2 }, { kind: 'tree', x: 4, y: 2 }, { kind: 'tree', x: 15, y: 2 }, { kind: 'tree', x: 17, y: 2 },
-            { kind: 'tree', x: 2, y: 11 }, { kind: 'tree', x: 5, y: 11 }, { kind: 'tree', x: 14, y: 11 }, { kind: 'tree', x: 17, y: 11 },
-            { kind: 'lamp', x: 6, y: 3 }, { kind: 'lamp', x: 13, y: 3 }, { kind: 'lamp', x: 6, y: 10 }, { kind: 'lamp', x: 13, y: 10 },
-            { kind: 'bench', x: 4, y: 10 }, { kind: 'bench', x: 15, y: 10 }
-          ],
-          npcs: []
-        },
-        campus_anno2: {
-          name: 'ROTONDA 2° ANNO — SCEGLI LA MATERIA',
-          isRoundabout: true,
-          roundabout: {
-            centerTitle: '2° ANNO',
-            centerSub: '4 MATERIE ATTIVE',
-            accent: '#22c55e',
-            branches: y2Branches
-          },
-          doors: y2Doors,
-          props: [
-            { kind: 'tree', x: 4, y: 1 }, { kind: 'tree', x: 15, y: 1 },
-            { kind: 'tree', x: 4, y: 12 }, { kind: 'tree', x: 15, y: 12 },
-            { kind: 'lamp', x: 6, y: 2 }, { kind: 'lamp', x: 13, y: 2 }, { kind: 'lamp', x: 6, y: 11 }, { kind: 'lamp', x: 13, y: 11 },
-            { kind: 'flowerbed', x: 9, y: 1 }
-          ],
-          npcs: []
-        },
-        campus_anno1: {
-          name: 'ROTONDA 1° ANNO — COMING SOON',
-          isRoundabout: true,
-          roundabout: {
-            centerTitle: '1° ANNO',
-            centerSub: 'COMING SOON',
-            accent: '#f59e0b',
-            branches: ['east', 'west', 'north']
-          },
-          doors: [
-            { x: 18, y: 6, to: 'campus_anni', tx: 3, ty: 6.5, label: '◀ ROTONDA ANNI', color: '#64748b' },
-            { x: 18, y: 7, to: 'campus_anni', tx: 3, ty: 6.5, label: '◀ ROTONDA ANNI', color: '#64748b' },
-            { x: 1, y: 6, soonMsg: '🚧 1° Anno — Infermieristica di Base in preparazione (Coming Soon)!', label: '🚧 BASE (COMING SOON)', color: '#d97706' },
-            { x: 9, y: 1, soonMsg: '🚧 1° Anno — Anatomia & Fisiologia in preparazione (Coming Soon)!', label: '🚧 ANATOMIA (COMING SOON)', color: '#d97706' }
-          ],
-          props: [
-            { kind: 'tree', x: 3, y: 2 }, { kind: 'tree', x: 16, y: 2 },
-            { kind: 'tree', x: 3, y: 11 }, { kind: 'tree', x: 16, y: 11 },
-            { kind: 'lamp', x: 6, y: 3 }, { kind: 'lamp', x: 13, y: 3 }, { kind: 'bench', x: 9, y: 11 }
-          ],
-          npcs: []
-        },
-        campus_anno3: {
-          name: 'ROTONDA 3° ANNO — COMING SOON',
-          isRoundabout: true,
-          roundabout: {
-            centerTitle: '3° ANNO',
-            centerSub: 'COMING SOON',
-            accent: '#f59e0b',
-            branches: ['west', 'east', 'north']
-          },
-          doors: [
-            { x: 1, y: 6, to: 'campus_anni', tx: 16, ty: 6.5, label: '◀ ROTONDA ANNI', color: '#64748b' },
-            { x: 1, y: 7, to: 'campus_anni', tx: 16, ty: 6.5, label: '◀ ROTONDA ANNI', color: '#64748b' },
-            { x: 18, y: 6, soonMsg: '🚧 3° Anno — Area Critica & Emergenza in preparazione (Coming Soon)!', label: '🚑 AREA CRITICA (SOON)', color: '#d97706' },
-            { x: 9, y: 1, soonMsg: '🚧 3° Anno — Tirocinio Avanzato in preparazione (Coming Soon)!', label: '🚧 AVANZATO (COMING SOON)', color: '#d97706' }
-          ],
-          props: [
-            { kind: 'tree', x: 3, y: 2 }, { kind: 'tree', x: 16, y: 2 },
-            { kind: 'tree', x: 3, y: 11 }, { kind: 'tree', x: 16, y: 11 },
-            { kind: 'lamp', x: 6, y: 3 }, { kind: 'lamp', x: 13, y: 3 }, { kind: 'bench', x: 9, y: 11 }
-          ],
-          npcs: []
-        }
-      },
-      beds: {},
-      cce: {},
-      ambientStaff: {
-        campus_anni: [
-          { id: 'camp_tut_1', name: 'Tutor Andrea', role: 'Guida Corso di Laurea', style: 'resident', speed: 0.34, x: 7 * TILE, y: 9.5 * TILE, wps: [[6.5, 9.5], [12.5, 9.5]], wpIdx: 0, dir: 'right', msg: 'Benvenuto alla Rotonda di Infermieristica! Sali verso Nord per il 2° Anno con tutte e 4 le materie attive, oppure esplora le strade del 1° e 3° Anno (Coming Soon)!' }
-        ],
-        campus_anno2: [
-          { id: 'camp_tut_2', name: 'Tutor Nicole', role: 'Coordinatrice 2° Anno', style: 'nurse', speed: 0.34, x: 12 * TILE, y: 9.5 * TILE, wps: [[7, 9.5], [12, 9.5]], wpIdx: 0, dir: 'left', msg: 'Ecco le 4 strade del 2° Anno: Clinica 4, Clinica 3, Chirurgia e Farmacologia! Cammina verso qualsiasi ospedale e torna giù quando vuoi cambiare materia!' }
-        ],
-        campus_anno1: [
-          { id: 'camp_tut_3', name: 'Tutor Stefano', role: 'Tutor 1° Anno', style: 'oss', speed: 0.32, x: 9.5 * TILE, y: 9.5 * TILE, wps: [[7.5, 9.5], [11.5, 9.5]], wpIdx: 0, dir: 'down', msg: 'I cantieri del 1° Anno sono in preparazione (Coming Soon)! Torna verso Est alla Rotonda degli Anni per accedere al 2° Anno.' }
-        ],
-        campus_anno3: [
-          { id: 'camp_tut_4', name: 'Tutor Nicole', role: 'Tutor 3° Anno', style: 'oss', speed: 0.32, x: 9.5 * TILE, y: 9.5 * TILE, wps: [[7.5, 9.5], [11.5, 9.5]], wpIdx: 0, dir: 'down', msg: 'Area Critica & Emergenza del 3° Anno arriverà presto (Coming Soon)! Torna verso Ovest alla Rotonda degli Anni per il 2° Anno.' }
-        ]
-      },
-      roamingPatients: {}
-    };
-  }
-
-  function startCampus(roomId, spawnX, spawnY) {
-    try {
-      if (activePack && !activePack.isCampus) saveSubjectState(activePack, state);
-      var cPack = buildCampusPack();
-      activePack = cPack;
-      state = defaultSubjectState(cPack);
-      state.room = (roomId && cPack.rooms[roomId]) ? roomId : 'campus_anni';
-      state.px = (typeof spawnX === 'number' ? spawnX : 9.5) * TILE;
-      state.py = (typeof spawnY === 'number' ? spawnY : 10.2) * TILE;
-      state.dir = 'up';
-
-      runtimeBeds = {};
-      runtimeCce = {};
-      runtimeStaff = deepClone(cPack.ambientStaff || {});
-      runtimeRoaming = {};
-      activeDocFollowUp = null;
-      activeUrgency = null;
-      activeUrgencySeq = null;
-      activeMission = null;
-      activeMissionAnim = null;
-      activeLabAlert = null;
-      walkTarget = null;
-      activeTarget = null;
-      activeProximityTarget = null;
-
-      getAudio();
-      sfxBlip();
-      closeAllModals();
-      var sScreen = document.getElementById('subjectScreen');
-      var gView = document.getElementById('gameView');
-      if (sScreen) sScreen.classList.add('hidden');
-      if (gView) gView.classList.add('active');
-      inGame = true;
-      updateHud();
-      resizeCanvas();
-      renderWorld();
-      updateProximityBanner();
-    } catch (err) {
-      window.onerror(err && err.message ? err.message : 'Errore avvio Campus');
-    }
-  }
-  window.startCampus = startCampus;
-
-  function getTotalLabsCount(pack) {
-    if (!pack) return 0;
-    var tot = 0;
-    if (pack.wardLabs) {
-      Object.keys(pack.wardLabs).forEach(function (k) { tot += (pack.wardLabs[k] || []).length; });
-    }
-    if (pack.hasEcgLab && pack.ecgCases && pack.ecgCases.length) tot += pack.ecgCases.length;
-    return tot;
-  }
-
-  function openPercorsoModal() {
-    try {
-      sfxBlip();
-      if (activePack && !activePack.isCampus) saveSubjectState(activePack, state);
-      var activeSubs = registry.filter(function (p) { return p.active; });
-      var totQ = 0, doneQ = 0, totU = 0, doneU = 0, totM = 0, doneM = 0, totL = 0, doneL = 0;
-      var totXp = 0, totAns = 0, totCorr = 0;
-
-      var subRows = activeSubs.map(function (p) {
-        var st = (activePack && activePack.id === p.id) ? state : loadSubjectState(p);
-        var qT = getTotalQuestionCount(p), qD = getMasteredCountForPack(p, st);
-        var uT = getTotalUrgencyCount(p), uD = getCompletedUrgenciesForPack(p, st);
-        var mT = (p.medals || []).length, mD = (st.medals || []).length;
-        var lT = getTotalLabsCount(p), lD = (st.completedLabIds || []).length;
-        var xpSum = (st.xp || 0) + Math.max(0, (st.lv || 1) - 1) * 120;
-        totQ += qT; doneQ += qD; totU += uT; doneU += uD; totM += mT; doneM += mD; totL += lT; doneL += lD;
-        totXp += xpSum; totAns += (st.answeredTotal || 0); totCorr += (st.correctTotal || 0);
-        var pct = qT ? Math.round((qD / qT) * 100) : 0;
-        return { pack: p, st: st, qT: qT, qD: qD, uT: uT, uD: uD, mT: mT, mD: mD, lT: lT, lD: lD, xpSum: xpSum, pct: pct };
-      });
-
-      var accPct = totAns > 0 ? Math.round((totCorr / totAns) * 100) + '%' : '—';
-      var globalPct = totQ ? Math.round((doneQ / totQ) * 100) : 0;
-
-      var html =
-        '<div class="percorso-summary">' +
-          '<div class="percorso-kpi"><span>Completamento</span><strong>' + globalPct + '%</strong></div>' +
-          '<div class="percorso-kpi"><span>Medaglie Totali</span><strong>🏅 ' + doneM + '/' + totM + '</strong></div>' +
-          '<div class="percorso-kpi"><span>Domande OK</span><strong>' + doneQ + '/' + totQ + '</strong></div>' +
-          '<div class="percorso-kpi"><span>Urgenze OK</span><strong>' + doneU + '/' + totU + '</strong></div>' +
-          '<div class="percorso-kpi"><span>Minigiochi OK</span><strong>' + doneL + '/' + totL + '</strong></div>' +
-          '<div class="percorso-kpi"><span>Accuratezza · XP</span><strong>' + accPct + ' · ' + totXp + '</strong></div>' +
-        '</div>' +
-
-        '<div class="percorso-year-block">' +
-          '<div class="percorso-year-head"><span class="percorso-year-title">🛣️ 1° Anno · Corso di Laurea in Infermieristica</span><span class="percorso-badge-soon">COMING SOON</span></div>' +
-          '<p style="margin:0;font-size:12.5px;color:#94a3b8;">Moduli in preparazione (Infermieristica di Base, Anatomia &amp; Fisiologia). Esplorabile dalla Rotonda degli Anni.</p>' +
-        '</div>' +
-
-        '<div class="percorso-year-block">' +
-          '<div class="percorso-year-head"><span class="percorso-year-title">🏥 2° Anno · Materie Attive (' + subRows.length + ')</span><span class="percorso-badge-ok">' + doneM + '/' + totM + ' MEDAGLIE</span></div>' +
-          '<div class="percorso-subj-grid">' +
-            subRows.map(function (r) {
-              var grade = r.st.bestGrade ? ('🏆 ' + r.st.bestGrade) : 'Non svolto';
-              return '<div class="percorso-subj-card">' +
-                '<div class="percorso-subj-top">' +
-                  '<span class="percorso-subj-name">' + (r.pack.icon || '🏥') + ' ' + r.pack.title + '</span>' +
-                  '<span style="font-family:var(--font-mono);font-size:11px;color:#7dd3fc;font-weight:800;">Lv.' + (r.st.lv || 1) + ' · ' + r.pct + '%</span>' +
-                '</div>' +
-                '<div class="percorso-bar-wrap"><div class="percorso-bar-fill" style="width:' + r.pct + '%;"></div></div>' +
-                '<div class="percorso-mini-stats">' +
-                  '<div><span>Medaglie</span><strong>🏅 ' + r.mD + '/' + r.mT + '</strong></div>' +
-                  '<div><span>Domande</span><strong>' + r.qD + '/' + r.qT + '</strong></div>' +
-                  '<div><span>Urgenze</span><strong>' + r.uD + '/' + r.uT + '</strong></div>' +
-                  '<div><span>Minigiochi</span><strong>' + r.lD + '/' + r.lT + '</strong></div>' +
-                  '<div><span>XP Materia</span><strong>' + r.xpSum + ' XP</strong></div>' +
-                  '<div><span>Boss Finale</span><strong>' + grade + '</strong></div>' +
-                '</div>' +
-                '<button type="button" class="percorso-go-btn" data-percorso-go="' + r.pack.id + '">ENTRA IN ' + r.pack.title.replace(/^Infermieristica\s+/i, '').toUpperCase() + ' ▶</button>' +
-              '</div>';
-            }).join('') +
-          '</div>' +
-        '</div>' +
-
-        '<div class="percorso-year-block" style="margin-bottom:0;">' +
-          '<div class="percorso-year-head"><span class="percorso-year-title">🚑 3° Anno · Area Critica &amp; Tirocinio Avanzato</span><span class="percorso-badge-soon">COMING SOON</span></div>' +
-          '<p style="margin:0;font-size:12.5px;color:#94a3b8;">Area Critica &amp; Emergenza e moduli del 3° Anno in preparazione. Esplorabile dalla Rotonda degli Anni.</p>' +
-        '</div>';
-
-      var bodyEl = document.getElementById('percorsoBody');
-      if (bodyEl) {
-        bodyEl.innerHTML = html;
-        bodyEl.querySelectorAll('[data-percorso-go]').forEach(function (b) {
-          b.onclick = function () {
-            var sid = b.getAttribute('data-percorso-go');
-            window.closeModal('percorsoModal');
-            window.startGame(sid);
-          };
-        });
-      }
-      openModal('percorsoModal');
-    } catch (e) {}
-  }
-  window.openPercorsoModal = openPercorsoModal;
-
   function startGame(subjectId) {
     try {
       var pack = registryMap[subjectId];
       if (!pack || !pack.active) { window.showSoonToast(); return; }
-      ensureExteriorReturnDoor(pack);
       activePack = pack;
       state = loadSubjectState(pack);
       state.room = pack.startRoom;
       state.px = 9.5 * TILE;
-      state.py = 9.5 * TILE;
+      state.py = 9 * TILE;
       state.dir = 'up';
       activeSheetId = pack.defaultSheetId || (pack.studySheets && pack.studySheets[0] ? pack.studySheets[0].id : '');
 
@@ -984,12 +643,7 @@
 
   function returnToSubjects() {
     sfxBlip();
-    if (activePack && !activePack.isCampus) {
-      saveSubjectState(activePack, state);
-      startCampus('campus_anno2', 9.5, 10);
-      showToast('🛣️ Tornato alla Rotonda del 2° Anno — scegli una strada o vai giù alla Rotonda Anni!');
-      return;
-    }
+    if (activePack) saveSubjectState(activePack, state);
     inGame = false;
     keys = { up: false, down: false, left: false, right: false };
     walkTarget = null;
@@ -1074,39 +728,12 @@
     for (var i = 0; i < rm.doors.length; i++) {
       var d = rm.doors[i];
       var hit = (d.x === ptx && d.y === pty) ||
-        (rm.isExterior && !d.toCampus && Math.abs((state.px + 16) - (10 * TILE)) < 26 && state.py <= 5.65 * TILE);
+        (rm.isExterior && Math.abs((state.px + 16) - (10 * TILE)) < 26 && state.py <= 5.65 * TILE);
       if (hit) { enterDoor(d); return; }
     }
   }
 
   function enterDoor(d) {
-    if (!d) return;
-    if (d.soonMsg) {
-      sfxBlip();
-      walkTarget = null;
-      showToast(d.soonMsg);
-      // Piccolo passo indietro verso il centro rotonda per non riattivare in loop
-      state.px = Math.max(2 * TILE, Math.min(17 * TILE, state.px + (d.x <= 2 ? 22 : (d.x >= 17 ? -22 : 0))));
-      state.py = Math.max(2 * TILE, Math.min(11 * TILE, state.py + (d.y <= 2 ? 22 : (d.y >= 11 ? -22 : 0))));
-      return;
-    }
-    if (d.launchSubject) {
-      sfxDoor();
-      startGame(d.launchSubject);
-      return;
-    }
-    if (d.toCampus) {
-      sfxDoor();
-      startCampus(d.toCampus, d.tx, d.ty);
-      return;
-    }
-    if (d.requireMedals && (!state.medals || state.medals.length < d.requireMedals)) {
-      sfxErr();
-      walkTarget = null;
-      showToast('🔒 Servono tutte le ' + d.requireMedals + ' medaglie per accedere al Boss Clinico (' + (state.medals ? state.medals.length : 0) + '/' + d.requireMedals + ')!');
-      state.py = Math.min(11 * TILE, state.py + 24);
-      return;
-    }
     if (activeDocFollowUp) {
       var pending = activeDocFollowUp;
       resetDoctorToHome(pending.docKey);
@@ -2065,15 +1692,6 @@
 
     // Medico di reparto o Sala Approfondimenti ★
     var pool = npc.isLode ? (npc.qs || []) : getWardPool(state.room);
-    if (!pool.length) {
-      textEl.innerHTML = '<p style="margin-top:0;">' + (npc.intro || npc.msg || ('Benvenuto in <strong>' + (activePack ? activePack.title : '') + '</strong>!')) + '</p>';
-      var bOkInfo = document.createElement('button');
-      bOkInfo.type = 'button'; bOkInfo.className = 'btn-primary'; bOkInfo.textContent = 'OK';
-      bOkInfo.onclick = function () { window.closeModal('dialogueModal'); };
-      foot.appendChild(bOkInfo);
-      openModal('dialogueModal');
-      return;
-    }
     var remaining = pickUnmasteredQuestions(pool, npc.isLode ? pool.length : 4);
     var totalAvail = pickUnmasteredQuestions(pool).length;
     var masteredInWard = pool.length - totalAvail;
@@ -3143,7 +2761,7 @@
     var skin = lk ? lk.skin : '#fde68a';
     var hairStyle = lk ? lk.hairStyle : 'short';
     var accessory = lk ? lk.accessory : 'none';
-    var hat = null, collarColor = null, pantsColor = (lk && lk.pants) ? lk.pants : '#334155';
+    var hat = null, collarColor = null, pantsColor = '#334155';
 
     if (!lk) {
       if (style === 'surgeon') { coat = '#10b981'; hat = '#059669'; collarColor = '#047857'; pantsColor = '#065f46'; }
@@ -3195,7 +2813,7 @@
       c.beginPath(); c.moveTo(x + 13, y + 14 + bob); c.lineTo(x + 16, y + 17.5 + bob); c.lineTo(x + 19, y + 14 + bob); c.closePath(); c.fill();
     }
 
-    if ((lk && (accessory === 'steth' || accessory === 'pro')) || (!lk && (style === 'player' || style === 'resident'))) {
+    if ((lk && accessory === 'steth') || (!lk && (style === 'player' || style === 'resident'))) {
       c.strokeStyle = style === 'resident' ? '#334155' : '#0284c7'; c.lineWidth = 1.6;
       c.beginPath();
       c.moveTo(x + 11.5, y + 15 + bob);
@@ -3204,10 +2822,6 @@
       c.stroke();
       c.fillStyle = '#cbd5e1'; c.beginPath(); c.arc(x + 16, y + 22.5 + bob, 1.9, 0, Math.PI * 2); c.fill();
       c.strokeStyle = '#475569'; c.lineWidth = 0.7; c.stroke();
-    }
-    if (lk && accessory === 'pro') {
-      c.fillStyle = '#fbbf24'; roundRect(c, x + 19, y + 16.5 + bob, 3.8, 3.2, 0.8); c.fill();
-      c.fillStyle = '#0f172a'; c.fillRect(x + 19.6, y + 17.5 + bob, 2.5, 0.9);
     }
     if (style === 'receptionist') {
       c.fillStyle = '#fbbf24'; c.fillRect(x + 18.5, y + 17 + bob, 3.8, 2.6);
@@ -3225,17 +2839,6 @@
     }
 
     if (lk && hairStyle === 'medium') { c.fillStyle = hair; roundRect(c, x + 7.5, y + 7 + bob, 17, 10.5, 3); c.fill(); }
-    if (lk && hairStyle === 'long') { c.fillStyle = hair; roundRect(c, x + 6.8, y + 6.5 + bob, 18.4, 15.5, 4); c.fill(); }
-    if (lk && hairStyle === 'curly') {
-      c.fillStyle = hair;
-      c.beginPath();
-      c.arc(x + 8.5, y + 8.5 + bob, 4.2, 0, Math.PI * 2);
-      c.arc(x + 23.5, y + 8.5 + bob, 4.2, 0, Math.PI * 2);
-      c.arc(x + 10.5, y + 3.2 + bob, 4.2, 0, Math.PI * 2);
-      c.arc(x + 21.5, y + 3.2 + bob, 4.2, 0, Math.PI * 2);
-      c.arc(x + 16, y + 2 + bob, 4.4, 0, Math.PI * 2);
-      c.fill();
-    }
     c.fillStyle = skin; c.beginPath(); c.arc(x + 16, y + 9 + bob, 7.5, 0, Math.PI * 2); c.fill();
     c.strokeStyle = 'rgba(15,23,42,0.22)'; c.lineWidth = 0.8; c.stroke();
     if (lk && hairStyle === 'bun' && !hat) { c.fillStyle = hair; c.beginPath(); c.arc(x + 16, y + 1.2 + bob, 3.6, 0, Math.PI * 2); c.fill(); }
@@ -3258,12 +2861,6 @@
         c.strokeRect(x + 10.5 + eyeShift, y + 7 + bob, 4.5, 4);
         c.strokeRect(x + 17 + eyeShift, y + 7 + bob, 4.5, 4);
         c.beginPath(); c.moveTo(x + 15 + eyeShift, y + 9 + bob); c.lineTo(x + 17 + eyeShift, y + 9 + bob); c.stroke();
-      } else if (lk && accessory === 'sun') {
-        c.fillStyle = '#0f172a';
-        roundRect(c, x + 10.2 + eyeShift, y + 7 + bob, 5, 3.8, 1); c.fill();
-        roundRect(c, x + 16.8 + eyeShift, y + 7 + bob, 5, 3.8, 1); c.fill();
-        c.strokeStyle = '#fbbf24'; c.lineWidth = 1.1;
-        c.beginPath(); c.moveTo(x + 15.2 + eyeShift, y + 8.5 + bob); c.lineTo(x + 16.8 + eyeShift, y + 8.5 + bob); c.stroke();
       }
     }
   }
@@ -3274,22 +2871,14 @@
     var lk = sharedLook;
     el.innerHTML =
       '<div class="preview-box"><canvas class="preview-canvas" width="96" height="96" data-prev-canvas="' + containerId + '"></canvas>' +
-      '<div class="preview-name" data-prev-name="' + containerId + '">' + (lk.name || 'Infermiere') + '</div>' +
-      '<div class="preview-dir-row">' +
-        [['down', 'Fronte'], ['left', 'SX'], ['right', 'DX'], ['up', 'Retro']].map(function (d) {
-          return '<button type="button" class="preview-dir-btn ' + (previewDir === d[0] ? 'active' : '') + '" data-prev-dir="' + d[0] + '">' + d[1] + '</button>';
-        }).join('') +
-      '</div>' +
-      '<button type="button" class="cust-rand-btn" data-cust-rand>🎲 Look Casuale</button>' +
-      '</div>' +
+      '<div class="preview-name" data-prev-name="' + containerId + '">' + (lk.name || 'Infermiere') + '</div></div>' +
       '<div class="cust-grid">' +
         '<div class="cust-group"><label>Nome Studente</label><input type="text" maxlength="16" class="cust-input" data-cust-name value="' + (lk.name || 'Infermiere').replace(/"/g, '&quot;') + '" /></div>' +
         '<div class="cust-group"><label>Carnagione</label><div class="swatch-row">' + LOOK_OPTS.skins.map(function (o) { return '<button type="button" class="swatch ' + (lk.skin === o.v ? 'active' : '') + '" style="background:' + o.v + '" title="' + o.n + '" data-cust="skin" data-val="' + o.v + '"></button>'; }).join('') + '</div></div>' +
         '<div class="cust-group"><label>Colore Capelli</label><div class="swatch-row">' + LOOK_OPTS.hairs.map(function (o) { return '<button type="button" class="swatch ' + (lk.hairColor === o.v ? 'active' : '') + '" style="background:' + o.v + '" title="' + o.n + '" data-cust="hairColor" data-val="' + o.v + '"></button>'; }).join('') + '</div></div>' +
-        '<div class="cust-group"><label>Taglio Capelli</label><div class="pill-row">' + LOOK_OPTS.hairStyles.map(function (o) { return '<button type="button" class="pill-opt ' + (lk.hairStyle === o.v ? 'active' : '') + '" data-cust="hairStyle" data-val="' + o.v + '">' + o.n + '</button>'; }).join('') + '</div></div>' +
+        '<div class="cust-group"><label>Stile Capelli</label><div class="pill-row">' + LOOK_OPTS.hairStyles.map(function (o) { return '<button type="button" class="pill-opt ' + (lk.hairStyle === o.v ? 'active' : '') + '" data-cust="hairStyle" data-val="' + o.v + '">' + o.n + '</button>'; }).join('') + '</div></div>' +
         '<div class="cust-group"><label>Colore Divisa</label><div class="swatch-row">' + LOOK_OPTS.uniforms.map(function (o) { return '<button type="button" class="swatch ' + (lk.uniform === o.v ? 'active' : '') + '" style="background:' + o.v + '" title="' + o.n + '" data-cust="uniform" data-val="' + o.v + '"></button>'; }).join('') + '</div></div>' +
-        '<div class="cust-group"><label>Pantaloni</label><div class="swatch-row">' + LOOK_OPTS.pants.map(function (o) { return '<button type="button" class="swatch ' + ((lk.pants || '#1e293b') === o.v ? 'active' : '') + '" style="background:' + o.v + '" title="' + o.n + '" data-cust="pants" data-val="' + o.v + '"></button>'; }).join('') + '</div></div>' +
-        '<div class="cust-group" style="grid-column:1 / -1;"><label>Accessori</label><div class="pill-row">' + LOOK_OPTS.accessories.map(function (o) { return '<button type="button" class="pill-opt ' + (lk.accessory === o.v ? 'active' : '') + '" data-cust="accessory" data-val="' + o.v + '">' + o.n + '</button>'; }).join('') + '</div></div>' +
+        '<div class="cust-group"><label>Accessorio</label><div class="pill-row">' + LOOK_OPTS.accessories.map(function (o) { return '<button type="button" class="pill-opt ' + (lk.accessory === o.v ? 'active' : '') + '" data-cust="accessory" data-val="' + o.v + '">' + o.n + '</button>'; }).join('') + '</div></div>' +
       '</div>';
 
     var inp = el.querySelector('[data-cust-name]');
@@ -3298,30 +2887,6 @@
         sharedLook.name = inp.value.trim() || 'Infermiere';
         document.querySelectorAll('[data-prev-name]').forEach(function (n) { n.textContent = sharedLook.name; });
         saveSharedLook();
-      };
-    }
-    el.querySelectorAll('[data-prev-dir]').forEach(function (btn) {
-      btn.onclick = function () {
-        sfxBlip();
-        previewDir = btn.getAttribute('data-prev-dir');
-        renderCustomizer('startCustomizer');
-        renderCustomizer('modalCustomizer');
-      };
-    });
-    var randBtn = el.querySelector('[data-cust-rand]');
-    if (randBtn) {
-      randBtn.onclick = function () {
-        sfxOk();
-        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)].v; }
-        sharedLook.skin = pick(LOOK_OPTS.skins);
-        sharedLook.hairColor = pick(LOOK_OPTS.hairs);
-        sharedLook.hairStyle = pick(LOOK_OPTS.hairStyles);
-        sharedLook.uniform = pick(LOOK_OPTS.uniforms);
-        sharedLook.pants = pick(LOOK_OPTS.pants);
-        sharedLook.accessory = pick(LOOK_OPTS.accessories);
-        saveSharedLook();
-        renderCustomizer('startCustomizer');
-        renderCustomizer('modalCustomizer');
       };
     }
     el.querySelectorAll('[data-cust]').forEach(function (btn) {
@@ -3342,73 +2907,9 @@
       pctx.clearRect(0, 0, 96, 96);
       pctx.save();
       pctx.scale(2.6, 2.6);
-      drawChar(2.5, 2.5, 'player', previewDir || 'down', tick * 0.7, pctx, sharedLook);
+      drawChar(2.5, 2.5, 'player', 'down', tick * 0.7, pctx, sharedLook);
       pctx.restore();
     });
-  }
-
-  function drawRoundaboutBg(rm) {
-    var rb = rm.roundabout || {};
-    var branches = rb.branches || [];
-    var cx = 320, cy = 224;
-    // Prato del campus
-    var grass = ctx.createLinearGradient(0, 0, 0, 448);
-    grass.addColorStop(0, '#4ade80'); grass.addColorStop(0.5, '#22c55e'); grass.addColorStop(1, '#16a34a');
-    ctx.fillStyle = grass; ctx.fillRect(0, 0, 640, 448);
-    ctx.fillStyle = 'rgba(255,255,255,0.05)';
-    for (var s = 0; s < 448; s += 32) ctx.fillRect(0, s, 640, 16);
-    for (var f = 0; f < 34; f++) {
-      var fx = ((f * 107) % 600) + 20, fy = ((f * 67) % 410) + 18;
-      ctx.fillStyle = 'rgba(21,128,61,0.34)'; ctx.fillRect(fx, fy, 3, 5);
-      if (f % 3 === 0) {
-        ctx.fillStyle = f % 6 === 0 ? '#fef08a' : '#ffffff';
-        ctx.beginPath(); ctx.arc(fx + 2, fy - 2, 2.2, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-
-    // Strade asfaltate che si diramano dalla rotonda
-    ctx.save();
-    ctx.lineCap = 'round';
-    function drawRoadSeg(x1, y1, x2, y2) {
-      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 66;
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-      ctx.strokeStyle = '#334155'; ctx.lineWidth = 56;
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-      ctx.strokeStyle = 'rgba(248, 250, 252, 0.72)'; ctx.lineWidth = 2.6;
-      ctx.setLineDash([10, 10]);
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-      ctx.setLineDash([]);
-    }
-    if (branches.indexOf('north') !== -1) drawRoadSeg(cx, cy, cx, 0);
-    if (branches.indexOf('south') !== -1) drawRoadSeg(cx, cy, cx, 448);
-    if (branches.indexOf('west') !== -1) drawRoadSeg(cx, cy, 0, cy);
-    if (branches.indexOf('east') !== -1) drawRoadSeg(cx, cy, 640, cy);
-    if (branches.indexOf('nw') !== -1) drawRoadSeg(cx - 48, cy - 30, 0, 4.5 * TILE);
-    if (branches.indexOf('sw') !== -1) drawRoadSeg(cx - 48, cy + 30, 0, 9.5 * TILE);
-    if (branches.indexOf('ne') !== -1) drawRoadSeg(cx + 48, cy - 30, 640, 4.5 * TILE);
-    if (branches.indexOf('se') !== -1) drawRoadSeg(cx + 48, cy + 30, 640, 9.5 * TILE);
-
-    // Anello della rotonda
-    ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(cx, cy, 94, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(cx, cy, 88, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(248,250,252,0.75)'; ctx.lineWidth = 2.5;
-    ctx.setLineDash([10, 10]);
-    ctx.beginPath(); ctx.arc(cx, cy, 64, 0, Math.PI * 2); ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Aiuola centrale della rotonda
-    ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(cx, cy, 37, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(cx, cy, 31, 0, Math.PI * 2); ctx.fill();
-    // Monumento / emblema centrale
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(cx, cy, 17, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = rb.accent || '#38bdf8'; ctx.lineWidth = 2.4; ctx.stroke();
-    ctx.fillStyle = rb.accent || '#38bdf8';
-    ctx.fillRect(cx - 3.5, cy - 9, 7, 18); ctx.fillRect(cx - 9, cy - 3.5, 18, 7);
-
-    drawFloorLabel(rb.centerTitle || rm.name, cx, cy - 42, rb.accent || '#38bdf8', '#ffffff');
-    if (rb.centerSub) drawFloorLabel(rb.centerSub, cx, cy + 54, '#fbbf24', '#fef08a');
-    ctx.restore();
   }
 
   function drawExteriorModern(titleText) {
@@ -3696,7 +3197,7 @@
     }
   }
 
-  function drawDoorTile(d, isExterior, allDoors) {
+  function drawDoorTile(d, isExterior) {
     if (!isExterior) {
       var dx = d.x * TILE, dy = d.y * TILE, col = d.color || '#0284c7';
       ctx.fillStyle = 'rgba(15, 23, 42, 0.25)'; roundRect(ctx, dx + 1, dy + 1, 30, 30, 6); ctx.fill();
@@ -3704,21 +3205,7 @@
       ctx.fillStyle = 'rgba(255, 255, 255, 0.22)'; roundRect(ctx, dx + 6, dy + 6, 20, 9, 2.5); ctx.fill();
       ctx.fillStyle = 'rgba(15, 23, 42, 0.35)'; ctx.fillRect(dx + 7, dy + 19, 18, 2.5);
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'; ctx.lineWidth = 1; roundRect(ctx, dx + 3, dy + 3, 26, 26, 5); ctx.stroke();
-      // Salta solo la seconda etichetta se esiste una porta gemella immediatamente prima con lo stesso label
-      var isTwinSecond = Array.isArray(allDoors) && allDoors.some(function (o) {
-        return o !== d && o.label === d.label && ((o.x === d.x - 1 && o.y === d.y) || (o.y === d.y - 1 && o.x === d.x));
-      });
-      if (!isTwinSecond) {
-        var lx = Math.max(58, Math.min(582, dx + 16));
-        var ly = d.y <= 1 ? (dy + 40) : (dy - 4);
-        drawFloorLabel(d.label, lx, ly, col, '#ffffff');
-      }
-    } else if (d.toCampus) {
-      if (d.x === 10) {
-        var sdx = 9 * TILE, sdy = d.y * TILE;
-        ctx.fillStyle = 'rgba(14, 165, 233, 0.85)'; roundRect(ctx, sdx + 4, sdy + 6, 56, 20, 6); ctx.fill();
-        drawFloorLabel(d.label, 10 * TILE, sdy + 2, d.color || '#0ea5e9', '#ffffff');
-      }
+      drawFloorLabel(d.label, dx + 16, dy - 3, col, '#ffffff');
     } else if (d.x === 10) {
       drawFloorLabel(d.label, 10 * TILE, d.y * TILE + 28, d.color || '#38bdf8', '#ffffff');
     }
@@ -4073,10 +3560,9 @@
     ctx.scale(zoom, zoom); ctx.translate(-ox, -oy);
 
     if (rm.isExterior) drawExteriorModern(activePack.exteriorTitle || activePack.title.toUpperCase());
-    else if (rm.isRoundabout) drawRoundaboutBg(rm);
     else drawRoomBase(rm, state.room);
 
-    rm.doors.forEach(function (d) { drawDoorTile(d, rm.isExterior, rm.doors); });
+    rm.doors.forEach(function (d) { drawDoorTile(d, rm.isExterior); });
     rm.props.forEach(drawPropItem);
 
     (runtimeBeds[state.room] || []).forEach(function (bp, idx) {
@@ -4413,7 +3899,7 @@
       } else triggerProximityAction();
     };
     document.getElementById('btnB').onclick = function () {
-      ['pcModal', 'dexModal', 'dialogueModal', 'lookModal', 'percorsoModal'].forEach(function (id) { window.closeModal(id); });
+      ['pcModal', 'dexModal', 'dialogueModal', 'lookModal'].forEach(function (id) { window.closeModal(id); });
     };
     document.getElementById('btnHint').onclick = function () { document.getElementById('hintBox').classList.toggle('show'); };
     document.getElementById('btnExplainContinue').onclick = function () {
@@ -4466,7 +3952,7 @@
       else if (k === 'arrowleft' || k === 'a') keys.left = true;
       else if (k === 'arrowright' || k === 'd') keys.right = true;
       else if (k === 'x' && !isAnyModalOpen()) openDex('schede');
-      else if (k === 'escape') { ['pcModal', 'dexModal', 'dialogueModal', 'resetModal', 'lookModal', 'percorsoModal'].forEach(function (id) { window.closeModal(id); }); }
+      else if (k === 'escape') { ['pcModal', 'dexModal', 'dialogueModal', 'resetModal', 'lookModal'].forEach(function (id) { window.closeModal(id); }); }
       else if ((k === ' ' || k === 'enter' || k === 'z') && !isAnyModalOpen()) { e.preventDefault(); triggerProximityAction(); }
     });
     window.addEventListener('keyup', function (e) {
